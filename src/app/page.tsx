@@ -1,127 +1,206 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import ReleaseCircuit from "./release-circuit";
+import {
+  ArrowRight, ArrowUpRight, Cube, LockKey, Lightning, Stack, MagnifyingGlass,
+  Wrench, ShieldCheck, RocketLaunch, ShoppingCart, Play, ListChecks,
+  ChartBar, Terminal, Graph, Code,
+} from "@phosphor-icons/react/dist/ssr";
+import CinematicMotion from "./cinematic-motion";
+import FeaturedWorkbench from "./featured-workbench";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Nuuvixx — Intelligent Software Built to Hold Up",
-  description: "Nuuvixx Studio launches, repairs, and secures software. Nuuvixx Labs builds and explores tooling for reliable agent systems.",
+  title: "Nuuvixx — Intelligent Software That Ships",
+  description: "Nuuvixx Studio repairs, secures, and launches software. Nuuvixx Labs builds open infrastructure for intelligent systems.",
 };
 
+const capabilities = [
+  { title: "Repair", detail: "Unreliable systems", Icon: Cube },
+  { title: "Secure", detail: "Protect and isolate", Icon: LockKey },
+  { title: "Automate", detail: "Agents and workflows", Icon: Lightning },
+  { title: "Scale", detail: "From fix to growth", Icon: Stack },
+];
+
+const stages = [
+  { id: "assess", name: "Assess", text: "Find what’s broken and what’s missing.", Icon: MagnifyingGlass },
+  { id: "repair", name: "Repair", text: "Stabilize critical flows and dependencies.", Icon: Wrench },
+  { id: "verify", name: "Verify", text: "Test the fixes and check boundaries.", Icon: ShieldCheck },
+  { id: "release", name: "Release", text: "Ship with a clear handoff and rollback plan.", Icon: RocketLaunch },
+];
+
 const services = [
-  { href: "/studio/secure", name: "Nuuvixx Secure", problem: "Unclear permissions or data boundaries" },
-  { href: "/studio/commerce", name: "Commerce Rescue", problem: "Rejected feeds and unreliable catalogs" },
-  { href: "/studio/creative", name: "Creative", problem: "Video production that needs a repeatable workflow" },
-  { href: "/studio/bids", name: "Bid Intelligence", problem: "Complex tenders and scattered requirements" },
-  { href: "/studio/trade", name: "Trade Intelligence", problem: "Conflicting records across trade documents" },
+  { href: "/studio/launch-rescue", name: "Launch & Rescue", Icon: RocketLaunch },
+  { href: "/studio/commerce", name: "Commerce Rescue", Icon: ShoppingCart },
+  { href: "/studio/secure", name: "Nuuvixx Secure", Icon: ShieldCheck },
+  { href: "/studio/creative", name: "Creative", Icon: Play },
+  { href: "/studio/bids", name: "Bid Intelligence", Icon: ListChecks },
+  { href: "/studio/trade", name: "Trade Intelligence", Icon: ChartBar },
 ];
 
-const labsProjects = [
-  { name: "AgentVerse", href: "https://agentverse.nuuvixx.com", action: "Build", description: "Agent infrastructure" },
-  { name: "AgentStore", href: "https://agentstore.nuuvixx.com", action: "Discover", description: "Agent discovery" },
-  { name: "BugPulse", href: "https://github.com/Nuuvixx/BugPulse-CLI", action: "Observe", description: "Open-source issue triage CLI" },
+const projects = [
+  { href: "https://agentverse.nuuvixx.com", name: "AgentVerse", detail: "Execution", Icon: Cube },
+  { href: "https://agentstore.nuuvixx.com", name: "AgentStore", detail: "Discovery", Icon: Stack },
+  { href: "https://github.com/Nuuvixx/BugPulse-CLI", name: "BugPulse CLI", detail: "Triage", Icon: Terminal },
+  { href: "https://github.com/Nuuvixx/AgentChaos", name: "AgentChaos", detail: "Research", Icon: Graph },
 ];
 
-const engagement = [
-  { name: "Inspect", description: "Find what stalls the release or breaks a critical workflow." },
-  { name: "Repair", description: "Agree on a scope and make the changes that matter." },
-  { name: "Verify", description: "Rerun the critical flows and hand over the evidence." },
-];
+function DivisionalLinks({ items }: { items: typeof services | typeof projects }) {
+  return (
+    <ul className={styles.divisionalLinks}>
+      {items.map(({ href, name, Icon, ...item }) => (
+        <li key={href}>
+          <Link href={href}>
+            <Icon size={18} weight="regular" aria-hidden />
+            <span>{name}</span>
+            {"detail" in item && <small>{item.detail}</small>}
+            <ArrowUpRight className={styles.rowArrow} size={14} aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EnterpriseFilaments() {
+  const strands = [27, 42, 57, 72, 87, 102, 117, 132, 147, 162, 177];
+  return (
+    <div className={styles.connection} aria-hidden="true">
+      <svg viewBox="0 0 290 204" fill="none" focusable="false">
+        {strands.map((y, index) => (
+          <path key={y} d={`M0 ${y}C72 ${y},81 ${48 + index * 11},124 102`} stroke="#ed906d" strokeOpacity={0.26 + index % 4 * 0.12} />
+        ))}
+        {strands.map((y, index) => (
+          <path key={y} d={`M166 102C214 ${64 + index * 7},226 ${y},290 ${y}`} stroke="#c5b1e9" strokeOpacity={0.22 + index % 4 * 0.12} />
+        ))}
+      </svg>
+      <Image src="/logo.png" width={68} height={68} alt="" />
+    </div>
+  );
+}
+
+function ReleaseSystem() {
+  return (
+    <section className={styles.release} aria-labelledby="release-heading">
+      <div className={`${styles.frame} ${styles.releaseLayout}`}>
+        <header className={styles.releaseHeading}>
+          <p className={styles.eyebrow}>The release system</p>
+          <h2 id="release-heading">Build reliability into <em>every release.</em></h2>
+          <div className={styles.assembly} aria-hidden="true">
+            <i /><i /><i />
+          </div>
+        </header>
+        <fieldset className={styles.stages}>
+          <legend className={styles.srOnly}>Explore the release stages</legend>
+          {stages.map(({ id, name, text, Icon }, index) => (
+            <div className={styles.stage} key={id}>
+              <input type="radio" name="release-stage" id={`release-${id}`} value={id} defaultChecked={id === "release"} />
+              <label htmlFor={`release-${id}`}>
+                <Icon size={32} aria-hidden />
+                <strong><span aria-hidden>0{index + 1}</span> {name}</strong>
+                <span className={styles.stageDetail}>{text}</span>
+              </label>
+              {index < stages.length - 1 && <ArrowRight className={styles.stageArrow} aria-hidden size={19} />}
+            </div>
+          ))}
+        </fieldset>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
     <div className={styles.home}>
+      <CinematicMotion />
       <header className={styles.hero}>
-        <div className={`${styles.frame} ${styles.heroGrid}`}>
-          <div className={styles.heroContent}>
-            <p className={styles.eyebrow}>Nuuvixx Studio <span aria-hidden> / </span> Nuuvixx Labs</p>
-            <h1>Intelligent software.<br />{" "}<span>Built to hold up.</span></h1>
-            <p className={styles.lede}>We take stalled software into production, fix the systems it depends on, and build open tooling for the agents that run it.</p>
-            <div className={styles.actions}>
-              <Link className={styles.primary} href="/studio">Explore Studio <ArrowRight aria-hidden size={18} /></Link>
-              <Link className={styles.secondary} href="/labs">Visit Labs <ArrowUpRight aria-hidden size={16} /></Link>
-            </div>
-          </div>
-          <ReleaseCircuit />
+        <div className={styles.scene} data-cinematic="hero" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 730px)" srcSet="/cinema/robot-mobile.webp" />
+            {/* Local art variants have explicit crops and are optimized offline. */}
+            <img src="/cinema/robot-wide.webp" width="1536" height="1024" alt="" fetchPriority="high" />
+          </picture>
+          <div className={styles.sceneLight} />
         </div>
+        <div className={`${styles.frame} ${styles.heroFrame}`}>
+          <div className={styles.heroContent}>
+            <p className={styles.eyebrow}>Nuuvixx Studio <span aria-hidden>/</span> Nuuvixx Labs</p>
+            <h1>Intelligent<br />{" "}software.<br />{" "}<em>That ships.</em></h1>
+            <p className={styles.lede}>We take broken, unfinished, or AI-generated software and turn it into reliable, secure systems. In Labs, we build the open infrastructure for what comes next.</p>
+            <div className={styles.actions}>
+              <Link className={styles.primary} href="/studio">Explore Studio <ArrowRight size={17} aria-hidden /></Link>
+              <Link className={styles.secondary} href="/labs">Visit Labs <ArrowUpRight size={16} aria-hidden /></Link>
+            </div>
+            <Link className={styles.heroInquiry} href="/studio/contact">Project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
+          </div>
+          <div className={styles.pipeline} aria-hidden="true">
+            <div className={styles.codeMarker}><Code size={25} /></div>
+            <p>Release pipeline</p>
+            {stages.map(({ name, Icon }) => <span key={name}><Icon size={14} />{name}</span>)}
+          </div>
+          <p className={styles.sceneCaption}>From prototype<br />to production</p>
+        </div>
+        <ul className={`${styles.frame} ${styles.capabilities}`}>
+          {capabilities.map(({ title, detail, Icon }) => (
+            <li key={title}><Icon size={27} aria-hidden /><div><strong>{title}</strong><span>{detail}</span></div></li>
+          ))}
+        </ul>
       </header>
 
-      <section className={`${styles.frame} ${styles.method}`} aria-labelledby="method">
-        <div className={styles.methodIntro}>
-          <p className={styles.eyebrow}>From prototype to production</p>
-          <h2 id="method">A release is a set of things you can prove.</h2>
-        </div>
-        <ol className={styles.process}>
-          {engagement.map(({ name, description }) => <li key={name}><h3>{name}</h3><p>{description}</p></li>)}
-        </ol>
-      </section>
+      <ReleaseSystem />
 
-      <section className={styles.studio} aria-labelledby="studio-services">
-        <div className={styles.frame}>
-          <div className={styles.sectionHeading}>
+      <section className={styles.ecosystem} aria-label="Studio and Labs">
+        <div className={`${styles.frame} ${styles.ecosystemFrame}`}>
+          <article className={`${styles.division} ${styles.studio}`}>
             <div>
-              <p className={styles.eyebrow}>Nuuvixx Studio</p>
-              <h2 id="studio-services">When the system<br />needs to ship.</h2>
+              <p className={styles.eyebrow}>Commercial engineering</p>
+              <h2>Nuuvixx<br /><em>Studio</em></h2>
+              <p className={styles.divisionCopy}>Solve real business problems with software your team can put to work.</p>
+              <Link className={styles.secondary} href="/studio">Explore Studio <ArrowRight size={16} aria-hidden /></Link>
             </div>
-            <p>Bring us a prototype, a broken workflow, or a release you can’t verify. We’ll scope the engineering work and agree on how to know it’s done.</p>
-          </div>
-          <div className={styles.studioGrid}>
-            <article className={styles.feature}>
-              <span className={styles.featureMark} aria-hidden><ArrowDown size={27} /></span>
-              <h3>Launch &amp; Rescue</h3>
-              <p>For teams with unfinished or unreliable software. Get a readiness assessment, an ordered repair plan, and verification for the flows your customers depend on.</p>
-              <Link href="/studio/launch-rescue">Explore Launch &amp; Rescue <ArrowUpRight aria-hidden size={17} /></Link>
-            </article>
-            <ul className={styles.services}>
-              {services.map(({ href, name, problem }) => (
-                <li key={href}>
-                  <Link href={href}><h3>{name}</h3><p>{problem}</p><ArrowUpRight aria-hidden size={19} /></Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <DivisionalLinks items={services} />
+          </article>
+          <EnterpriseFilaments />
+          <article className={`${styles.division} ${styles.labs}`}>
+            <div>
+              <p className={styles.eyebrow}>Open technology &amp; research</p>
+              <h2>Nuuvixx<br /><em>Labs</em></h2>
+              <p className={styles.divisionCopy}>Build, test, and share the infrastructure intelligent systems depend on.</p>
+              <Link className={styles.secondary} href="/labs">Explore Labs <ArrowUpRight size={16} aria-hidden /></Link>
+            </div>
+            <DivisionalLinks items={projects} />
+          </article>
         </div>
       </section>
 
-      <section className={`${styles.frame} ${styles.labs}`} aria-labelledby="labs-heading">
-        <div className={styles.labIntro}>
-          <p className={styles.eyebrow}>Nuuvixx Labs</p>
-          <h2 id="labs-heading">Infrastructure for agents people can trust.</h2>
-          <p>The same questions that come up in delivery guide our research. How do teams assemble agents, see what they do, and diagnose what went wrong?</p>
-          <Link className={styles.textLink} href="/labs">Explore Labs <ArrowRight aria-hidden size={17} /></Link>
+      <section className={styles.evidence} aria-labelledby="evidence-heading">
+        <div className={`${styles.frame} ${styles.evidenceLayout}`}>
+          <header>
+            <p className={styles.eyebrow}>Featured workbench</p>
+            <h2 id="evidence-heading">See the system <em>in action.</em></h2>
+            <p>Inspect a sample diagnostic, explore technical demos, or run the full workbench with your own feed.</p>
+            <Link href="/studio/commerce" className={styles.secondary}>Open Workbench <ArrowRight size={16} aria-hidden /></Link>
+          </header>
+          <FeaturedWorkbench />
         </div>
-        <ol className={styles.projects}>
-          {labsProjects.map(({ href, name, action, description }) => (
-            <li key={name}><a href={href}><span>{action}</span><div><h3>{name}</h3><p>{description}</p></div><ArrowUpRight aria-hidden size={17} /></a></li>
-          ))}
-        </ol>
       </section>
 
-      <section className={`${styles.frame} ${styles.evidence}`} aria-labelledby="proof-heading">
-        <div>
-          <p className={styles.eyebrow}>Engineering workbench</p>
-          <h2 id="proof-heading">See what a check actually finds.</h2>
-          <p>Run a local product feed check with a sample or your own file. Inspect findings by product and export the results.</p>
-          <Link className={styles.primary} href="/studio/commerce">Open the feed workbench <ArrowUpRight aria-hidden size={17} /></Link>
-          <Link className={styles.textLink} href="/studio/work">See all engineering demos <ArrowRight aria-hidden size={17} /></Link>
-        </div>
-        <dl className={styles.workbench}>
-          <div><dt>Input</dt><dd>Product feed</dd></div>
-          <div><dt>Checks</dt><dd>Required fields, links, and product data</dd></div>
-          <div><dt>Output</dt><dd>Findings by item, with CSV and JSON export</dd></div>
-        </dl>
-      </section>
-
-      <section className={styles.closing} aria-labelledby="contact-heading">
-        <div className={styles.frame}>
+      <section className={styles.closing} aria-labelledby="closing-heading">
+        <picture>
+          <source media="(max-width: 730px)" srcSet="/cinema/horizon-mobile.webp" />
+          <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" />
+        </picture>
+        <div className={`${styles.frame} ${styles.closingFrame}`}>
           <div>
-            <h2 id="contact-heading">What do you need to ship?</h2>
-            <p>Bring us a system that needs work, or get in touch about building with Labs.</p>
+            <p className={styles.eyebrow}>The bigger picture</p>
+            <h2 id="closing-heading">Reliable software today.<br />{" "}Intelligent systems <em>tomorrow.</em></h2>
           </div>
-          <div className={styles.actions}>
-            <Link className={styles.primary} href="/studio/contact">Start a project inquiry <ArrowRight aria-hidden size={17} /></Link>
-            <Link className={styles.secondary} href="/contact">Contact Nuuvixx <ArrowUpRight aria-hidden size={17} /></Link>
+          <div>
+            <p>Put dependable software to work now. Build with us on the open infrastructure that comes next.</p>
+            <div className={styles.actions}>
+              <Link className={styles.primary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={16} aria-hidden /></Link>
+              <Link className={styles.secondary} href="/contact">Talk to Nuuvixx <ArrowRight size={16} aria-hidden /></Link>
+            </div>
           </div>
         </div>
       </section>

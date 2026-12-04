@@ -77,6 +77,18 @@ export default function NavigationBar() {
         <Link href="/studio/work" onClick={() => setMenuOpen(false)}>Proof of Work &amp; Tools</Link>
         <Link href="/studio/contact" className={styles.mobileInquiry} onClick={() => setMenuOpen(false)}>Project inquiry <ArrowUpRight size={16} aria-hidden /></Link>
       </nav>
+      {menuOpen && (
+        <button
+          className={styles.mobileBackdrop}
+          type="button"
+          tabIndex={-1}
+          aria-label="Dismiss navigation"
+          onClick={() => {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }}
+        />
+      )}
     </header>
   );
 }

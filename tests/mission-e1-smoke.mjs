@@ -26,7 +26,7 @@ try {
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await visit(page, "/");
-    await page.getByRole("heading", { name: /intelligent software. built to hold up/i }).waitFor();
+    await page.getByRole("heading", { name: /intelligent software\. that ships/i }).waitFor();
     await page.keyboard.press("Tab");
     assert.equal(await page.getByRole("link", { name: "Skip to content" }).evaluate(el => el === document.activeElement), true);
     if (viewport.width === 390) {
@@ -94,21 +94,25 @@ try {
 
   const basic = await browser.newPage({ javaScriptEnabled: false, viewport: viewportSizes[2] });
   await visit(basic, "/");
-  await basic.getByRole("heading", { name: /intelligent software. built to hold up/i }).waitFor();
-  await basic.getByRole("link", { name: "Explore Studio" }).waitFor();
-  const circuit = basic.getByRole("group", { name: "Release circuit" });
-  const stalled = circuit.getByRole("radio", { name: "Stalled build" });
-  assert.equal(await stalled.isChecked(), true);
-  await circuit.getByRole("link", { name: "Launch & Rescue" }).waitFor();
-  await stalled.focus();
+  await basic.getByRole("heading", { name: /intelligent software\. that ships/i }).waitFor();
+  await basic.getByRole("link", { name: "Explore Studio" }).first().waitFor();
+  const release = basic.getByRole("group", { name: "Explore the release stages" });
+  const assess = release.getByRole("radio", { name: /Assess/ });
+  assert.equal(await release.getByRole("radio", { name: /Release/ }).isChecked(), true);
+  await assess.focus();
   await basic.keyboard.press("ArrowRight");
-  assert.equal(await circuit.getByRole("radio", { name: "Broken feed" }).isChecked(), true);
-  await circuit.getByRole("link", { name: "Commerce Rescue" }).waitFor();
+  assert.equal(await release.getByRole("radio", { name: /Repair/ }).isChecked(), true);
+
+  const workbench = basic.getByRole("group", { name: "Explore the workbench" });
+  const diagnostics = workbench.getByRole("radio", { name: "Diagnostics" });
+  assert.equal(await diagnostics.isChecked(), true);
+  await workbench.getByText("25%", { exact: true }).waitFor();
+  await diagnostics.focus();
   await basic.keyboard.press("ArrowRight");
-  assert.equal(await circuit.getByRole("radio", { name: "Access review" }).isChecked(), true);
-  await circuit.getByRole("link", { name: "Nuuvixx Secure" }).waitFor();
+  assert.equal(await workbench.getByRole("radio", { name: "Release check" }).isChecked(), true);
+  await workbench.getByRole("link", { name: "Launch & Rescue" }).waitFor();
   assert.equal(await basic.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  console.log("Homepage and keyboard-driven release circuit work without JavaScript");
+  console.log("Homepage, release stages, and sample workbench work without JavaScript");
 } finally {
   await browser.close();
 }

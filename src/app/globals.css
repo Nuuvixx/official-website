@@ -9,46 +9,53 @@
   inherits: false;
 }
 :root {
-  --brand-ink: #080d13;
-  --brand-panel: #101a25;
-  --brand-text: #e7eef4;
-  --brand-muted: #a8b6c4;
-  --brand-signal: #ff905b;
-  --brand-verified: #71ebde;
-  --brand-line: #293b4a;
+  --brand-ink: #101116;
+  --brand-panel: #1c1d26;
+  --brand-text: #f4f0e8;
+  --brand-muted: #c2bac3;
+  --brand-signal: #ffbe73;
+  --brand-verified: #c5b1e9;
+  --brand-line: #3b3540;
   --brand-width: 84rem;
+  --brand-copper: #ed906d;
+  --brand-lavender: #c5b1e9;
+  --brand-focus: #fff2b7;
+  --brand-success: #a5d9b0;
+  --brand-warning: #ffcf88;
+  --brand-error: #ff9995;
+  --brand-ease: cubic-bezier(.22, 1, .36, 1);
   /* Backgrounds */
-  --color-void:        #000000;   /* Absolute Void */
-  --color-depth-1:     #050505;   /* Deep layer */
-  --color-depth-2:     #09090B;   /* Charcoal Ink */
-  --color-surface:     #0a0a0e;   /* Card surface */
-  --color-surface-raised: #111116; /* Elevated elements */
+  --color-void:        #101116;
+  --color-depth-1:     #14141b;
+  --color-depth-2:     #181820;
+  --color-surface:     #1c1d26;
+  --color-surface-raised: #272631;
 
   /* Primary — Nuuvixx Volt (shifted to warm orange) */
-  --color-volt:        #FF6B2C;   
-  --color-volt-dim:    #CC5520;   
-  --color-volt-glow:   rgba(255, 107, 44, 0.15);
-  --color-volt-ghost:  rgba(255, 107, 44, 0.06); 
+  --color-volt:        #ffbe73;
+  --color-volt-dim:    #dd9a64;
+  --color-volt-glow:   rgba(255, 190, 115, 0.15);
+  --color-volt-ghost:  rgba(255, 190, 115, 0.07);
 
   /* Secondary accent */
-  --color-ice:         #7ecff4;
-  --color-ice-dim:     #5ba8cc;
-  --color-ice-glow:    rgba(126, 207, 244, 0.08);
+  --color-ice:         #c5b1e9;
+  --color-ice-dim:     #ad96cb;
+  --color-ice-glow:    rgba(197, 177, 233, 0.1);
   --color-pulse:       #ff4444;
   --color-pulse-dim:   #cc3333;
   --color-pulse-glow:  rgba(255, 68, 68, 0.08);
-  --color-error:       #ff4444;
+  --color-error:       #ff9995;
 
   /* Text */
-  --color-text-primary:   #F5F5F5;
-  --color-text-secondary: #8A8A9A;
-  --color-text-tertiary:  #55556A; /* Muted Steel */
-  --color-text-inverse:   #000000;
+  --color-text-primary:   #f4f0e8;
+  --color-text-secondary: #c2bac3;
+  --color-text-tertiary:  #a99faa;
+  --color-text-inverse:   #211611;
 
   /* Borders */
-  --color-border:         #1a1a22;
+  --color-border:         #3b3540;
   --color-border-subtle:  rgba(255, 255, 255, 0.06);
-  --color-border-active:  rgba(255, 107, 44, 0.4);
+  --color-border-active:  rgba(255, 190, 115, 0.45);
 
   /* Spacing */
   --space-1:   0.25rem;
@@ -139,7 +146,7 @@
 }
 
 html {
-  /* Lenis handles smooth scrolling — removing CSS scroll-behavior prevents double-interpolation jitter */
+  scroll-padding-top: 5.2rem;
 }
 
 body {
@@ -212,4 +219,10 @@ p {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-tertiary);
+}
+
+:root { --navigation-height: 74px; }
+
+@media (max-width: 850px) {
+  :root { --navigation-height: 65px; }
 }

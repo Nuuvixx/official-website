@@ -3,11 +3,9 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
-import SmoothScroller from "@/components/layout/SmoothScroller";
 import NavigationBar from "@/components/layout/NavigationBar";
 import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/layout/CommandPalette";
-import RouteInteractiveGrid from "@/components/layout/RouteInteractiveGrid";
 
 export const metadata: Metadata = {
   title: "Nuuvixx | AI Infrastructure & Commercial Engineering Studio",
@@ -50,15 +48,12 @@ export default function RootLayout({
       </head>
       <body>
         <a className="skip-to-content" href="#main-content">Skip to content</a>
-        <RouteInteractiveGrid />
-        <SmoothScroller>
-          <NavigationBar />
-          <CommandPalette />
-          <main id="main-content" tabIndex={-1} style={{ minHeight: "100vh", paddingTop: "80px" }}>
-            {children}
-          </main>
-          <Footer />
-        </SmoothScroller>
+        <NavigationBar />
+        <CommandPalette />
+        <main id="main-content" tabIndex={-1} style={{ minHeight: "100vh", paddingTop: "var(--navigation-height)" }}>
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );
