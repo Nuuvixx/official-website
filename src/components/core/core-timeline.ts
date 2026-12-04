@@ -8,7 +8,7 @@ export const CHAPTERS = [
   { id: "scope", label: "Scope" },
   { id: "repair", label: "Repair" },
   { id: "verify", label: "Verify" },
-  { id: "release", label: "Release" },
+  { id: "release", label: "Hand over" },
 ] as const;
 
 export const LAYERS = [
@@ -21,6 +21,8 @@ export const LAYERS = [
 
 /** Findings per layer in the illustrative model (index matches LAYERS). */
 export const FINDINGS = [1, 2, 0, 1, 1] as const;
+/** Findings logged as known risks rather than fixed in this scope (index matches LAYERS). */
+export const DEFERRED = [0, 0, 0, 1, 0] as const;
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const smooth = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -89,9 +91,11 @@ export function coreState(f: number): CoreState {
 export function layerStatus(state: CoreState, layer: number) {
   if (state.explode < .45) return null;
   const findings = FINDINGS[layer];
-  if (state.verified[layer] > .5) return "Verified";
-  if (state.repair > .5) return findings ? "Repaired" : "No change";
-  if (state.scope > .5) return findings ? `In scope · ${findings} ${findings === 1 ? "fix" : "fixes"}` : "No change";
+  const fixes = findings - DEFERRED[layer];
+  const risk = DEFERRED[layer] ? "1 risk logged" : "";
+  if (state.verified[layer] > .5) return risk ? `Verified · ${risk}` : "Verified";
+  if (state.repair > .5) return fixes ? "Repaired" : risk ? "Risk logged" : "No change";
+  if (state.scope > .5) return fixes ? `In scope · ${fixes} ${fixes === 1 ? "fix" : "fixes"}` : risk ? "Logged as a known risk" : "No change";
   if (state.revealed[layer] > .5) return findings ? `${findings} ${findings === 1 ? "finding" : "findings"}` : "No findings";
   return "Not yet reviewed";
 }

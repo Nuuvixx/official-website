@@ -21,22 +21,22 @@ const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: strin
   scope: {
     title: "Agree on what gets fixed.",
     body: "Not every finding is a blocker. Together we choose the issues to resolve, the deliverables, and how each fix will be checked. Layers without findings stay as they are.",
-    model: "All 5 findings agreed as fixes. Access stays unchanged.",
+    model: "4 of 5 findings agreed as fixes; 1 logged as a known risk. Access stays unchanged.",
   },
   repair: {
     title: "Reconnect what was left unfinished.",
     body: "We implement the agreed changes, connect the missing pieces and run focused checks on every flow we touch.",
-    model: "5 fixes applied and both broken connections restored.",
+    model: "4 fixes applied and both broken connections restored. The logged risk is left as agreed.",
   },
   verify: {
     title: "Check every layer again.",
     body: "Regression checks and boundary reviews run against the acceptance criteria agreed in scope. Anything still open is written down, not hidden.",
-    model: "All 5 layers pass a second review.",
+    model: "All 5 layers rechecked; the known risk is documented, not hidden.",
   },
   release: {
     title: "Hand over a system your team can ship.",
     body: "You receive the evidence, the remaining risks, and deployment and rollback notes. Release stays your decision, with the facts in front of you.",
-    model: "The layers reassemble into one aligned system.",
+    model: "The layers reassemble into one aligned system; the known risk travels with the handover notes.",
   },
 };
 
@@ -309,6 +309,21 @@ export default function SystemCore() {
         </ul>
       </div>
 
+      {/* HUD (before the chapters in reading order; painted above them by z-index) sits above the scrolling copy so chapter text passes beneath the rail, never over it. */}
+      <div className={styles.hud}>
+        <p className={styles.caption}>Illustrative model · not a client system</p>
+        <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
+          <ol>
+            {CHAPTERS.map((chapter, i) => (
+              <li key={chapter.id}>
+                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> <b>{chapter.label}</b></a>
+              </li>
+            ))}
+          </ol>
+          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
+        </nav>
+      </div>
+
       <ol className={styles.chapters}>
         {CHAPTERS.map((chapter, i) => {
           const copy = COPY[chapter.id];
@@ -339,21 +354,6 @@ export default function SystemCore() {
           );
         })}
       </ol>
-
-      {/* HUD sits above the scrolling copy so chapter text passes beneath the rail, never over it. */}
-      <div className={styles.hud}>
-        <p className={styles.caption}>Illustrative model · not a client system</p>
-        <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
-          <ol>
-            {CHAPTERS.map((chapter, i) => (
-              <li key={chapter.id}>
-                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> <b>{chapter.label}</b></a>
-              </li>
-            ))}
-          </ol>
-          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
-        </nav>
-      </div>
     </section>
   );
 }

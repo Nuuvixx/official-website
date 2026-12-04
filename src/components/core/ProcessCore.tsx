@@ -10,10 +10,10 @@ type Step = { step: string; title: string; description: string };
 const LEGEND: Record<number, string> = {
   0: "Five misaligned layers with two unconnected links.",
   1: "Review complete: 5 findings across 4 layers. Access has none.",
-  2: "5 findings agreed as fixes. Access stays unchanged.",
-  3: "5 fixes applied and both broken links restored.",
-  4: "Second review: all 5 layers pass.",
-  5: "Reassembled and handed over with evidence and rollback notes.",
+  2: "4 findings agreed as fixes; 1 logged as a known risk.",
+  3: "4 fixes applied and both broken links restored.",
+  4: "Second review of all 5 layers; the known risk is documented.",
+  5: "Handed over with evidence, the known risk and rollback notes.",
 };
 
 /**
@@ -58,7 +58,8 @@ export default function ProcessCore({ steps, states, className }: {
     kickRef.current = kick;
 
     async function load() {
-      const gl = document.createElement("canvas").getContext("webgl2");
+      const probe = document.createElement("canvas");
+      const gl = probe.getContext("webgl2") || probe.getContext("webgl");
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       if (!gl || saveData) { root!.dataset.engine = "poster"; return; }
       try {

@@ -3,7 +3,7 @@
   "viewport": "390x844",
   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Ti Laptop GPU (0x000025A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "loadPhase": {
-    "jsKB": 218,
+    "jsKB": 219,
     "engine": "idle",
     "long": []
   },
@@ -12,25 +12,25 @@
     "jsKB": 353,
     "long": [
       {
-        "t": 1841,
-        "d": 81
+        "t": 1834,
+        "d": 80
       }
     ]
   },
   "forward": {
-    "frames": 154,
+    "frames": 153,
     "p50": 16.7,
-    "p95": 16.8,
-    "p99": 33.2,
+    "p95": 16.7,
+    "p99": 33.4,
     "over20ms": 1.3,
     "approxFps": 60,
     "longTasks": []
   },
   "chapterAtEnd": "release",
   "reverse": {
-    "frames": 300,
+    "frames": 298,
     "p50": 16.7,
-    "p95": 16.7,
+    "p95": 16.8,
     "p99": 16.8,
     "over20ms": 0,
     "approxFps": 60,
@@ -47,8 +47,8 @@
   },
   "heapMB": [
     6.2,
-    6.7,
-    7.1,
+    6.8,
+    7.2,
     7.4,
     7.6,
     7.8

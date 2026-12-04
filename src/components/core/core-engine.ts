@@ -6,7 +6,9 @@ import { coreState, LAYERS, seg, type CoreState } from "./core-timeline";
 
 type Module = {
   x: number; z: number; sx: number; sy: number; sz: number;
-  fault?: boolean; missing?: boolean; misplaced?: [dx: number, dy: number, dz: number, ry: number];
+  fault?: boolean; missing?: boolean;
+  /** A finding logged as a known risk instead of fixed in this scope; it stays visible through handover. */
+  deferred?: boolean; misplaced?: [dx: number, dy: number, dz: number, ry: number];
 };
 
 const SLAB = { w: 3.6, h: .2, d: 2.4 };
@@ -31,7 +33,7 @@ const MODULES: { shape: "box" | "cylinder"; items: Module[] }[] = [
     { x: -1.5, z: 0, sx: .07, sy: .12, sz: 1.9 }, { x: 1.5, z: 0, sx: .07, sy: .12, sz: 1.9 },
     { x: -.5, z: 0, sx: .34, sy: .2, sz: .34 }, { x: .5, z: 0, sx: .34, sy: .2, sz: .34 },
   ] },
-  { shape: "cylinder", items: [-1.15, -.38, .38, 1.15].map((x, i): Module => ({ x, z: 0, sx: .5, sy: .42, sz: .5, ...(i === 2 ? { fault: true } : {}) })) },
+  { shape: "cylinder", items: [-1.15, -.38, .38, 1.15].map((x, i): Module => ({ x, z: 0, sx: .5, sy: .42, sz: .5, ...(i === 2 ? { fault: true, deferred: true } : {}) })) },
   { shape: "box", items: [ // delivery: pipelines with a missing bridge
     { x: 0, z: -.6, sx: 3.1, sy: .06, sz: .1 }, { x: 0, z: .6, sx: 3.1, sy: .06, sz: .1 },
     { x: -1.05, z: 0, sx: 1.0, sy: .06, sz: .1 }, { x: 1.05, z: 0, sx: 1.0, sy: .06, sz: .1 },
@@ -171,7 +173,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   shadow.position.y = .01;
   // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
   const ringMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
-  const ring = new THREE.Mesh(track(new THREE.RingGeometry(2.72, 2.8, 128)), ringMaterial);
+  const ring = new THREE.Mesh(track(new THREE.RingGeometry(1.94, 2, 128)), ringMaterial);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = .02;
   floor.add(pool, grid, shadow, ring);
@@ -188,6 +190,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const cylinderGeometry = track(new THREE.CylinderGeometry(.5, .5, 1, 28));
   const bracketGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)));
   const bracketMaterial = track(new THREE.LineBasicMaterial({ color: 0xffb46e, transparent: true, opacity: 0 }));
+  const riskMaterial = track(new THREE.LineBasicMaterial({ color: 0xd99a6c, transparent: true, opacity: 0 }));
 
   const matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
@@ -214,10 +217,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     const brackets = items.filter(item => item.fault).map(item => {
-      const line = new THREE.LineSegments(bracketGeometry, bracketMaterial);
+      const line = new THREE.LineSegments(bracketGeometry, item.deferred ? riskMaterial : bracketMaterial);
       line.position.set(item.x, SLAB.h / 2 + item.sy / 2, item.z);
       group.add(line);
-      return { line, base: new THREE.Vector3(item.sx + .16, item.sy + .16, item.sz + .16) };
+      return { line, deferred: Boolean(item.deferred), base: new THREE.Vector3(item.sx + .16, item.sy + .16, item.sz + .16) };
     });
     group.add(slab, edges, mesh);
     root.add(group);
@@ -236,7 +239,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     color: 0xffffff, alphaMap: track(scanTexture()), transparent: true, opacity: 0,
     depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
   }));
-  const scan = new THREE.Mesh(track(new THREE.PlaneGeometry(5.2, 3.9)), scanMaterial);
+  const scan = new THREE.Mesh(track(new THREE.PlaneGeometry(4.3, 3)), scanMaterial);
   scan.rotation.x = -Math.PI / 2;
   scan.visible = false;
   scene.add(scan);
@@ -268,7 +271,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       const flash = Math.max(0, 1 - Math.abs(state.scanVerify - (LAYERS.length - .5 - i) / LAYERS.length) * 5) * (state.scanVerify > 0 && state.scanVerify < 1 ? 1 : 0);
       let faultIndex = 0;
       layer.items.forEach((item, j) => {
-        const repairT = item.fault ? seg(state.repair, faultIndex * .12, .64 + faultIndex * .09) : 1;
+        const repairT = item.deferred ? 0 : item.fault ? seg(state.repair, faultIndex * .12, .64 + faultIndex * .09) : 1;
         if (item.fault) faultIndex++;
         let x = item.x, y = SLAB.h / 2 + item.sy / 2, z = item.z, rotY = 0;
         let s = 1;
@@ -291,13 +294,17 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
 
         // Emissive: faults glow copper once revealed, cool to ivory when repaired, lavender when verified.
         color.setRGB(0, 0, 0);
-        if (item.fault) {
+        if (item.deferred) {
+          // Logged risk: hot while found, then a steady low amber from scope through handover.
+          color.add(tint.copy(COPPER).multiplyScalar(revealed * (1 - state.scope) * .8));
+          color.add(tint.copy(AMBER).multiplyScalar(state.scope * .2));
+        } else if (item.fault) {
           const hot = revealed * (1 - repairT);
           color.add(tint.copy(COPPER).multiplyScalar(hot * .8));
           // Repaired: a faint ivory trace only, so it reads as resolved rather than lit.
           color.add(tint.copy(IVORY).multiplyScalar(.05 * repairT * (1 - verified)));
         }
-        color.add(tint.copy(LAVENDER).multiplyScalar(flash * .9 + verified * (1 - state.release) * .12));
+        color.add(tint.copy(LAVENDER).multiplyScalar(flash * .45 + verified * (1 - state.release) * .05));
         layer.glow.setXYZ(j, color.r, color.g, color.b);
       });
       layer.mesh.instanceMatrix.needsUpdate = true;
@@ -311,9 +318,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     // Scope brackets close in around each finding, then fade once repair begins.
     bracketMaterial.opacity = state.scope * (1 - state.repair) * .95;
     const bracketScale = 1 + (1 - state.scope) * .35;
-    for (const layer of layers) for (const { line, base } of layer.brackets) {
-      line.scale.copy(base).multiplyScalar(bracketScale);
-      line.visible = bracketMaterial.opacity > .01;
+    // The logged risk keeps its bracket, quieter, all the way to handover.
+    riskMaterial.opacity = state.scope * (.85 - .35 * state.repair);
+    for (const layer of layers) for (const { line, base, deferred } of layer.brackets) {
+      line.scale.copy(base).multiplyScalar(deferred ? 1 + (1 - state.scope) * .35 : bracketScale);
+      line.visible = (deferred ? riskMaterial : bracketMaterial).opacity > .01;
     }
 
     // Conduits follow the layers they connect; broken ones dangle until repaired.
@@ -345,14 +354,15 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     if (assessing) {
       scan.position.y = top + (bottom - top) * state.scanAssess;
       scanMaterial.color.setRGB(1, .62, .3);
-      scanMaterial.opacity = Math.sin(Math.PI * state.scanAssess) * .85;
+      scanMaterial.opacity = Math.sin(Math.PI * state.scanAssess) * .6;
     } else if (verifying) {
       scan.position.y = bottom + (top - bottom) * state.scanVerify;
       scanMaterial.color.copy(LAVENDER);
-      scanMaterial.opacity = Math.sin(Math.PI * state.scanVerify) * .85;
+      scanMaterial.opacity = Math.sin(Math.PI * state.scanVerify) * .6;
     }
     poolMaterial.opacity = .55 + .45 * state.release;
-    ringMaterial.opacity = state.release * .85;
+    // On narrow screens the ring sits behind the chapter copy, so it stays a faint trace.
+    ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
 
     // Camera: orbit elevation and distance from the timeline, fitted to narrow viewports.

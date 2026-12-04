@@ -28,7 +28,7 @@ const stages = [
   { name: "Scope", Icon: ListChecks },
   { name: "Repair", Icon: Wrench },
   { name: "Verify", Icon: ShieldCheck },
-  { name: "Release", Icon: RocketLaunch },
+  { name: "Hand over", Icon: RocketLaunch },
 ];
 
 const services = [

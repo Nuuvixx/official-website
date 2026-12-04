@@ -344,6 +344,6 @@
     "ctaVisibleWhenFocused": true,
     "processScopeChecked": "true",
     "processFocus": "Scope",
-    "processLegend": "Reassembled and handed over with evidence and rollback notes."
+    "processLegend": "Handed over with evidence, the known risk and rollback notes."
   }
 }

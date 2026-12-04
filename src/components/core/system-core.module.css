@@ -115,7 +115,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 7.2rem;
-  background: linear-gradient(0deg, #13141a 0%, #13141af2 46%, #13141a00 100%);
+  background: linear-gradient(0deg, #13141a 0%, #13141a 58%, #13141a00 100%);
 }
 
 .caption {
@@ -180,7 +180,8 @@
   list-style: none;
   pointer-events: none;
 }
-.chapters { padding-bottom: calc(var(--stage-h) * .18); }
+/* Half-gap padding centres the first chapter exactly when the stage pins, and the last before it unpins. */
+.chapters { padding-block: calc(var(--stage-h) * .09); }
 .chapter {
   --focus: 1;
   display: flex;
@@ -296,6 +297,11 @@
   .model { margin-top: .7rem; padding-top: .6rem; font-size: .8rem; }
   .hint { margin-top: 1rem; }
   .skip { left: 1.2rem; }
+}
+
+/* Reduced motion keeps every card opaque, so on narrow screens give cards a backing over the model. */
+@media (max-width: 730px) and (prefers-reduced-motion: reduce) {
+  .card { margin-inline: -.6rem; padding: .9rem .6rem 1rem; border-radius: .6rem; background: #14141bf0; }
 }
 
 @media (max-width: 360px) {
