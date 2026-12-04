@@ -1,6 +1,7 @@
 import styles from "./contact.module.css";
 import { PaperPlaneRight, GithubLogo, XLogo } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
+import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
 
 export const metadata = {
   title: "Contact & Project Intake — Nuuvixx",
@@ -8,8 +9,6 @@ export const metadata = {
 };
 
 export default function ContactPage() {
-  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "nuuvixx@gmail.com";
-
   return (
     <main className={styles.main}>
       {/* Ambient Grid Background + Spotlight */}
@@ -34,10 +33,16 @@ export default function ContactPage() {
               </p>
               
               <div className={styles.links}>
-                <a href={`mailto:${contactEmail}`} className={styles.linkItem}>
+                <a href={`mailto:${CONTACT_EMAIL}`} className={styles.linkItem}>
                   <PaperPlaneRight size={22} weight="duotone" />
-                  <span>{contactEmail}</span>
+                  <span>{CONTACT_EMAIL}</span>
                 </a>
+                {CONTACT_EMAIL !== FALLBACK_EMAIL && (
+                  <a href={`mailto:${FALLBACK_EMAIL}`} className={styles.linkItem}>
+                    <PaperPlaneRight size={22} weight="duotone" />
+                    <span>Fallback email</span>
+                  </a>
+                )}
                 <a href="https://github.com/Nuuvixx" target="_blank" rel="noopener noreferrer" className={styles.linkItem}>
                   <GithubLogo size={22} weight="fill" />
                   <span>@Nuuvixx</span>

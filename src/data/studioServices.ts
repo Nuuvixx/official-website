@@ -31,7 +31,58 @@ export interface CommercialService {
   accentColor: string;
 }
 
+export const LAUNCH_RESCUE = {
+  id: "launch-rescue",
+  slug: "launch-rescue",
+  name: "Nuuvixx Launch & Rescue",
+  division: "Application Launch & Recovery",
+  tagline: "Turn an unfinished or unreliable application into software you can ship with confidence.",
+  description: "For founders and small teams with a working prototype, an AI-built application, or a product stalled by reliability, deployment, or handover problems.",
+  targetAudience: [
+    "Founders preparing a prototype or MVP for its first customers",
+    "Small teams with an application that is hard to deploy or maintain",
+    "Agencies handing over an inherited or AI-generated codebase",
+  ],
+  primaryProblems: [
+    "Critical user flows that break under realistic conditions",
+    "Unclear environment setup or unreliable deployments",
+    "Authentication, permission, data integrity, and recovery gaps",
+  ],
+  deliverables: [
+    "A prioritized launch assessment with evidence, risks, and next steps",
+    "Reviewed changes and regression checks for agreed remediation work",
+    "Deployment and rollback notes your team can use",
+  ],
+  scopeAndExclusions: {
+    included: [
+      "Review the existing application, deployment configuration, and agreed critical flows",
+      "Reproduce reported failures and define acceptance checks in a development or staging environment",
+      "Repair agreed blockers and verify fixes when implementation is in scope",
+    ],
+    excluded: [
+      "Third-party approvals, certification, or launch guarantees",
+      "Unscoped rewrites, ongoing operations, or work on systems you cannot authorize",
+    ],
+  },
+  processSteps: [
+    { step: "01", title: "Assess", description: "Review the current build, staging setup, and the flows your first customers need." },
+    { step: "02", title: "Scope", description: "Agree on the blockers to resolve, the deliverables, and how each fix will be checked." },
+    { step: "03", title: "Repair", description: "Implement the agreed changes and run focused checks on the affected flows." },
+    { step: "04", title: "Hand over", description: "Share the evidence, remaining risks, and instructions for deploying or rolling back." },
+  ],
+  introPricing: {
+    range: "Proposed from $99",
+    model: "Assessment and scoped implementation",
+    note: "Indicative USD pricing for review. We confirm the scope and quote before work starts.",
+  },
+  futureRoadmap: "",
+  faqs: [],
+  badge: "APPLICATION LAUNCH",
+  accentColor: "#FF6B2C",
+} satisfies CommercialService;
+
 export const STUDIO_SERVICES: CommercialService[] = [
+  LAUNCH_RESCUE,
   {
     id: "commerce-rescue",
     slug: "commerce",

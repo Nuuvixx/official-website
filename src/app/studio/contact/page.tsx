@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PaperPlaneRight, ShieldCheck, Clock, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
+import { CONTACT_EMAIL } from "@/data/contact";
 
 export const metadata: Metadata = {
   title: "Commercial Intake & Project Qualification — Nuuvixx Studio",
@@ -21,7 +22,7 @@ export default function StudioContactPage() {
           <span className={styles.textVolt}>Project Qualification Brief.</span>
         </h1>
         <p className={styles.heroSubtitle}>
-          Whether you need an urgent Google Merchant Center feed repair, a Supabase RLS security audit, commercial ad creatives, or cross-border document reconciliation, submit your requirements below for rapid qualification.
+          Tell us what you need to launch, fix, or build. We’ll review your brief and confirm the scope before quoting.
         </p>
       </header>
 
@@ -41,7 +42,7 @@ export default function StudioContactPage() {
                 </li>
                 <li className={styles.scopeIncludedItem}>
                   <span className={styles.featureBullet}>2.</span>
-                  <span><strong>Scoping &amp; Fixed Pricing:</strong> You receive a transparent scope statement, turnaround timeline, and fixed fee (introductory $49–$399 range).</span>
+                  <span><strong>Scoping &amp; Fixed Pricing:</strong> We confirm the deliverables, schedule, and fee in writing before work begins.</span>
                 </li>
                 <li className={styles.scopeIncludedItem}>
                   <span className={styles.featureBullet}>3.</span>
@@ -64,7 +65,7 @@ export default function StudioContactPage() {
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <a
-                  href="mailto:hello@nuuvixx.com"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -75,7 +76,7 @@ export default function StudioContactPage() {
                   }}
                 >
                   <PaperPlaneRight size={18} />
-                  hello@nuuvixx.com
+                  {CONTACT_EMAIL}
                 </a>
                 <span style={{ fontSize: "0.8rem", color: "var(--color-text-tertiary)" }}>
                   Operating globally across US, European, and Asian business hours.

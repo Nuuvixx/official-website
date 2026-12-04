@@ -4,17 +4,10 @@ import { CommercialInquiryInput, CommercialInquiryRecord } from "@/lib/leads/typ
 import { anonymizeIp, computeIdempotencyHash } from "@/lib/leads/security";
 import { getLeadStorageAdapter } from "@/lib/leads/storage";
 import { dispatchLeadNotification } from "@/lib/leads/webhookNotifier";
+import { STUDIO_SERVICES } from "@/data/studioServices";
+import { CONTACT_EMAIL } from "@/data/contact";
 
-const ALLOWED_SERVICES = new Set([
-  "commerce-rescue",
-  "nuuvixx-secure",
-  "nuuvixx-creative",
-  "trade-intelligence",
-  "bid-intelligence",
-  "custom-enterprise",
-]);
-
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@nuuvixx.com";
+const ALLOWED_SERVICES = new Set([...STUDIO_SERVICES.map(({ id }) => id), "custom-enterprise"]);
 
 // In-memory sliding-window IP rate limiter (pre-filter)
 const ipRequestTimestamps = new Map<string, number[]>();

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle, ShieldCheck, ShoppingCart, VideoCamera, Scales, FileText, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CheckCircle, ShieldCheck, ShoppingCart, VideoCamera, Scales, FileText, Sparkle, RocketLaunch } from "@phosphor-icons/react/dist/ssr";
 import styles from "./studio.module.css";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 const iconMap: Record<string, PhosphorIcon> = {
+  "launch-rescue": RocketLaunch,
   "commerce-rescue": ShoppingCart,
   "nuuvixx-secure": ShieldCheck,
   "nuuvixx-creative": VideoCamera,
@@ -44,8 +45,8 @@ export default function StudioOverviewPage() {
           ecommerce brands, AI software founders, freight operators, and tender contractors.
         </p>
         <div className={styles.heroCtas}>
-          <Link href="#divisions" className={styles.primaryCta}>
-            Explore Commercial Divisions <ArrowRight size={16} weight="bold" />
+          <Link href="/studio/launch-rescue" className={styles.primaryCta}>
+            Explore Launch &amp; Rescue <ArrowRight size={16} weight="bold" />
           </Link>
           <Link href="/studio/work" className={styles.secondaryCta}>
             View Interactive Tools &amp; Proof of Work
@@ -73,10 +74,8 @@ export default function StudioOverviewPage() {
         </div>
       </section>
 
-      {/* Five Commercial Divisions */}
       <section id="divisions" className={styles.section}>
         <div className={styles.sectionHeader}>
-          <div className={styles.sectionEyebrow}>{"// FIVE SPECIALIZED DIVISIONS"}</div>
           <h2 className={styles.sectionTitle}>Built for Measurable ROI and Fast Turnaround</h2>
           <p className={styles.sectionSubtitle}>
             Each division operates under transparent, fixed-scope deliverables. No open-ended agency retainers or unverified claims.

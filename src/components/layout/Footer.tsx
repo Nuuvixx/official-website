@@ -29,6 +29,7 @@ export default function Footer() {
         <div className={styles.col}>
           <h4 className={styles.colTitle}>Nuuvixx Studio</h4>
           <div className={styles.links}>
+            <Link href="/studio/launch-rescue" className={`${styles.link} ${styles.linkVolt}`}>Launch &amp; Rescue</Link>
             <Link href="/studio/commerce" className={`${styles.link} ${styles.linkVolt}`}>Commerce Rescue</Link>
             <Link href="/studio/secure" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Secure</Link>
             <Link href="/studio/creative" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Creative</Link>

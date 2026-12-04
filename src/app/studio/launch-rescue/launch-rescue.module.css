@@ -1,0 +1,78 @@
+.page {
+  --launch-rule: #d9d3ca;
+  --launch-muted: #5d574f;
+  background: #f7f4ef;
+  color: #211e1a;
+}
+
+.hero,
+.section {
+  width: min(100% - 3rem, 76rem);
+  margin-inline: auto;
+}
+
+.hero {
+  padding-block: clamp(3rem, 9vw, 8rem);
+}
+
+.parent,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+
+.hero h1,
+.section h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+
+.hero h1 {
+  margin: 1rem 0;
+  font-size: clamp(3.7rem, 12vw, 9rem);
+}
+
+.hero em { color: #a83b10; }
+.hero > p { font-size: clamp(1.25rem, 3vw, 2rem); max-width: 36ch; }
+.hero .intro { font-size: 1rem; max-width: 62ch; color: var(--launch-muted); margin-block: 1rem 1.5rem; }
+.button { padding: .6rem 1rem; background: #211e1a; color: #fff; }
+.button:hover { background: #a83b10; color: #fff; }
+
+.section {
+  border-top: 1px solid var(--launch-rule);
+  padding-block: clamp(2.2rem, 6vw, 4.5rem);
+  scroll-margin-top: 6rem;
+}
+
+.section h2 { font-size: clamp(2.3rem, 5vw, 4.5rem); margin-bottom: 1.5rem; }
+.section h3 { line-height: 1.25; margin-bottom: .55rem; }
+.section p,
+.columns li { line-height: 1.6; }
+.section p + p { margin-top: .6rem; }
+.columns,
+.process,
+.offers,
+.intake { display: grid; gap: 1.5rem; }
+.columns,
+.intake { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns li { margin-inline-start: 1.15rem; list-style: disc; padding-block: .2rem; }
+.process { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 2rem; }
+.offers { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem; }
+.process li,
+.offers li { border-top: 1px solid var(--launch-rule); padding-top: 1rem; }
+.price { color: #a83b10; font: 2.25rem/1.1 Georgia, serif; margin-block: .7rem; }
+.intake { align-items: start; }
+.intake a { color: #94340e; text-decoration: underline; }
+.page a:focus-visible { outline: 2px solid #173a84; outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .columns,
+  .intake,
+  .offers { grid-template-columns: 1fr; }
+  .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
