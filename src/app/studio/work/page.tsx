@@ -10,7 +10,7 @@ import BidRequirementsDemo from "@/components/studio/demos/BidRequirementsDemo";
 
 export const metadata: Metadata = {
   title: "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
-  description: "Test live interactive engineering prototypes and inspect our exact audit methodology across ecommerce feeds, AI code security, trade reconciliation, and tender parsing.",
+  description: "Try the Commerce Rescue feed workbench and explore sample engineering workflows for application security, creative production, trade reconciliation, and tender review.",
 };
 
 export default function StudioWorkPage() {
@@ -27,8 +27,8 @@ export default function StudioWorkPage() {
           <span className={styles.textVolt}>Vague Marketing Promises.</span>
         </h1>
         <p className={styles.heroSubtitle}>
-          We do not publish fabricated client logos or unverified testimonials. Instead, we provide
-          fully functional interactive engineering sandboxes with synthetic data so you can test our diagnostic engines directly.
+          Try the Commerce Rescue feed workbench or explore sample outputs from our security,
+          creative production, trade reconciliation, and tender review workflows.
         </p>
         <div className={styles.heroCtas}>
           <a href="#workbenches" className={styles.primaryCta}>
