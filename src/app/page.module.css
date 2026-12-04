@@ -269,5 +269,9 @@
   .services a { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; padding-block: .65rem; }
   .services p { grid-row: 2; }
   .services svg { grid-column: 2; grid-row: 1 / 3; }
-  .process p { font-size: .81rem; }
+  .process { grid-template-columns: 1fr; border-left: 1px solid #526977; }
+  .process li { border-top: 0; padding: .2rem 0 .95rem .9rem; }
+  .process li:last-child { padding-bottom: 0; }
+  .process li::before { top: .65rem; left: -4px; }
+  .process p { margin-top: .25rem; }
 }

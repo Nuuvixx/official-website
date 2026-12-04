@@ -74,6 +74,11 @@ export default function LabsPage() {
           <p>How can an engineer tell where a workflow diverged? We’re interested in tools that make distributed systems easier to inspect, test, and repair.</p>
           <ul className={styles.research}>
             <li>
+              <h3>BugPulse CLI</h3>
+              <p>Public command-line tooling for investigating and triaging software issues.</p>
+              <a href="https://github.com/Nuuvixx/BugPulse-CLI" className={system.link}>Inspect the CLI source <ArrowUpRight aria-hidden size={16} /></a>
+            </li>
+            <li>
               <h3>AgentChaos</h3>
               <p>Public repository for exploring failure injection and resilience testing in multi-agent workflows.</p>
               <a href="https://github.com/Nuuvixx/AgentChaos" className={system.link}>Inspect the repository <ArrowUpRight aria-hidden size={16} /></a>
