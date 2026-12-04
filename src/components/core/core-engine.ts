@@ -10,7 +10,8 @@ type Module = {
 };
 
 const SLAB = { w: 3.6, h: .2, d: 2.4 };
-const SPACING_ASSEMBLED = .36;
+// Assembled gap (.44) clears the tallest module (.42), so nothing passes through the slab above.
+const SPACING_ASSEMBLED = .64;
 const SPACING_EXPLODED = .98;
 const FOV = 30;
 
@@ -47,12 +48,12 @@ const CONDUITS: [number, number, number, boolean][] = [
   [2, -1.55, 1.02, false], [2, 1.55, -1.02, false], [3, -1.55, 1.02, true], [3, 1.55, -1.02, false],
 ];
 
-const COPPER = new THREE.Color(1, .38, .14);
+const COPPER = new THREE.Color(1, .27, .06);
 const IVORY = new THREE.Color(1, .8, .55);
 const LAVENDER = new THREE.Color(.7, .6, .95);
 const AMBER = new THREE.Color(1, .66, .32);
 const MODULE_BASE = new THREE.Color("#6d676d");
-const FAULT_BASE = new THREE.Color("#7a3a22");
+const FAULT_BASE = new THREE.Color("#5a2312");
 const EDGE_BASE = new THREE.Color("#c77a5c");
 const EDGE_VERIFIED = new THREE.Color("#c9b6f0");
 const EDGE_RELEASE = new THREE.Color("#ffc890");
@@ -78,8 +79,8 @@ function scanTexture() {
   const image = ctx.createImageData(size, size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const edge = Math.min(x, y, size - 1 - x, size - 1 - y) / (size / 2);
-    const grid = (x % 16 === 0 || y % 16 === 0) ? .16 : 0;
-    const a = Math.min(1, .07 + Math.pow(1 - edge, 9) * .9 + grid);
+    const grid = (x % 16 === 0 || y % 16 === 0) ? .07 : 0;
+    const a = Math.min(1, .02 + Math.pow(1 - edge, 14) * .95 + grid);
     const i = (y * size + x) * 4;
     image.data[i] = image.data[i + 1] = image.data[i + 2] = 255;
     image.data[i + 3] = a * 255;
@@ -102,6 +103,8 @@ function glowMaterial(params: THREE.MeshStandardMaterialParameters) {
   return material;
 }
 
+export type Layout = "wide" | "narrow" | "centered";
+
 export interface CoreFrame {
   state: CoreState;
   /** Per layer, in CSS pixels relative to the canvas: label anchor point (right edge, centre height). */
@@ -110,7 +113,7 @@ export interface CoreFrame {
 
 export interface CoreEngine {
   update(f: number, pointerX?: number, pointerY?: number): CoreFrame;
-  resize(width: number, height: number, layout: "wide" | "narrow"): void;
+  resize(width: number, height: number, layout: Layout): void;
   setPixelRatio(ratio: number): void;
   readonly pixelRatio: number;
   dispose(): void;
@@ -166,7 +169,12 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   })));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = .01;
-  floor.add(pool, grid, shadow);
+  // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
+  const ringMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(track(new THREE.RingGeometry(2.72, 2.8, 128)), ringMaterial);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = .02;
+  floor.add(pool, grid, shadow, ring);
   scene.add(floor);
   const poolMaterial = pool.material as THREE.MeshBasicMaterial;
 
@@ -237,7 +245,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   await yieldToMain();
   let width = 1;
   let height = 1;
-  let layout: "wide" | "narrow" = "wide";
+  let layout: Layout = "wide";
   const projected = new THREE.Vector3();
   const corner = new THREE.Vector3();
 
@@ -285,11 +293,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         color.setRGB(0, 0, 0);
         if (item.fault) {
           const hot = revealed * (1 - repairT);
-          color.add(tint.copy(COPPER).multiplyScalar(hot * .95));
-          color.add(tint.copy(IVORY).multiplyScalar(.22 * repairT * (1 - verified)));
+          color.add(tint.copy(COPPER).multiplyScalar(hot * .8));
+          // Repaired: a faint ivory trace only, so it reads as resolved rather than lit.
+          color.add(tint.copy(IVORY).multiplyScalar(.05 * repairT * (1 - verified)));
         }
         color.add(tint.copy(LAVENDER).multiplyScalar(flash * .9 + verified * (1 - state.release) * .12));
-        color.add(tint.copy(AMBER).multiplyScalar(state.release * .1));
         layer.glow.setXYZ(j, color.r, color.g, color.b);
       });
       layer.mesh.instanceMatrix.needsUpdate = true;
@@ -344,11 +352,13 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       scanMaterial.opacity = Math.sin(Math.PI * state.scanVerify) * .85;
     }
     poolMaterial.opacity = .55 + .45 * state.release;
+    ringMaterial.opacity = state.release * .85;
+    ring.visible = state.release > .01;
 
     // Camera: orbit elevation and distance from the timeline, fitted to narrow viewports.
     const aspect = width / height;
     const halfFov = THREE.MathUtils.degToRad(FOV / 2);
-    const neededWidth = layout === "narrow" ? 6.6 : 5;
+    const neededWidth = layout === "wide" ? 5 : layout === "narrow" ? 8.2 : 5.4;
     const distance = Math.max(state.distance, neededWidth / (2 * Math.tan(halfFov) * aspect));
     const elevation = state.elevation + pointerY * .05;
     camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance);
@@ -368,7 +378,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     return { state, anchors };
   }
 
-  function resize(w: number, h: number, nextLayout: "wide" | "narrow") {
+  function resize(w: number, h: number, nextLayout: Layout) {
     width = Math.max(1, w);
     height = Math.max(1, h);
     layout = nextLayout;
@@ -376,7 +386,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     camera.aspect = width / height;
     // Shift the optical centre so the object sits beside (wide) or above (narrow) the chapter text.
     if (layout === "wide") camera.setViewOffset(width, height, -width * .15, 0, width, height);
-    else camera.setViewOffset(width, height, width * .06, height * .13, width, height);
+    else if (layout === "narrow") camera.setViewOffset(width, height, width * .07, height * .25, width, height);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
 

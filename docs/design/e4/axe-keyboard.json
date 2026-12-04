@@ -1,0 +1,349 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/launch-rescue",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/work",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/commerce",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/secure",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/creative",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/trade",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/bids",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/studio/contact",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/labs",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/about",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/manifesto",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/roadmap",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/contact",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/products",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/open-source",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/research",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/blog",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/careers",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/community",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/contributors",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/projects",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "route": "/missing-page-check",
+      "status": 404,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/launch-rescue",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/work",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/commerce",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/secure",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/creative",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/trade",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/bids",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/studio/contact",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/labs",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/about",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/manifesto",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/roadmap",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/contact",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/products",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/open-source",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/research",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/blog",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/careers",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/community",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/contributors",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/projects",
+      "status": 200,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "route": "/missing-page-check",
+      "status": 404,
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "keyboard": {
+    "skipVisible": true,
+    "afterSkip": "#studio-labs",
+    "railChapter": "verify",
+    "ctaVisibleWhenFocused": true,
+    "processScopeChecked": "true",
+    "processFocus": "Scope",
+    "processLegend": "Reassembled and handed over with evidence and rollback notes."
+  }
+}

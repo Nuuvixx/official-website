@@ -75,7 +75,7 @@ export default function BidIntelligencePage() {
 
           <div className={styles.boxCard}>
             <h3 className={styles.boxTitle}>
-              <Warning size={22} weight="fill" color="#CCFF00" />
+              <Warning size={22} weight="fill" color="var(--brand-signal)" />
               Why Suppliers Waste Hundreds of Bid Hours
             </h3>
             <ul className={styles.scopeList}>
@@ -177,7 +177,7 @@ export default function BidIntelligencePage() {
                 <strong>Automated Portal Scanner Roadmap:</strong> {service.futureRoadmap}
               </div>
             </div>
-            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "#CCFF00", color: "#000000" }}>
+            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px" }}>
               Commission Tender Brief →
             </a>
           </div>

@@ -202,6 +202,7 @@ export default function CommerceRescueValidator() {
         <input
           type="file"
           accept=".csv,.tsv,.xml,.txt"
+          aria-label="Upload a product feed file (.xml, .csv, .tsv or .txt)"
           className={styles.fileInput}
           onChange={(e) => {
             const file = e.target.files?.[0];

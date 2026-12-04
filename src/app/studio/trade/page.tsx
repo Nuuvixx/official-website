@@ -177,7 +177,7 @@ export default function TradeIntelligencePage() {
                 <strong>Enterprise SaaS Roadmap:</strong> {service.futureRoadmap}
               </div>
             </div>
-            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "var(--brand-verified)", color: "#000000" }}>
+            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px" }}>
               Start Trade Document Pilot →
             </a>
           </div>

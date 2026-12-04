@@ -69,7 +69,7 @@ try {
   await page.getByRole("checkbox").check();
   await submit.click();
   await page.getByRole("alert").getByText("Inquiry service is unavailable.").waitFor();
-  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), "mailto:hello@nuuvixx.com");
+  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), `mailto:${process.env.NUUVIXX_EXPECTED_EMAIL || "hello@nuuvixx.com"}`);
   await submit.click();
   const confirmation = page.getByRole("heading", { name: "Inquiry confirmed" });
   await confirmation.waitFor();
@@ -115,7 +115,7 @@ try {
   assert.equal(await workbench.getByRole("radio", { name: "Release check" }).isChecked(), true);
   await workbench.getByRole("link", { name: "Launch & Rescue" }).waitFor();
   assert.equal(await basic.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  console.log("Homepage, release stages, and sample workbench work without JavaScript");
+  console.log("Homepage, System Core walkthrough, and sample workbench work without JavaScript");
 } finally {
   await browser.close();
 }

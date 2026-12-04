@@ -62,7 +62,7 @@ export default function TradeDiscrepancyDemo() {
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
           Synthetic Cross-Border Document Pair: <code>Commercial_Invoice_881.pdf vs Packing_List_881.pdf</code>
         </p>
-        <div className={styles.codeArea}>{SYNTHETIC_TRADE_DOCS}</div>
+        <div className={styles.codeArea} tabIndex={0} role="region" aria-label="Synthetic trade documents">{SYNTHETIC_TRADE_DOCS}</div>
 
         {analyzed && (
           <div className={styles.resultsPanel}>

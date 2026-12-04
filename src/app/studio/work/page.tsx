@@ -129,7 +129,7 @@ export default function StudioWorkPage() {
             <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
               02. Nuuvixx Secure
             </h3>
-            <Link href="/studio/secure" style={{ fontSize: "0.85rem", color: "#E5252A" }}>
+            <Link href="/studio/secure" style={{ fontSize: "0.85rem", color: "var(--brand-signal)" }}>
               View Division Page →
             </Link>
           </div>
@@ -145,7 +145,7 @@ export default function StudioWorkPage() {
             <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
               03. Nuuvixx Creative
             </h3>
-            <Link href="/studio/creative" style={{ fontSize: "0.85rem", color: "#FF6B47" }}>
+            <Link href="/studio/creative" style={{ fontSize: "0.85rem", color: "var(--brand-signal)" }}>
               View Division Page →
             </Link>
           </div>
@@ -177,7 +177,7 @@ export default function StudioWorkPage() {
             <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
               05. Nuuvixx Bid Intelligence
             </h3>
-            <Link href="/studio/bids" style={{ fontSize: "0.85rem", color: "#CCFF00" }}>
+            <Link href="/studio/bids" style={{ fontSize: "0.85rem", color: "var(--brand-signal)" }}>
               View Division Page →
             </Link>
           </div>

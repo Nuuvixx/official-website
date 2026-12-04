@@ -7,30 +7,36 @@ import type { CoreEngine } from "./core-engine";
 import { CHAPTERS, LAYERS, chapterPosition, coreState, layerStatus } from "./core-timeline";
 import styles from "./system-core.module.css";
 
-const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string }> = {
+const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string; model: string }> = {
   gap: {
     title: "Most software stalls between the demo and delivery.",
     body: "A prototype can look finished and still fail at the seams: an integration that was never connected, a workflow that stops halfway, a check nobody ran.",
+    model: "Five layers, misaligned, with two connections that never reach the next layer.",
   },
   assess: {
     title: "Take it apart before changing anything.",
     body: "We review the current build, the staging setup and the flows your first customers need, layer by layer, and record each finding with evidence.",
+    model: "5 findings across 4 layers. Access has none.",
   },
   scope: {
     title: "Agree on what gets fixed.",
     body: "Not every finding is a blocker. Together we choose the issues to resolve, the deliverables, and how each fix will be checked. Layers without findings stay as they are.",
+    model: "All 5 findings agreed as fixes. Access stays unchanged.",
   },
   repair: {
     title: "Reconnect what was left unfinished.",
     body: "We implement the agreed changes, connect the missing pieces and run focused checks on every flow we touch.",
+    model: "5 fixes applied and both broken connections restored.",
   },
   verify: {
     title: "Check every layer again.",
     body: "Regression checks and boundary reviews run against the acceptance criteria agreed in scope. Anything still open is written down, not hidden.",
+    model: "All 5 layers pass a second review.",
   },
   release: {
     title: "Hand over a system your team can ship.",
     body: "You receive the evidence, the remaining risks, and deployment and rollback notes. Release stays your decision, with the facts in front of you.",
+    model: "The layers reassemble into one aligned system.",
   },
 };
 
@@ -102,7 +108,7 @@ export default function SystemCore() {
       }
       meter.style.transform = `scaleX(${(f / (CHAPTERS.length - 1)).toFixed(4)})`;
       // Narrow screens stack text under the scene, so off-centre chapters fade out sooner.
-      const falloff = narrowQuery.matches ? 2.1 : 1.35;
+      const falloff = narrowQuery.matches ? 1.9 : 1.1;
       chapters.forEach((chapter, i) => {
         chapter.style.setProperty("--focus", Math.max(0, 1 - Math.abs(f - i) * falloff).toFixed(3));
       });
@@ -284,11 +290,14 @@ export default function SystemCore() {
     <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle">
       <a className={styles.skip} href="#studio-labs">Skip the walkthrough <ArrowDown size={14} aria-hidden /></a>
       <div className={styles.stage} data-core-stage>
-        {/* Still frame of the finished state: shown without WebGL, with Save-Data, or until the scene loads. */}
-        <picture className={styles.poster}>
-          <source media="(max-width: 730px)" srcSet="/cinema/core-poster-mobile.webp" width="780" height="1558" />
-          <img src="/cinema/core-poster-wide.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
-        </picture>
+        {/* Stills rendered from the scene, one per chapter: shown without WebGL, with Save-Data, or until the
+            scene loads. Only the current chapter's still is displayed, so lazy loading fetches just that one. */}
+        {CHAPTERS.map(chapter => (
+          <picture key={chapter.id} className={styles.poster} data-poster={chapter.id}>
+            <source media="(max-width: 730px)" srcSet={`/cinema/core-${chapter.id}-mobile.webp`} width="780" height="1558" />
+            <img src={`/cinema/core-${chapter.id}-wide.webp`} width="1600" height="900" alt="" loading="lazy" decoding="async" />
+          </picture>
+        ))}
         <canvas className={styles.canvas} aria-hidden="true" />
         <ul className={styles.labels} aria-hidden="true">
           {LAYERS.map((layer, i) => (
@@ -298,17 +307,6 @@ export default function SystemCore() {
             </li>
           ))}
         </ul>
-        <p className={styles.caption}>Illustrative model · not a client system</p>
-        <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
-          <ol>
-            {CHAPTERS.map((chapter, i) => (
-              <li key={chapter.id}>
-                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> {chapter.label}</a>
-              </li>
-            ))}
-          </ol>
-          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
-        </nav>
       </div>
 
       <ol className={styles.chapters}>
@@ -321,6 +319,7 @@ export default function SystemCore() {
                 <p className={styles.eyebrow}>{i === 0 ? "From prototype to production" : `0${i + 1} · ${chapter.label}`}</p>
                 <Heading id={`core-${chapter.id}-title`}>{copy.title}</Heading>
                 <p>{copy.body}</p>
+                <p className={styles.model}><span>Model</span> {copy.model}</p>
                 {chapter.id === "assess" && (
                   <ul className={styles.layerList} aria-label="Layers reviewed in this model">
                     {LAYERS.map(layer => <li key={layer.id}><b>{layer.name}</b> {layer.role}</li>)}
@@ -340,6 +339,21 @@ export default function SystemCore() {
           );
         })}
       </ol>
+
+      {/* HUD sits above the scrolling copy so chapter text passes beneath the rail, never over it. */}
+      <div className={styles.hud}>
+        <p className={styles.caption}>Illustrative model · not a client system</p>
+        <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
+          <ol>
+            {CHAPTERS.map((chapter, i) => (
+              <li key={chapter.id}>
+                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> <b>{chapter.label}</b></a>
+              </li>
+            ))}
+          </ol>
+          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
+        </nav>
+      </div>
     </section>
   );
 }

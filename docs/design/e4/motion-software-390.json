@@ -1,0 +1,70 @@
+{
+  "profile": "software",
+  "viewport": "390x844",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "loadPhase": {
+    "jsKB": 218,
+    "engine": "idle",
+    "long": [
+      {
+        "t": 287,
+        "d": 136
+      }
+    ]
+  },
+  "engineLoad": {
+    "engine": "ready",
+    "jsKB": 353,
+    "long": [
+      {
+        "t": 2079,
+        "d": 121
+      },
+      {
+        "t": 2207,
+        "d": 58
+      },
+      {
+        "t": 2334,
+        "d": 254
+      }
+    ]
+  },
+  "forward": {
+    "frames": 147,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 83.3,
+    "over20ms": 11.6,
+    "approxFps": 60,
+    "longTasks": []
+  },
+  "chapterAtEnd": "release",
+  "reverse": {
+    "frames": 296,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "over20ms": 5.4,
+    "approxFps": 60,
+    "longTasks": []
+  },
+  "chapterAtStart": "gap",
+  "afterFling": {
+    "chapter": "verify",
+    "engine": "ready"
+  },
+  "afterResize": {
+    "chapter": "verify",
+    "overflow": false
+  },
+  "heapMB": [
+    6.2,
+    6.7,
+    7.1,
+    7.4,
+    7.6,
+    7.8
+  ],
+  "errors": []
+}

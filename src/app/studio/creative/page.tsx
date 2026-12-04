@@ -177,7 +177,7 @@ export default function NuuvixxCreativePage() {
                 <strong>Platform Roadmap:</strong> {service.futureRoadmap}
               </div>
             </div>
-            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "#FF6B47", color: "#ffffff" }}>
+            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px" }}>
               Order Creative Package →
             </a>
           </div>

@@ -34,18 +34,6 @@
   margin-top: .3rem;
 }
 
-.process {
-  --rail-columns: 4;
-  border-bottom-color: var(--system-edge);
-}
-
-.step {
-  display: block;
-  margin-bottom: .85rem;
-  color: var(--system-accent);
-  font: 600 .78rem/1.25 var(--font-code);
-}
-
 .deliverables {
   grid-template-columns: 1fr 1fr;
   margin-top: 2rem;

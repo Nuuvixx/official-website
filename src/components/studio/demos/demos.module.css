@@ -270,3 +270,9 @@
     overflow-wrap: anywhere;
   }
 }
+
+.codeArea:focus-visible {
+  outline: 2px solid var(--brand-focus, #fff2b7);
+  outline-offset: 2px;
+}
+

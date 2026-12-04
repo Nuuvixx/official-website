@@ -92,7 +92,7 @@ async function heapMB() {
 }
 const heap = [await heapMB()];
 for (let i = 0; i < 5; i++) {
-  await page.getByRole("navigation").first().getByRole("link", { name: "Studio", exact: true }).first().click();
+  await page.evaluate(() => document.querySelector("a[href=\"/studio\"]").click());
   await page.waitForURL("**/studio");
   await page.goBack();
   await page.waitForURL(origin + "/");

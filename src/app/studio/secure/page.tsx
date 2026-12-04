@@ -177,7 +177,7 @@ export default function NuuvixxSecurePage() {
                 <strong>Continuous Security SaaS Roadmap:</strong> {service.futureRoadmap}
               </div>
             </div>
-            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "#E5252A", color: "#ffffff" }}>
+            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px" }}>
               Secure Your AI App →
             </a>
           </div>

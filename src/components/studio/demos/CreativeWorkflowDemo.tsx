@@ -51,7 +51,7 @@ export default function CreativeWorkflowDemo() {
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
           Synthetic product brief: <code>LuminaDesk_Campaign_Brief.json</code>
         </p>
-        <div className={styles.codeArea}>{PRODUCT_BRIEF_SAMPLE}</div>
+        <div className={styles.codeArea} tabIndex={0} role="region" aria-label="Sample product brief">{PRODUCT_BRIEF_SAMPLE}</div>
 
         {generated && (
           <div className={styles.resultsPanel}>

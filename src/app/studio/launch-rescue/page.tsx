@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
+import ProcessCore from "@/components/core/ProcessCore";
 import { CONTACT_EMAIL } from "@/data/contact";
 import { LAUNCH_RESCUE } from "@/data/studioServices";
 import system from "../../systems.module.css";
@@ -53,16 +54,9 @@ export default function LaunchRescuePage() {
       </section>
 
       <section className={system.section} aria-labelledby="launch-method">
-        <h2 id="launch-method">How we verify the work.</h2>
-        <ol className={`${system.rail} ${styles.process}`}>
-          {LAUNCH_RESCUE.processSteps.map(({ step, title, description }) => (
-            <li key={step}>
-              <span aria-hidden className={styles.step}>{step}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ol>
+        <h2 id="launch-method">From assessment to handover.</h2>
+        {/* Assess, Scope, Repair, Hand over -> model states; the hand-over transition passes through the verification scan. */}
+        <ProcessCore steps={LAUNCH_RESCUE.processSteps} states={[1, 2, 3, 5]} />
         <div className={styles.deliverables}>
           <div>
             <h3>What you receive</h3>
