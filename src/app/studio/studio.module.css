@@ -131,115 +131,9 @@
   line-height: var(--leading-normal);
 }
 
-/* Grids */
-.servicesGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-6);
-}
-
-.serviceCard {
-  background: rgba(10, 10, 14, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.serviceCard:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 107, 44, 0.35);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-}
-
-.serviceCardTop {
-  margin-bottom: var(--space-6);
-}
-
-.cardBadge {
-  display: inline-block;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 3px 10px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-4);
-  text-transform: uppercase;
-}
-
-.cardTitle {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  color: #ffffff;
-  margin-bottom: var(--space-2);
-}
-
-.cardTagline {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-relaxed);
-  margin-bottom: var(--space-4);
-}
-
-.priceTag {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  color: var(--color-volt);
-  margin-bottom: var(--space-6);
-}
-
-.featuresList {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.featureItem {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-primary);
-  line-height: var(--leading-normal);
-}
-
 .featureBullet {
   color: var(--color-volt);
   font-weight: 700;
-}
-
-.cardAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.cardAction:hover {
-  background: var(--color-volt);
-  color: #000000;
-  border-color: var(--color-volt);
 }
 
 /* Two Column Layouts */
@@ -377,4 +271,61 @@
 
 .scopeExcludedItem {
   color: #888899;
+}
+
+/* Keep the detailed service routes aligned with the Studio overview. */
+.studioMain {
+  --color-volt: var(--brand-signal, #ff905b);
+  --color-text-secondary: var(--brand-muted, #a8b6c4);
+}
+
+.hero {
+  text-align: left;
+  border-bottom: 1px solid var(--brand-line, #293b4a);
+  padding: 0 0 clamp(2rem, 6vw, 4rem);
+}
+
+.heroTitle {
+  font-size: clamp(2.5rem, 6.8vw, 5.5rem);
+  line-height: .99;
+  font-weight: 625;
+  letter-spacing: -.067em;
+}
+
+.heroSubtitle { margin-inline: 0; }
+.heroCtas { justify-content: flex-start; }
+
+.primaryCta,
+.secondaryCta,
+.boxCard,
+.processStep {
+  border-radius: 0;
+}
+
+.boxCard,
+.processStep {
+  background: var(--brand-panel, #101a25);
+  border-color: var(--brand-line, #293b4a);
+}
+
+.primaryCta:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--brand-text, #e7eef4);
+}
+
+.studioMain :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 4px;
+}
+
+@media (max-width: 550px) {
+  .studioMain {
+    padding-inline: 1.05rem;
+    padding-top: 3.6rem;
+  }
+
+  .heroTitle {
+    font-size: clamp(2.3rem, 9.2vw, 3.6rem);
+  }
 }

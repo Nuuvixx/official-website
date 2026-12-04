@@ -1,75 +1,36 @@
-import styles from "./contact.module.css";
-import { PaperPlaneRight, GithubLogo, XLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
+import system from "../systems.module.css";
 
 export const metadata = {
   title: "Contact & Project Intake — Nuuvixx",
-  description: "Get in touch with the Nuuvixx engineering and commercial division.",
+  description: "Contact Nuuvixx Studio about commercial engineering work or discuss open source and collaboration with Nuuvixx Labs.",
 };
 
 export default function ContactPage() {
   return (
-    <main className={styles.main}>
-      {/* Ambient Grid Background + Spotlight */}
-      <div className={styles.gridBackground} />
-      <div className={styles.gridSpotlight} />
-
-      <div className={styles.container}>
-        <div className={styles.grid}>
-          {/* Left Column: Direct Links & Commercial Turnaround */}
-          <div className={styles.leftColumn || styles.contactInfo}>
-            <header className={styles.hero}>
-              <h1 className={styles.title}>Let&apos;s talk engineering.</h1>
-              <p className={styles.subtitle}>
-                Whether you&apos;re looking to engage Nuuvixx Studio for commercial project remediation, build on AgentVerse, or explore enterprise partnerships.
-              </p>
-            </header>
-
-            <div className={styles.contactInfo}>
-              <h2>Connect</h2>
-              <p>
-                We&apos;re a distributed engineering team building resilient infrastructure for autonomous systems and high-stakes digital businesses.
-              </p>
-              
-              <div className={styles.links}>
-                <a href={`mailto:${CONTACT_EMAIL}`} className={styles.linkItem}>
-                  <PaperPlaneRight size={22} weight="duotone" />
-                  <span>{CONTACT_EMAIL}</span>
-                </a>
-                {CONTACT_EMAIL !== FALLBACK_EMAIL && (
-                  <a href={`mailto:${FALLBACK_EMAIL}`} className={styles.linkItem}>
-                    <PaperPlaneRight size={22} weight="duotone" />
-                    <span>Fallback email</span>
-                  </a>
-                )}
-                <a href="https://github.com/Nuuvixx" target="_blank" rel="noopener noreferrer" className={styles.linkItem}>
-                  <GithubLogo size={22} weight="fill" />
-                  <span>@Nuuvixx</span>
-                </a>
-                <a href="https://x.com/nuuvixx" target="_blank" rel="noopener noreferrer" className={styles.linkItem}>
-                  <XLogo size={22} weight="fill" />
-                  <span>@nuuvixx</span>
-                </a>
-              </div>
-            </div>
-
-            <div style={{ marginTop: "40px", padding: "20px", background: "rgba(255, 255, 255, 0.03)", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.08)" }}>
-              <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "0.8rem", color: "var(--color-volt)", fontWeight: 700, textTransform: "uppercase", marginBottom: "8px" }}>
-                Commercial Turnaround
-              </div>
-              <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", lineHeight: 1.5 }}>
-                All commercial project submissions are reviewed by a senior engineer within 24 business hours. Preliminary diagnostic scopes provided before any billing commitments.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Commercial Inquiry Form (Durable Supabase Ingestion) */}
-          <div className={styles.formWrapper || ""}>
-            <CommercialInquiryForm sourceContext="Main /contact page" />
+    <div className={system.page}>
+      <section className={system.formLayout} aria-labelledby="nuuvixx-contact">
+        <div>
+          <span className={system.label}>Contact Nuuvixx</span>
+          <h1 id="nuuvixx-contact" className={system.display}>Let’s talk <em>engineering.</em></h1>
+          <p>Describe a commercial project, share an open-source idea, or ask about working together.</p>
+          <ul className={system.routeList}>
+            <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
+            {CONTACT_EMAIL !== FALLBACK_EMAIL && (
+              <li><a href={`mailto:${FALLBACK_EMAIL}`}>Fallback email <ArrowUpRight aria-hidden size={16} /></a></li>
+            )}
+            <li><a href="https://github.com/Nuuvixx">Nuuvixx on GitHub <ArrowUpRight aria-hidden size={16} /></a></li>
+            <li><a href="https://x.com/nuuvixx">Nuuvixx on X <ArrowUpRight aria-hidden size={16} /></a></li>
+          </ul>
+          <div className={system.actions}>
+            <Link href="/labs" className={system.link}>Explore Labs <ArrowUpRight aria-hidden size={16} /></Link>
           </div>
         </div>
-      </div>
-    </main>
+        <CommercialInquiryForm headingLevel={2} sourceContext="Main /contact page" />
+      </section>
+    </div>
   );
 }

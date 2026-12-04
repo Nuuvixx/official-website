@@ -1,96 +1,41 @@
 import type { Metadata } from "next";
-import { PaperPlaneRight, ShieldCheck, Clock, CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import styles from "../studio.module.css";
+import Link from "next/link";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
+import system from "../../systems.module.css";
 
 export const metadata: Metadata = {
-  title: "Commercial Intake & Project Qualification — Nuuvixx Studio",
-  description: "Direct project qualification with Nuuvixx founding engineers. Fixed-scope audits, security reviews, creative packages, and trade automation.",
+  title: "Project Inquiry — Nuuvixx Studio",
+  description: "Tell Nuuvixx Studio what you need to launch, fix, or build. Get a scoped proposal before work begins.",
 };
 
 export default function StudioContactPage() {
   return (
-    <main className={styles.studioMain}>
-      <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <Clock size={14} weight="fill" />
-          {"// Direct Engineering Intake"}
+    <div className={system.page}>
+      <section className={system.formLayout} aria-labelledby="studio-intake">
+        <div>
+          <Link href="/studio" className={`${system.label} ${system.labelLink}`}>Nuuvixx Studio <ArrowUpRight aria-hidden size={14} /></Link>
+          <h1 id="studio-intake" className={system.display}>Start a <em>project.</em></h1>
+          <p>Tell us what you need to launch, fix, or build. We’ll review your brief and confirm the scope before quoting.</p>
+          <ul className={system.routeList}>
+            <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
+            {CONTACT_EMAIL !== FALLBACK_EMAIL && (
+              <li><a href={`mailto:${FALLBACK_EMAIL}`}>Fallback email <ArrowUpRight aria-hidden size={16} /></a></li>
+            )}
+          </ul>
         </div>
-        <h1 className={styles.heroTitle}>
-          Initiate a Commercial <br />
-          <span className={styles.textVolt}>Project Qualification Brief.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          Tell us what you need to launch, fix, or build. We’ll review your brief and confirm the scope before quoting.
-        </p>
-      </header>
-
-      <section className={styles.section}>
-        <div className={styles.twoColGrid}>
-          {/* Left: What to Expect */}
-          <div>
-            <div className={styles.boxCard} style={{ marginBottom: "24px" }}>
-              <h3 className={styles.boxTitle}>
-                <CheckCircle size={22} weight="fill" color="var(--color-volt)" />
-                What Happens Next
-              </h3>
-              <ul className={styles.scopeList}>
-                <li className={styles.scopeIncludedItem}>
-                  <span className={styles.featureBullet}>1.</span>
-                  <span><strong>24-Hour Review:</strong> A senior founding engineer personally inspects your request and runs preliminary checks on public endpoints.</span>
-                </li>
-                <li className={styles.scopeIncludedItem}>
-                  <span className={styles.featureBullet}>2.</span>
-                  <span><strong>Scoping &amp; Fixed Pricing:</strong> We confirm the deliverables, schedule, and fee in writing before work begins.</span>
-                </li>
-                <li className={styles.scopeIncludedItem}>
-                  <span className={styles.featureBullet}>3.</span>
-                  <span><strong>Zero-Trust Onboarding:</strong> Mutual NDA executed if proprietary repository or trade documents are involved.</span>
-                </li>
-                <li className={styles.scopeIncludedItem}>
-                  <span className={styles.featureBullet}>4.</span>
-                  <span><strong>Direct Delivery:</strong> Concrete code fixes, sanitization endpoints, and verified briefs delivered to your team.</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className={styles.boxCard}>
-              <h3 className={styles.boxTitle}>
-                <ShieldCheck size={22} weight="fill" color="#7ECFF4" />
-                Direct Communication
-              </h3>
-              <p style={{ color: "var(--color-text-secondary)", fontSize: "0.85rem", lineHeight: 1.6, marginBottom: "16px" }}>
-                Prefer to email directly? Send your inquiry or request an NDA directly to our founding engineering desk:
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "var(--color-volt)",
-                    fontSize: "0.95rem",
-                    fontWeight: 600,
-                  }}
-                >
-                  <PaperPlaneRight size={18} />
-                  {CONTACT_EMAIL}
-                </a>
-                <span style={{ fontSize: "0.8rem", color: "var(--color-text-tertiary)" }}>
-                  Operating globally across US, European, and Asian business hours.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: The Intake Form */}
-          <div>
-            <CommercialInquiryForm sourceContext="Dedicated Studio Contact Page" />
-          </div>
-        </div>
+        <CommercialInquiryForm headingLevel={2} sourceContext="Dedicated Studio Contact Page" />
       </section>
-    </main>
+
+      <section className={system.section} aria-labelledby="intake-next">
+        <h2 id="intake-next">What happens next.</h2>
+        <ol className={system.rail}>
+          <li><h3>Review the brief</h3><p>An engineer reviews the issue, the intended outcome, and any constraints you share.</p></li>
+          <li><h3>Agree on scope</h3><p>We confirm the deliverables, schedule, acceptance checks, and fee in writing.</p></li>
+          <li><h3>Start work</h3><p>If access to private material is needed, we agree separately on what to share and how to protect it.</p></li>
+        </ol>
+      </section>
+    </div>
   );
 }

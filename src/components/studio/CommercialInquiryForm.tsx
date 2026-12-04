@@ -9,12 +9,15 @@ import { CONTACT_EMAIL } from "@/data/contact";
 interface CommercialInquiryFormProps {
   defaultService?: string;
   sourceContext?: string;
+  headingLevel?: 2 | 3;
 }
 
 export default function CommercialInquiryForm({
   defaultService = "commerce-rescue",
   sourceContext = "Direct Studio Intake",
+  headingLevel = 3,
 }: CommercialInquiryFormProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -116,7 +119,7 @@ export default function CommercialInquiryForm({
       <div className={styles.formCard}>
         <div className={styles.successBox}>
           <CheckCircle size={56} weight="fill" className={styles.successIcon} />
-          <h3 className={styles.successTitle} tabIndex={-1} ref={(heading) => heading?.focus()}>Inquiry confirmed</h3>
+          <Heading className={styles.successTitle} tabIndex={-1} ref={(heading) => heading?.focus()}>Inquiry confirmed</Heading>
           <p className={styles.successDesc}>
             Thank you for reaching out. We have registered your inquiry
             {inquiryId ? ` (Ref: ${inquiryId})` : ""}. Nuuvixx will review your brief and reply by email.
@@ -132,13 +135,13 @@ export default function CommercialInquiryForm({
   return (
     <div className={styles.formCard}>
       <div className={styles.formHeader}>
-        <h3 className={styles.formTitle}>Project inquiry</h3>
+        <Heading className={styles.formTitle}>Project inquiry</Heading>
         <p className={styles.formSubtitle}>
           Share a short brief so our engineering team can assess the scope.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className={styles.form}>
+      <form method="post" onSubmit={handleSubmit} className={styles.form}>
         {/* Anti-spam honeypot */}
         <input
           type="text"

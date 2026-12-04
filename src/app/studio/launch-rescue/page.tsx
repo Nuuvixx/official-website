@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import { CONTACT_EMAIL } from "@/data/contact";
 import { LAUNCH_RESCUE } from "@/data/studioServices";
+import system from "../../systems.module.css";
 import styles from "./launch-rescue.module.css";
 
 export const metadata: Metadata = {
@@ -19,18 +20,27 @@ const offers = [
 
 export default function LaunchRescuePage() {
   return (
-    <article className={styles.page}>
-      <header className={styles.hero}>
-        <Link href="/studio" className={styles.parent}>Nuuvixx Studio <ArrowUpRight aria-hidden size={14} /></Link>
-        <h1>Launch <em>&amp; Rescue</em></h1>
-        <p>Get an unfinished application ready for its first customers.</p>
-        <p className={styles.intro}>{LAUNCH_RESCUE.description}</p>
-        <a href="#intake" className={styles.button}>Start a project inquiry <ArrowDown aria-hidden size={17} /></a>
+    <article className={system.page}>
+      <header className={system.hero}>
+        <div>
+          <Link href="/studio" className={`${system.label} ${system.labelLink}`}>Nuuvixx Studio <ArrowUpRight aria-hidden size={14} /></Link>
+          <h1 className={styles.title}>Launch <em>&amp; Rescue</em></h1>
+        </div>
+        <div>
+          <p>Get an unfinished application ready for its first customers. We find what is blocking release, agree on the fixes, and verify the work.</p>
+          <div className={system.actions}>
+            <a href="#intake" className={system.button}>Start a project inquiry <ArrowDown aria-hidden size={17} /></a>
+            <a href="#launch-pricing" className={system.buttonOutline}>See starting scopes <ArrowDown aria-hidden size={17} /></a>
+          </div>
+        </div>
       </header>
 
-      <section className={styles.section} aria-labelledby="launch-blockers">
-        <h2 id="launch-blockers">Find out what is holding up the release.</h2>
-        <div className={styles.columns}>
+      <section className={`${system.section} ${system.split}`} aria-labelledby="launch-blockers">
+        <div>
+          <h2 id="launch-blockers">Find what is holding up the release.</h2>
+          <p>{LAUNCH_RESCUE.description}</p>
+        </div>
+        <div className={styles.checks}>
           <div>
             <h3>Who it helps</h3>
             <ul>{LAUNCH_RESCUE.targetAudience.map(item => <li key={item}>{item}</li>)}</ul>
@@ -42,14 +52,18 @@ export default function LaunchRescuePage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="launch-method">
-        <h2 id="launch-method">How we verify the work</h2>
-        <ol className={styles.process}>
-          {LAUNCH_RESCUE.processSteps.map(({ title, description }) => (
-            <li key={title}><h3>{title}</h3><p>{description}</p></li>
+      <section className={system.section} aria-labelledby="launch-method">
+        <h2 id="launch-method">How we verify the work.</h2>
+        <ol className={`${system.rail} ${styles.process}`}>
+          {LAUNCH_RESCUE.processSteps.map(({ step, title, description }) => (
+            <li key={step}>
+              <span aria-hidden className={styles.step}>{step}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
           ))}
         </ol>
-        <div className={styles.columns}>
+        <div className={styles.deliverables}>
           <div>
             <h3>What you receive</h3>
             <ul>{LAUNCH_RESCUE.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
@@ -62,21 +76,21 @@ export default function LaunchRescuePage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="launch-pricing">
-        <h2 id="launch-pricing">Choose a starting scope.</h2>
+      <section id="launch-pricing" className={system.section} aria-labelledby="launch-pricing-title">
+        <h2 id="launch-pricing-title">Choose a starting scope.</h2>
         <p>{LAUNCH_RESCUE.introPricing.note}</p>
-        <ul className={styles.offers}>
+        <ul className={`${system.rail} ${styles.offers}`}>
           {offers.map(({ name, price, description }) => (
             <li key={name}><h3>{name}</h3><p className={styles.price}>{price}</p><p>{description}</p></li>
           ))}
         </ul>
       </section>
 
-      <section id="intake" className={`${styles.section} ${styles.intake}`} aria-labelledby="launch-intake">
+      <section id="intake" className={system.formLayout} aria-labelledby="launch-intake">
         <div>
           <h2 id="launch-intake">Tell us what you need to ship.</h2>
           <p>Describe the application, what is blocking launch, and the date you are working toward.</p>
-          <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={system.link}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a>
         </div>
         <CommercialInquiryForm defaultService={LAUNCH_RESCUE.id} sourceContext="Launch & Rescue service page" />
       </section>
