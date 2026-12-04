@@ -1,57 +1,33 @@
-import styles from "./about.module.css";
+import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
+import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata = {
   title: "About — Nuuvixx",
-  description: "Building the infrastructure for the machines that think.",
+  description: "Learn how Nuuvixx Studio and Labs approach commercial engineering and agent infrastructure.",
 };
 
 export default function AboutPage() {
   return (
-    <main className={styles.main}>
-      <div className={styles.content}>
-        <header className={styles.hero}>
-          <h1 className={styles.title}>About Nuuvixx</h1>
-          <p className={styles.subtitle}>
-            We build production-grade AI infrastructure and commercial engineering solutions.
-          </p>
-        </header>
-
-        <section className={styles.section}>
-          <h2>The Origin</h2>
-          <p>
-            Nuuvixx was born from a simple observation: everyone is rushing to build AI applications, 
-            but very few are building the resilient, observable infrastructure required to keep those 
-            applications running safely in production. We decided to fix that.
-          </p>
-        </section>
-
-        <section className={styles.section}>
-          <h2>Our Mission</h2>
-          <p>
-            To provide developers and enterprises with the open-source building blocks necessary 
-            to govern, orchestrate, and observe autonomous systems at scale, while providing high-stakes 
-            commercial engineering divisions in Nuuvixx Studio.
-          </p>
-        </section>
-
-        <section className={styles.section}>
-          <h2>Core Values</h2>
-          <ul className={styles.valuesList}>
-            <li>
-              <strong>Open by Default</strong>
-              <span>Proprietary black boxes have no place in foundational infrastructure.</span>
-            </li>
-            <li>
-              <strong>Engineer-Philosophers</strong>
-              <span>We think deeply before we write code. Architecture matters.</span>
-            </li>
-            <li>
-              <strong>Production or Nothing</strong>
-              <span>If it can&apos;t run securely at scale, it&apos;s just a toy.</span>
-            </li>
-          </ul>
-        </section>
-      </div>
-    </main>
+    <PublicPage
+      group="Company"
+      title={<>About <em>Nuuvixx.</em></>}
+      intro="Nuuvixx pairs commercial engineering with open research into the infrastructure behind intelligent software."
+      actions={<PublicAction href="/manifesto">Read our manifesto</PublicAction>}
+    >
+      <PublicSection title="Why we started">
+        <p>It is easy to show what a prototype can do in a demo. It takes different work to find failure modes, verify important flows, and give another team a system they can operate.</p>
+        <p>Nuuvixx grew out of that gap. Studio works on specific problems in applications and commercial workflows. Labs explores tools that make agent systems easier to build, observe, and diagnose.</p>
+      </PublicSection>
+      <PublicSection title="How we work">
+        <dl className={styles.points}>
+          <div><dt>Make the design legible</dt><dd>Describe the dependencies and trade-offs so the next engineer can make an informed decision.</dd></div>
+          <div><dt>Verify what matters</dt><dd>Set acceptance checks for the flows people rely on, then document the results and remaining risks.</dd></div>
+          <div><dt>Build in the open where possible</dt><dd>Share source code and reproducible experiments when the work can be public.</dd></div>
+        </dl>
+        <PublicAction href="/studio">Explore Studio</PublicAction>
+        <br />
+        <PublicAction href="/labs">Explore Labs</PublicAction>
+      </PublicSection>
+    </PublicPage>
   );
 }

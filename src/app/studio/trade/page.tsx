@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle, Warning, Scales } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import FaqAccordion from "@/components/studio/FaqAccordion";
@@ -15,28 +16,31 @@ export const metadata: Metadata = {
 
 export default function TradeIntelligencePage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Hero */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <Scales size={14} weight="fill" />
-          {"// "} {service.division}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <Scales size={14} weight="fill" />
+            {service.name}
+          </div>
+          <h1 className={styles.heroTitle}>
+            Find where your{" "}
+            <span className={styles.textVolt}>shipping records disagree.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            {service.description}
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#intake" className={styles.primaryCta}>
+              Initiate Document Reconciliation Pilot <ArrowRight size={16} weight="bold" />
+            </a>
+            <a href="#demo" className={styles.secondaryCta}>
+              Try Live Document Matcher
+            </a>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          Automated Trade Document <br />
-          <span className={styles.textVolt}>Reconciliation &amp; Discrepancy Audits.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          {service.description}
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#intake" className={styles.primaryCta}>
-            Initiate Document Reconciliation Pilot <ArrowRight size={16} weight="bold" />
-          </a>
-          <a href="#demo" className={styles.secondaryCta}>
-            Try Live Document Matcher
-          </a>
-        </div>
+        <ServiceFlow label="Document reconciliation" steps={["Trade and shipping records", "Cross-document checks", "Exceptions for review"]} />
       </header>
 
       {/* Interactive Tool Section */}
@@ -71,7 +75,7 @@ export default function TradeIntelligencePage() {
 
           <div className={styles.boxCard}>
             <h3 className={styles.boxTitle}>
-              <Warning size={22} weight="fill" color="#7ecff4" />
+              <Warning size={22} weight="fill" color="var(--brand-verified)" />
               The Real Cost of Document Discrepancies
             </h3>
             <ul className={styles.scopeList}>
@@ -173,7 +177,7 @@ export default function TradeIntelligencePage() {
                 <strong>Enterprise SaaS Roadmap:</strong> {service.futureRoadmap}
               </div>
             </div>
-            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "#7ECFF4", color: "#000000" }}>
+            <a href="#intake" className={styles.primaryCta} style={{ marginTop: "12px", background: "var(--brand-verified)", color: "#000000" }}>
               Start Trade Document Pilot →
             </a>
           </div>
@@ -206,6 +210,6 @@ export default function TradeIntelligencePage() {
           />
         </div>
       </section>
-    </main>
+    </div>
   );
 }

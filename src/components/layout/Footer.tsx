@@ -5,15 +5,12 @@ import styles from "./footer.module.css";
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={styles.footerGlow} />
-      <div className={styles.watermark}>NUUVIXX</div>
-      <div className={styles.glowLine}></div>
       <div className={styles.container}>
         <div className={styles.brand}>
           <div className={styles.logo}>
             <Image
               src="/logo.png"
-              alt="Nuuvixx Logo"
+              alt=""
               width={28}
               height={28}
               className={styles.logoImage}
@@ -21,14 +18,15 @@ export default function Footer() {
             <span className={styles.logoText}>NUUVIXX</span>
           </div>
           <p className={styles.tagline}>
-            Infrastructure for the machines that think. Engineering resilient open-source tools and commercial AI divisions.
+            Commercial engineering and open tooling for reliable, intelligent systems.
           </p>
         </div>
 
         {/* Studio Division */}
         <div className={styles.col}>
-          <h4 className={styles.colTitle}>Nuuvixx Studio</h4>
+          <h2 className={styles.colTitle}>Nuuvixx Studio</h2>
           <div className={styles.links}>
+            <Link href="/studio/launch-rescue" className={`${styles.link} ${styles.linkVolt}`}>Launch &amp; Rescue</Link>
             <Link href="/studio/commerce" className={`${styles.link} ${styles.linkVolt}`}>Commerce Rescue</Link>
             <Link href="/studio/secure" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Secure</Link>
             <Link href="/studio/creative" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Creative</Link>
@@ -40,7 +38,7 @@ export default function Footer() {
         
         {/* Labs Division */}
         <div className={styles.col}>
-          <h4 className={styles.colTitle}>Nuuvixx Labs</h4>
+          <h2 className={styles.colTitle}>Nuuvixx Labs</h2>
           <div className={styles.links}>
             <Link href="https://agentverse.nuuvixx.com" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>AgentVerse</Link>
             <Link href="https://agentstore.nuuvixx.com" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>AgentStore</Link>
@@ -53,7 +51,7 @@ export default function Footer() {
 
         {/* Company */}
         <div className={styles.col}>
-          <h4 className={styles.colTitle}>Company</h4>
+          <h2 className={styles.colTitle}>Company</h2>
           <div className={styles.links}>
             <Link href="/manifesto" className={`${styles.link} ${styles.linkIce}`}>Manifesto</Link>
             <Link href="/about" className={`${styles.link} ${styles.linkIce}`}>About Us</Link>
@@ -64,7 +62,7 @@ export default function Footer() {
 
         {/* Connect & Intake */}
         <div className={styles.col}>
-          <h4 className={styles.colTitle}>Connect</h4>
+          <h2 className={styles.colTitle}>Connect</h2>
           <div className={styles.links}>
             <Link href="/studio/contact" className={`${styles.link} ${styles.linkEmerald}`}>Commercial Intake</Link>
             <Link href="https://github.com/Nuuvixx" className={`${styles.link} ${styles.linkEmerald}`} target="_blank" rel="noopener noreferrer">GitHub</Link>
@@ -76,9 +74,6 @@ export default function Footer() {
       </div>
 
       <div className={styles.bottomBar}>
-        <div className={styles.builtInPublic}>
-          <span className={styles.bracket}>[</span> Built in public · Engineering for Production <span className={styles.bracket}>]</span>
-        </div>
         <div className={styles.copyright}>
           © {new Date().getFullYear()} Nuuvixx. All rights reserved.
         </div>

@@ -49,7 +49,7 @@ export default function CreativeWorkflowDemo() {
 
       <div className={styles.demoBody}>
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
-          Input Product Brief: <code>LuminaDesk_Campaign_Brief.json</code>
+          Synthetic product brief: <code>LuminaDesk_Campaign_Brief.json</code>
         </p>
         <div className={styles.codeArea}>{PRODUCT_BRIEF_SAMPLE}</div>
 
@@ -63,14 +63,6 @@ export default function CreativeWorkflowDemo() {
               <div className={styles.scoreItem}>
                 <div className={styles.scoreLabel}>Aspect Ratios</div>
                 <div className={styles.scoreValue}>9:16 · 16:9</div>
-              </div>
-              <div className={styles.scoreItem}>
-                <div className={styles.scoreLabel}>Expected CTR Lift</div>
-                <div className={`${styles.scoreValue} ${styles.scoreValueGood}`}>+45% – 80%</div>
-              </div>
-              <div className={styles.scoreItem}>
-                <div className={styles.scoreLabel}>Turnaround</div>
-                <div className={styles.scoreValue}>72 Hours</div>
               </div>
             </div>
 

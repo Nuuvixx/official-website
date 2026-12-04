@@ -1,53 +1,22 @@
-export const metadata = { title: "Careers — Nuuvixx" };
+import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
+
+export const metadata = {
+  title: "Careers — Nuuvixx",
+  description: "Hiring information and ways to contribute to Nuuvixx projects.",
+};
 
 export default function CareersPage() {
   return (
-    <main style={{ minHeight: "100vh", padding: "var(--space-24) var(--space-6)", maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
-      <header style={{ marginBottom: "var(--space-16)", paddingTop: "var(--space-12)" }}>
-        <h1 style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "clamp(2.5rem, 5vw, var(--font-size-5xl))", 
-          fontWeight: 800, 
-          color: "var(--color-volt)", 
-          marginBottom: "var(--space-4)", 
-          letterSpacing: "-0.02em", 
-          textAlign: "left" 
-        }}>
-          Careers
-        </h1>
-        <p style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "var(--font-size-xl)", 
-          color: "var(--color-text-secondary)", 
-          lineHeight: "var(--leading-relaxed)", 
-          maxWidth: 820, 
-          textAlign: "left" 
-        }}>
-          Building resilient systems for autonomous machine intelligence.
-        </p>
-      </header>
-
-      <section style={{ marginBottom: "var(--space-16)" }}>
-        <h2 style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "var(--font-size-2xl)", 
-          fontWeight: 700, 
-          color: "var(--color-text-primary)", 
-          marginBottom: "var(--space-4)", 
-          textAlign: "left" 
-        }}>
-          Open Positions
-        </h2>
-        <p style={{ 
-          fontSize: "var(--font-size-lg)", 
-          color: "var(--color-text-secondary)", 
-          lineHeight: "var(--leading-relaxed)", 
-          maxWidth: 960, 
-          textAlign: "left" 
-        }}>
-          We do not have open formal listings right now, but we are always eager to talk with exceptional systems programmers, distributed systems engineers, and open-source contributors.
-        </p>
-      </section>
-    </main>
+    <PublicPage
+      group="Company"
+      title={<>Careers at <em>Nuuvixx.</em></>}
+      intro="We care about how software behaves under pressure and how clearly its engineers can explain what they built."
+      actions={<PublicAction href="/contributors">Find ways to contribute</PublicAction>}
+    >
+      <PublicSection title="Open positions">
+        <p>There are no open positions listed. If our work on reliable systems interests you, you can explore the public projects or contact us about collaborating.</p>
+        <PublicAction href="/contact">Contact Nuuvixx</PublicAction>
+      </PublicSection>
+    </PublicPage>
   );
 }

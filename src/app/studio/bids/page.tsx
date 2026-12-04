@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle, Warning, FileText } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import FaqAccordion from "@/components/studio/FaqAccordion";
@@ -15,28 +16,31 @@ export const metadata: Metadata = {
 
 export default function BidIntelligencePage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Hero */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <FileText size={14} weight="fill" />
-          {"// "} {service.division}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <FileText size={14} weight="fill" />
+            {service.name}
+          </div>
+          <h1 className={styles.heroTitle}>
+            Find the requirements{" "}
+            <span className={styles.textVolt}>that decide the bid.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            {service.description}
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#intake" className={styles.primaryCta}>
+              Commission Tender Brief ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
+            </a>
+            <a href="#demo" className={styles.secondaryCta}>
+              Try Live RFP Parser
+            </a>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          Tender Opportunity Briefs &amp; <br />
-          <span className={styles.textVolt}>Mandatory Qualification Extraction.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          {service.description}
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#intake" className={styles.primaryCta}>
-            Commission Tender Brief ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
-          </a>
-          <a href="#demo" className={styles.secondaryCta}>
-            Try Live RFP Parser
-          </a>
-        </div>
+        <ServiceFlow label="Tender review" steps={["Tender documents", "Qualification gates", "Response brief"]} />
       </header>
 
       {/* Interactive Tool Section */}
@@ -206,6 +210,6 @@ export default function BidIntelligencePage() {
           />
         </div>
       </section>
-    </main>
+    </div>
   );
 }

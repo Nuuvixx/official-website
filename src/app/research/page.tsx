@@ -1,54 +1,32 @@
-export const metadata = { title: "Research — Nuuvixx" };
+import Link from "next/link";
+import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
+import styles from "@/components/public-info/public-page.module.css";
+
+export const metadata = {
+  title: "Research — Nuuvixx Labs",
+  description: "Nuuvixx Labs research into agent reliability, state recovery, and failure diagnosis.",
+};
 
 export default function ResearchPage() {
   return (
-    <main style={{ minHeight: "100vh", padding: "var(--space-24) var(--space-6)", maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
-      <header style={{ marginBottom: "var(--space-16)", paddingTop: "var(--space-12)" }}>
-        <h1 style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "clamp(2.5rem, 5vw, var(--font-size-5xl))", 
-          fontWeight: 800, 
-          color: "var(--color-volt)", 
-          marginBottom: "var(--space-4)", 
-          letterSpacing: "-0.02em", 
-          textAlign: "left" 
-        }}>
-          Research
-        </h1>
-        <p style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "var(--font-size-xl)", 
-          color: "var(--color-text-secondary)", 
-          lineHeight: "var(--leading-relaxed)", 
-          maxWidth: 820, 
-          textAlign: "left" 
-        }}>
-          Exploring the theoretical and practical boundaries of agentic infrastructure.
-        </p>
-      </header>
-
-      <section style={{ marginBottom: "var(--space-16)" }}>
-        <h2 style={{ 
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif", 
-          fontSize: "var(--font-size-2xl)", 
-          fontWeight: 700, 
-          color: "var(--color-text-primary)", 
-          marginBottom: "var(--space-4)", 
-          textAlign: "left" 
-        }}>
-          Focus Areas
-        </h2>
-        <p style={{ 
-          fontSize: "var(--font-size-lg)", 
-          color: "var(--color-text-secondary)", 
-          lineHeight: "var(--leading-relaxed)", 
-          maxWidth: 960, 
-          textAlign: "left" 
-        }}>
-          Our research centers on autonomous agent reliability, deterministic state recovery, 
-          decentralized agent verification, and sub-millisecond model routing protocols.
-        </p>
-      </section>
-    </main>
+    <PublicPage
+      group={<Link href="/labs">Nuuvixx Labs</Link>}
+      title={<>Research into <em>reliability.</em></>}
+      intro="We want to know how agents behave when their tools, context, or infrastructure stop working as expected."
+      theme="labs"
+      actions={<PublicAction href="https://github.com/Nuuvixx/agentchaos">Explore AgentChaos</PublicAction>}
+    >
+      <PublicSection title="Questions we study">
+        <dl className={styles.points}>
+          <div><dt>How do failures propagate?</dt><dd>Examine whether a timeout, rate limit, or lost context changes the result of a multi-step workflow.</dd></div>
+          <div><dt>What can a workflow recover?</dt><dd>Compare recovery methods and record what state each method can preserve.</dd></div>
+          <div><dt>What evidence helps an engineer?</dt><dd>Investigate which events, logs, and execution traces make agent failures easier to diagnose.</dd></div>
+        </dl>
+      </PublicSection>
+      <PublicSection title="A public experiment">
+        <p>AgentChaos documents a planner, executor, and verifier pipeline with controlled fault injection. The repository includes tasks for comparing baseline behavior, faults, and mitigation experiments.</p>
+        <PublicAction href="https://github.com/Nuuvixx/agentchaos">Read the source and methodology</PublicAction>
+      </PublicSection>
+    </PublicPage>
   );
 }

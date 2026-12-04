@@ -4,16 +4,20 @@ import { useState } from "react";
 import { PaperPlaneRight, CheckCircle, WarningCircle, CircleNotch } from "@phosphor-icons/react";
 import styles from "./commercial-inquiry.module.css";
 import { STUDIO_SERVICES } from "@/data/studioServices";
+import { CONTACT_EMAIL } from "@/data/contact";
 
 interface CommercialInquiryFormProps {
   defaultService?: string;
   sourceContext?: string;
+  headingLevel?: 2 | 3;
 }
 
 export default function CommercialInquiryForm({
   defaultService = "commerce-rescue",
   sourceContext = "Direct Studio Intake",
+  headingLevel = 3,
 }: CommercialInquiryFormProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -89,7 +93,7 @@ export default function CommercialInquiryForm({
       }
     } catch {
       setStatus("error");
-      setErrorMessage("Network connection failure. Please email us directly at hello@nuuvixx.com.");
+      setErrorMessage("The inquiry service could not be reached. Please try again or email us directly.");
     }
   };
 
@@ -115,11 +119,10 @@ export default function CommercialInquiryForm({
       <div className={styles.formCard}>
         <div className={styles.successBox}>
           <CheckCircle size={56} weight="fill" className={styles.successIcon} />
-          <h3 className={styles.successTitle}>Inquiry Confirmed</h3>
+          <Heading className={styles.successTitle} tabIndex={-1} ref={(heading) => heading?.focus()}>Inquiry confirmed</Heading>
           <p className={styles.successDesc}>
             Thank you for reaching out. We have registered your inquiry
-            {inquiryId ? ` (Ref: ${inquiryId})` : ""}. A dedicated Nuuvixx technical lead will review your
-            requirements and respond within 24 business hours with initial diagnostic steps.
+            {inquiryId ? ` (Ref: ${inquiryId})` : ""}. Nuuvixx will review your brief and reply by email.
           </p>
           <button onClick={handleReset} className={styles.resetBtn}>
             Submit Another Project Inquiry
@@ -132,14 +135,13 @@ export default function CommercialInquiryForm({
   return (
     <div className={styles.formCard}>
       <div className={styles.formHeader}>
-        <div className={styles.badge}>Commercial Intake</div>
-        <h3 className={styles.formTitle}>Initiate Technical Project</h3>
+        <Heading className={styles.formTitle}>Project inquiry</Heading>
         <p className={styles.formSubtitle}>
-          Direct scope qualification with our founding engineers. No generic sales reps or spam.
+          Share a short brief so our engineering team can assess the scope.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className={styles.form}>
+      <form method="post" onSubmit={handleSubmit} className={styles.form}>
         {/* Anti-spam honeypot */}
         <input
           type="text"
@@ -148,6 +150,7 @@ export default function CommercialInquiryForm({
           onChange={handleChange}
           className={styles.honeypot}
           tabIndex={-1}
+          aria-hidden="true"
           autoComplete="off"
         />
 
@@ -290,15 +293,16 @@ export default function CommercialInquiryForm({
             required
           />
           <label htmlFor="consent" className={styles.checkboxLabel}>
-            I confirm that I am an authorized technical or business representative. I consent to Nuuvixx
-            reviewing this brief under mutual professional confidentiality. (Never submit passwords or live credentials).
+            I am authorized to share this brief and agree that Nuuvixx may use it to review and respond to my inquiry.
+            Please leave out passwords, credentials, and private customer data.
           </label>
         </div>
 
         {errorMessage && (
-          <div className={`${styles.statusMessage} ${styles.errorMessage}`}>
+          <div role="alert" className={`${styles.statusMessage} ${styles.errorMessage}`}>
             <WarningCircle size={18} weight="fill" style={{ marginRight: 6, verticalAlign: "middle" }} />
             {errorMessage}
+            {status === "error" && <> <a href={`mailto:${CONTACT_EMAIL}`}>Email Nuuvixx</a></>}
           </div>
         )}
 

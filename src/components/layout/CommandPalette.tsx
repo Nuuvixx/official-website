@@ -9,6 +9,7 @@ const MOCK_AI_RESPONSE = "Nuuvixx is an AI engineering organization with two cor
 
 const QUICK_ACTIONS = [
   { label: "Nuuvixx Studio — Commercial Overview", href: "/studio", category: "Commercial" },
+  { label: "Launch & Rescue — Application Launch Readiness", href: "/studio/launch-rescue", category: "Commercial" },
   { label: "Commerce Rescue — Google Merchant Feeds", href: "/studio/commerce", category: "Commercial" },
   { label: "Nuuvixx Secure — AI Code & RLS Security", href: "/studio/secure", category: "Commercial" },
   { label: "Nuuvixx Creative — Commercial Video Ads", href: "/studio/creative", category: "Commercial" },

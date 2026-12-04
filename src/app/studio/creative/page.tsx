@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle, Warning, VideoCamera } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import FaqAccordion from "@/components/studio/FaqAccordion";
@@ -15,28 +16,31 @@ export const metadata: Metadata = {
 
 export default function NuuvixxCreativePage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Hero */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <VideoCamera size={14} weight="fill" />
-          {"// "} {service.division}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <VideoCamera size={14} weight="fill" />
+            {service.name}
+          </div>
+          <h1 className={styles.heroTitle}>
+            Make commercial video{" "}
+            <span className={styles.textVolt}>more repeatable.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            {service.description}
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#intake" className={styles.primaryCta}>
+              Commission Creative Package ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
+            </a>
+            <a href="#demo" className={styles.secondaryCta}>
+              Explore Ad Pipeline &amp; Hooks
+            </a>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          AI-Augmented Video Ads &amp; <br />
-          <span className={styles.textVolt}>High-Velocity Campaign Creatives.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          {service.description}
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#intake" className={styles.primaryCta}>
-            Commission Creative Package ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
-          </a>
-          <a href="#demo" className={styles.secondaryCta}>
-            Explore Ad Pipeline &amp; Hooks
-          </a>
-        </div>
+        <ServiceFlow label="Creative production" steps={["Product brief", "Storyboard", "Campaign variants"]} />
       </header>
 
       {/* Interactive Tool Section */}
@@ -206,6 +210,6 @@ export default function NuuvixxCreativePage() {
           />
         </div>
       </section>
-    </main>
+    </div>
   );
 }
