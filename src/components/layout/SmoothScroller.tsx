@@ -12,7 +12,7 @@ import Lenis from "@studio-freight/lenis";
 export default function SmoothScroller({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (pathname === "/" || pathname === "/studio/launch-rescue" ||
+    if (pathname === "/" || pathname.startsWith("/studio") || pathname === "/labs" || pathname === "/contact" ||
         window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
       return;
     }

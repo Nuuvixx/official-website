@@ -7,7 +7,6 @@ import SmoothScroller from "@/components/layout/SmoothScroller";
 import NavigationBar from "@/components/layout/NavigationBar";
 import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/layout/CommandPalette";
-import NoiseOverlay from "@/components/layout/NoiseOverlay";
 import RouteInteractiveGrid from "@/components/layout/RouteInteractiveGrid";
 
 export const metadata: Metadata = {
@@ -51,7 +50,6 @@ export default function RootLayout({
       </head>
       <body>
         <a className="skip-to-content" href="#main-content">Skip to content</a>
-        <NoiseOverlay />
         <RouteInteractiveGrid />
         <SmoothScroller>
           <NavigationBar />

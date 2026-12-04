@@ -5,9 +5,6 @@ import styles from "./footer.module.css";
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={styles.footerGlow} />
-      <div className={styles.watermark}>NUUVIXX</div>
-      <div className={styles.glowLine}></div>
       <div className={styles.container}>
         <div className={styles.brand}>
           <div className={styles.logo}>
@@ -21,7 +18,7 @@ export default function Footer() {
             <span className={styles.logoText}>NUUVIXX</span>
           </div>
           <p className={styles.tagline}>
-            Infrastructure for the machines that think. Engineering resilient open-source tools and commercial AI divisions.
+            Commercial engineering and open tooling for reliable, intelligent systems.
           </p>
         </div>
 
@@ -77,9 +74,6 @@ export default function Footer() {
       </div>
 
       <div className={styles.bottomBar}>
-        <div className={styles.builtInPublic}>
-          <span className={styles.bracket}>[</span> Built in public · Engineering for Production <span className={styles.bracket}>]</span>
-        </div>
         <div className={styles.copyright}>
           © {new Date().getFullYear()} Nuuvixx. All rights reserved.
         </div>

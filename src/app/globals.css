@@ -9,6 +9,14 @@
   inherits: false;
 }
 :root {
+  --brand-ink: #080d13;
+  --brand-panel: #101a25;
+  --brand-text: #e7eef4;
+  --brand-muted: #a8b6c4;
+  --brand-signal: #ff905b;
+  --brand-verified: #71ebde;
+  --brand-line: #293b4a;
+  --brand-width: 84rem;
   /* Backgrounds */
   --color-void:        #000000;   /* Absolute Void */
   --color-depth-1:     #050505;   /* Deep layer */
@@ -137,7 +145,7 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--color-void);
+  background-color: var(--brand-ink);
   color: var(--color-text-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   line-height: var(--leading-relaxed);
