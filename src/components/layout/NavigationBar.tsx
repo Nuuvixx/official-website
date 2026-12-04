@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { List, X } from "@phosphor-icons/react";
 import styles from "./navigation-bar.module.css";
@@ -19,22 +19,37 @@ const links = [
 export default function NavigationBar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
+  const editorial = pathname === "/" || pathname === "/studio/launch-rescue";
 
-  // Lock body scroll when menu is open
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    mobileNav.current?.querySelector("a")?.focus();
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [menuOpen]);
 
   return (
     <>
-      <div className={styles.navWrapper}>
-        <nav className={styles.nav}>
+      <div className={`${styles.navWrapper} ${editorial ? styles.editorial : ""}`}>
+        <nav className={styles.nav} aria-label="Main navigation">
           <div className={styles.container}>
             <Link href="/" className={styles.logo}>
               <Image
                 src="/logo.png"
-                alt="Nuuvixx Logo"
+                alt=""
                 width={28}
                 height={28}
                 className={styles.logoImage}
@@ -51,9 +66,9 @@ export default function NavigationBar() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    aria-current={pathname === link.href ? "page" : undefined}
                     className={`${styles.link} ${isActive ? styles.activeLink : ""} ${link.highlight ? styles.studioHighlight : ""}`}
                   >
-                    {link.highlight && <span className={styles.liveDot} />}
                     {link.label}
                   </Link>
                 );
@@ -63,6 +78,8 @@ export default function NavigationBar() {
             {/* Mobile hamburger button */}
             <button
               className={styles.hamburger}
+              ref={menuButton}
+              type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
@@ -83,7 +100,7 @@ export default function NavigationBar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
           >
-            <nav className={styles.mobileNav}>
+            <nav className={styles.mobileNav} aria-label="Mobile navigation" ref={mobileNav}>
               {links.map((link, i) => {
                 const isActive = pathname === link.href || (link.href === "/studio" && pathname.startsWith("/studio"));
                 return (
@@ -95,10 +112,10 @@ export default function NavigationBar() {
                   >
                     <Link
                       href={link.href}
+                      aria-current={pathname === link.href ? "page" : undefined}
                       className={`${styles.mobileLink} ${isActive ? styles.mobileLinkActive : ""}`}
                       onClick={() => setMenuOpen(false)}
                     >
-                      <span className={styles.mobileLinkNum}>0{i + 1}</span>
                       {link.label}
                     </Link>
                   </motion.div>
@@ -114,7 +131,6 @@ export default function NavigationBar() {
                   className={styles.mobileLink}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className={styles.mobileLinkNum}>07</span>
                   Proof of Work &amp; Tools
                 </Link>
               </motion.div>

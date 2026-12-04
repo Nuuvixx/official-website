@@ -228,3 +228,44 @@
     display: flex;
   }
 }
+
+.editorial {
+  top: 0;
+  padding: 0;
+}
+
+.editorial .nav {
+  display: flex;
+  justify-content: center;
+  min-height: 80px;
+  max-width: none;
+  border: 0;
+  border-bottom: 1px solid #d9d3ca;
+  border-radius: 0;
+  padding: .5rem 1.875rem;
+  background: #f7f4ef;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.editorial .container { max-width: 85rem; }
+.editorial .logoText,
+.editorial .link { color: #211e1a; }
+.editorial .logo:hover .logoText { color: #a43c15; text-shadow: none; }
+.editorial .link { border-radius: 0; }
+.editorial .link:hover,
+.editorial .activeLink { background: #eee5db; }
+.editorial .studioHighlight { color: #8a2f0e !important; }
+.editorial .hamburger {
+  min-width: 44px;
+  min-height: 44px;
+  color: #211e1a;
+  background: transparent;
+  border-color: #d9d3ca;
+}
+.editorial a:focus-visible,
+.editorial button:focus-visible { outline: 2px solid #173a84; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .editorial .nav { padding-inline: 1.125rem; }
+}

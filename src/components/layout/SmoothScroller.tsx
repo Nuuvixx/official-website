@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "@studio-freight/lenis";
 
 /**
@@ -9,9 +10,10 @@ import Lenis from "@studio-freight/lenis";
  * - Touch is passed to native 120Hz smooth compositor for mobile devices.
  */
 export default function SmoothScroller({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   useEffect(() => {
-    // Disable smooth scroll on coarse pointer / touch devices for 100% native 120Hz scroll
-    if (window.matchMedia("(pointer: coarse)").matches) {
+    if (pathname === "/" || pathname === "/studio/launch-rescue" ||
+        window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
@@ -40,7 +42,7 @@ export default function SmoothScroller({ children }: { children: ReactNode }) {
       cancelAnimationFrame(rafHandle);
       lenis.destroy();
     };
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }

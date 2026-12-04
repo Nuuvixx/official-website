@@ -50,12 +50,13 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <a className="skip-to-content" href="#main-content">Skip to content</a>
         <NoiseOverlay />
         <RouteInteractiveGrid />
         <SmoothScroller>
           <NavigationBar />
           <CommandPalette />
-          <main style={{ minHeight: "100vh", paddingTop: "80px" }}>
+          <main id="main-content" tabIndex={-1} style={{ minHeight: "100vh", paddingTop: "80px" }}>
             {children}
           </main>
           <Footer />
