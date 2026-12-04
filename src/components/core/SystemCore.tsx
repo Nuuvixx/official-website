@@ -1,0 +1,345 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import type { CoreEngine } from "./core-engine";
+import { CHAPTERS, LAYERS, chapterPosition, coreState, layerStatus } from "./core-timeline";
+import styles from "./system-core.module.css";
+
+const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string }> = {
+  gap: {
+    title: "Most software stalls between the demo and delivery.",
+    body: "A prototype can look finished and still fail at the seams: an integration that was never connected, a workflow that stops halfway, a check nobody ran.",
+  },
+  assess: {
+    title: "Take it apart before changing anything.",
+    body: "We review the current build, the staging setup and the flows your first customers need, layer by layer, and record each finding with evidence.",
+  },
+  scope: {
+    title: "Agree on what gets fixed.",
+    body: "Not every finding is a blocker. Together we choose the issues to resolve, the deliverables, and how each fix will be checked. Layers without findings stay as they are.",
+  },
+  repair: {
+    title: "Reconnect what was left unfinished.",
+    body: "We implement the agreed changes, connect the missing pieces and run focused checks on every flow we touch.",
+  },
+  verify: {
+    title: "Check every layer again.",
+    body: "Regression checks and boundary reviews run against the acceptance criteria agreed in scope. Anything still open is written down, not hidden.",
+  },
+  release: {
+    title: "Hand over a system your team can ship.",
+    body: "You receive the evidence, the remaining risks, and deployment and rollback notes. Release stays your decision, with the facts in front of you.",
+  },
+};
+
+function webglAvailable() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+export default function SystemCore() {
+  const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const stage = root.querySelector<HTMLElement>("[data-core-stage]")!;
+    const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
+    const chapters = [...root.querySelectorAll<HTMLElement>("[data-core-chapter]")];
+    const railLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-core-rail] a")];
+    const meter = root.querySelector<HTMLElement>("[data-core-meter]")!;
+    const labels = [...root.querySelectorAll<HTMLElement>("[data-core-label]")];
+    const labelStatus = labels.map(label => label.querySelector("span")!);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const narrowQuery = window.matchMedia("(max-width: 730px)");
+
+    let centres: number[] = [];
+    let navHeight = 0;
+    let target = 0;
+    let shown = 0;
+    let pointerX = 0, pointerY = 0, pointerTX = 0, pointerTY = 0;
+    let raf = 0;
+    let last = 0;
+    let inView = false;
+    let dirty = true;
+    let active = -1;
+    let engine: CoreEngine | null = null;
+    let disposed = false;
+    const statusText: (string | null)[] = labels.map(() => "");
+    // Adaptive resolution: sample frame intervals while animating and step the pixel ratio down if slow.
+    let slowFrames = 0, sampledFrames = 0;
+
+    function measure() {
+      navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height")) || 0;
+      centres = chapters.map(chapter => {
+        const rect = chapter.getBoundingClientRect();
+        return rect.top + window.scrollY + rect.height / 2;
+      });
+      dirty = true;
+    }
+
+    function readTarget() {
+      const stageCentre = window.scrollY + navHeight + (window.innerHeight - navHeight) / 2;
+      target = chapterPosition(stageCentre, centres);
+    }
+
+    function paintDom(f: number) {
+      const index = Math.min(CHAPTERS.length - 1, Math.max(0, Math.round(f)));
+      if (index !== active) {
+        active = index;
+        root!.dataset.chapter = CHAPTERS[index].id;
+        railLinks.forEach((link, i) => {
+          if (i === index) link.setAttribute("aria-current", "step");
+          else link.removeAttribute("aria-current");
+        });
+      }
+      meter.style.transform = `scaleX(${(f / (CHAPTERS.length - 1)).toFixed(4)})`;
+      // Narrow screens stack text under the scene, so off-centre chapters fade out sooner.
+      const falloff = narrowQuery.matches ? 2.1 : 1.35;
+      chapters.forEach((chapter, i) => {
+        chapter.style.setProperty("--focus", Math.max(0, 1 - Math.abs(f - i) * falloff).toFixed(3));
+      });
+    }
+
+    function paintLabels(frame: ReturnType<CoreEngine["update"]>) {
+      const narrow = narrowQuery.matches;
+      const stageWidth = stage.clientWidth;
+      frame.anchors.forEach((anchor, i) => {
+        const status = layerStatus(frame.state, i);
+        const label = labels[i];
+        if (status !== statusText[i]) {
+          statusText[i] = status;
+          if (status) labelStatus[i].textContent = status;
+          label.dataset.status = status ?? "";
+          label.dataset.state = !status ? "hidden" : /Verified/.test(status) ? "verified" : /finding|scope/.test(status) && !/No /.test(status) ? "finding" : "neutral";
+        }
+        const visible = Boolean(status) && anchor.visible;
+        label.style.opacity = visible ? String(Math.min(1, (frame.state.explode - .45) * 4)) : "0";
+        const x = narrow ? Math.min(anchor.x + 8, stageWidth - label.offsetWidth - 10) : anchor.x + 18;
+        label.style.transform = `translate3d(${x.toFixed(1)}px, ${(anchor.y - label.offsetHeight / 2).toFixed(1)}px, 0)`;
+      });
+    }
+
+    function tick(now: number) {
+      raf = 0;
+      const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+      if (last && engine) {
+        sampledFrames++;
+        if (dt > .026) slowFrames++;
+        if (sampledFrames >= 40) {
+          if (slowFrames > 16 && engine.pixelRatio > 1) { engine.setPixelRatio(Math.max(1, engine.pixelRatio - .25)); dirty = true; }
+          sampledFrames = slowFrames = 0;
+        }
+      }
+      last = now;
+      readTarget();
+      const settleProgress = reduced.matches;
+      if (settleProgress) shown = Math.round(target);
+      else shown += (target - shown) * (1 - Math.exp(-dt / .12));
+      pointerX += (pointerTX - pointerX) * (1 - Math.exp(-dt / .25));
+      pointerY += (pointerTY - pointerY) * (1 - Math.exp(-dt / .25));
+      const moving = Math.abs(target - shown) > 1e-4 || Math.abs(pointerTX - pointerX) > 1e-3 || Math.abs(pointerTY - pointerY) > 1e-3;
+      if (!moving && !settleProgress) shown = target;
+      paintDom(settleProgress ? Math.round(target) : shown);
+      if (engine && (moving || dirty)) {
+        paintLabels(engine.update(shown, pointerX, pointerY));
+        dirty = false;
+      }
+      if (moving) raf = requestAnimationFrame(tick);
+      else last = 0;
+    }
+
+    function kick() {
+      if (!raf && inView && !document.hidden) raf = requestAnimationFrame(tick);
+    }
+
+    function resize() {
+      measure();
+      if (engine) engine.resize(stage.clientWidth, stage.clientHeight, narrowQuery.matches ? "narrow" : "wide");
+      dirty = true;
+      kick();
+    }
+
+    function pointer(event: PointerEvent) {
+      if (reduced.matches) return;
+      pointerTX = (event.clientX / window.innerWidth - .5) * 2;
+      pointerTY = (event.clientY / window.innerHeight - .5) * 2;
+      kick();
+    }
+
+    async function loadEngine() {
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (saveData || !webglAvailable()) {
+        root!.dataset.engine = "poster";
+        return;
+      }
+      root!.dataset.engine = "loading";
+      try {
+        performance.mark("core:import");
+        const { createCoreEngine } = await import("./core-engine");
+        performance.mark("core:imported");
+        if (disposed) return;
+        const narrow = narrowQuery.matches;
+        const created = await createCoreEngine(canvas, {
+          pixelRatio: Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75),
+          antialias: (window.devicePixelRatio || 1) < 2,
+        });
+        if (disposed) { created.dispose(); return; }
+        engine = created;
+        engine.resize(stage.clientWidth, stage.clientHeight, narrow ? "narrow" : "wide");
+        dirty = true;
+        readTarget();
+        shown = reduced.matches ? Math.round(target) : target;
+        paintLabels(engine.update(shown));
+        performance.mark("core:first-frame");
+        dirty = false;
+        root!.dataset.engine = "ready";
+      } catch (error) {
+        console.warn("System Core scene unavailable; showing the still image.", error);
+        engine?.dispose();
+        engine = null;
+        root!.dataset.engine = "poster";
+      }
+    }
+
+    function contextLost(event: Event) {
+      event.preventDefault();
+      engine?.dispose();
+      engine = null;
+      root!.dataset.engine = "poster";
+    }
+
+    measure();
+    readTarget();
+    shown = target;
+    paintDom(shown);
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) kick();
+    });
+    visibility.observe(root);
+    // Load the scene only once the visitor scrolls and the section is within about half a screen,
+    // then wait for an idle moment. Initial page load never pays for three.js.
+    let near = false;
+    let scrolled = window.scrollY > 0;
+    let requested = false;
+    let idleHandle = 0;
+    function maybeLoad() {
+      if (requested || !near || !scrolled) return;
+      requested = true;
+      preload.disconnect();
+      window.removeEventListener("scroll", firstScroll);
+      const start = () => { void loadEngine().then(kick); };
+      idleHandle = typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 120) as unknown as number;
+    }
+    function firstScroll() { scrolled = true; maybeLoad(); }
+    const preload = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      maybeLoad();
+    }, { rootMargin: "50% 0px" });
+    preload.observe(root);
+    window.addEventListener("scroll", firstScroll, { passive: true });
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+    resizeObserver.observe(document.body);
+    const onVisibility = () => { if (!document.hidden) { dirty = true; kick(); } };
+    const onMotion = () => { dirty = true; kick(); };
+    window.addEventListener("scroll", kick, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    reduced.addEventListener("change", onMotion);
+    canvas.addEventListener("webglcontextlost", contextLost);
+    if (finePointer) root.addEventListener("pointermove", pointer, { passive: true });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      visibility.disconnect();
+      preload.disconnect();
+      window.removeEventListener("scroll", firstScroll);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
+      clearTimeout(idleHandle);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", kick);
+      document.removeEventListener("visibilitychange", onVisibility);
+      reduced.removeEventListener("change", onMotion);
+      canvas.removeEventListener("webglcontextlost", contextLost);
+      root.removeEventListener("pointermove", pointer);
+      engine?.dispose();
+      engine = null;
+    };
+  }, []);
+
+  const initial = coreState(0);
+
+  return (
+    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle">
+      <a className={styles.skip} href="#studio-labs">Skip the walkthrough <ArrowDown size={14} aria-hidden /></a>
+      <div className={styles.stage} data-core-stage>
+        {/* Still frame of the finished state: shown without WebGL, with Save-Data, or until the scene loads. */}
+        <picture className={styles.poster}>
+          <source media="(max-width: 730px)" srcSet="/cinema/core-poster-mobile.webp" width="780" height="1558" />
+          <img src="/cinema/core-poster-wide.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+        </picture>
+        <canvas className={styles.canvas} aria-hidden="true" />
+        <ul className={styles.labels} aria-hidden="true">
+          {LAYERS.map((layer, i) => (
+            <li key={layer.id} data-core-label data-state="hidden" className={styles.label}>
+              <b>{layer.name}</b>
+              <span>{layerStatus(initial, i) ?? "Not yet reviewed"}</span>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.caption}>Illustrative model · not a client system</p>
+        <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
+          <ol>
+            {CHAPTERS.map((chapter, i) => (
+              <li key={chapter.id}>
+                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> {chapter.label}</a>
+              </li>
+            ))}
+          </ol>
+          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
+        </nav>
+      </div>
+
+      <ol className={styles.chapters}>
+        {CHAPTERS.map((chapter, i) => {
+          const copy = COPY[chapter.id];
+          const Heading = i === 0 ? "h2" : "h3";
+          return (
+            <li key={chapter.id} id={`core-${chapter.id}`} className={styles.chapter} data-core-chapter>
+              <div className={styles.card}>
+                <p className={styles.eyebrow}>{i === 0 ? "From prototype to production" : `0${i + 1} · ${chapter.label}`}</p>
+                <Heading id={`core-${chapter.id}-title`}>{copy.title}</Heading>
+                <p>{copy.body}</p>
+                {chapter.id === "assess" && (
+                  <ul className={styles.layerList} aria-label="Layers reviewed in this model">
+                    {LAYERS.map(layer => <li key={layer.id}><b>{layer.name}</b> {layer.role}</li>)}
+                  </ul>
+                )}
+                {chapter.id === "release" && (
+                  <div className={styles.cardActions}>
+                    <Link className={styles.primary} href="/studio/launch-rescue">See Launch &amp; Rescue <ArrowRight size={16} aria-hidden /></Link>
+                    <Link className={styles.secondary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
+                  </div>
+                )}
+                {i === 0 && (
+                  <p className={styles.hint}>Scroll to take the system apart <ArrowDown size={14} aria-hidden /></p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
