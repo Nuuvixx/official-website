@@ -1,11 +1,9 @@
 .validatorContainer {
-  background: rgba(18, 18, 20, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  background: var(--brand-panel, #1c1d26);
+  border: 1px solid var(--brand-line, #3b3540);
+  border-top-color: var(--brand-copper, #ed906d);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
-  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 }
 
 .privacyBanner {
@@ -16,7 +14,7 @@
   background: rgba(0, 230, 118, 0.06);
   border-bottom: 1px solid rgba(0, 230, 118, 0.2);
   font-size: 0.78rem;
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
 }
 
 .privacyText {
@@ -25,8 +23,8 @@
 
 .headerBar {
   padding: 20px 24px;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(95deg, #b4684526, transparent 76%);
+  border-bottom: 1px solid var(--brand-line, #3b3540);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -37,7 +35,7 @@
 .titleArea h3 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
   margin: 0 0 4px 0;
   display: flex;
   align-items: center;
@@ -53,7 +51,7 @@
 .dropzone {
   margin: 24px;
   padding: 36px 24px;
-  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border: 1px dashed #827586;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.01);
   text-align: center;
@@ -63,19 +61,19 @@
 }
 
 .dropzoneActive {
-  border-color: var(--color-volt, #ff5500);
+  border-color: var(--brand-signal, #ffbe73);
   background: rgba(255, 85, 0, 0.04);
 }
 
 .dropzoneIcon {
-  color: var(--color-volt, #ff5500);
+  color: var(--brand-signal, #ffbe73);
   margin-bottom: 12px;
 }
 
 .dropzoneText {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
   margin: 0 0 6px 0;
 }
 
@@ -99,7 +97,7 @@
   margin: 0 24px 24px 24px;
   padding: 14px 18px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -127,7 +125,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   padding: 6px 12px;
-  color: #e0e0e0;
+  color: var(--brand-text, #f4f0e8);
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
@@ -137,7 +135,7 @@
 .sampleBtn:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .scorecardGrid {
@@ -149,7 +147,7 @@
 
 .scoreCard {
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: 8px;
   padding: 16px 20px;
   display: flex;
@@ -184,19 +182,19 @@
   font-size: 1.85rem;
   font-weight: 800;
   font-family: var(--font-mono, monospace);
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .scoreValueCritical {
-  color: #ff4d4f;
+  color: var(--brand-error, #ff9995);
 }
 
 .scoreValueWarning {
-  color: #faad14;
+  color: var(--brand-warning, #ffcf88);
 }
 
 .scoreValueSuccess {
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
 }
 
 .scoreSub {
@@ -219,7 +217,7 @@
   background: rgba(0, 0, 0, 0.3);
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--brand-line, #3b3540);
 }
 
 .filterTab {
@@ -236,7 +234,7 @@
 
 .filterTabActive {
   background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .searchInput {
@@ -245,14 +243,14 @@
   border-radius: 6px;
   padding: 8px 14px;
   font-size: 0.82rem;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
   min-width: 220px;
   outline: none;
   transition: border-color 0.2s;
 }
 
 .searchInput:focus {
-  border-color: var(--color-volt, #ff5500);
+  border-color: var(--brand-signal, #ffbe73);
 }
 
 .actionsBar {
@@ -264,7 +262,7 @@
   gap: 12px;
   padding: 12px 18px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: 8px;
 }
 
@@ -281,7 +279,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;
   padding: 6px 12px;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -297,8 +295,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-volt, #ff5500);
-  color: #ffffff;
+  background: var(--brand-signal, #ffbe73);
+  color: var(--brand-ink, #101116);
   padding: 8px 16px;
   border-radius: 6px;
   font-size: 0.82rem;
@@ -323,22 +321,22 @@
 
 .findingCard {
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: 8px;
   overflow: hidden;
   transition: border-color 0.2s;
 }
 
 .findingCardCritical {
-  border-left: 3px solid #ff4d4f;
+  border-left: 3px solid var(--brand-error, #ff9995);
 }
 
 .findingCardWarning {
-  border-left: 3px solid #faad14;
+  border-left: 3px solid var(--brand-warning, #ffcf88);
 }
 
 .findingCardApproved {
-  border-left: 3px solid #00e676;
+  border-left: 3px solid var(--brand-success, #a5d9b0);
 }
 
 .findingHeader {
@@ -356,7 +354,7 @@
 }
 
 .findingHeader:focus-visible {
-  outline: 2px solid var(--color-volt, #ff5500);
+  outline: 2px solid var(--brand-signal, #ffbe73);
   outline-offset: -2px;
 }
 
@@ -373,13 +371,13 @@
   padding: 2px 8px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
-  color: #e0e0e0;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .productTitle {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .statusBadge {
@@ -393,19 +391,19 @@
 
 .badgeDisapproved {
   background: rgba(255, 77, 79, 0.15);
-  color: #ff4d4f;
+  color: var(--brand-error, #ff9995);
   border: 1px solid rgba(255, 77, 79, 0.3);
 }
 
 .badgeWarning {
   background: rgba(250, 173, 20, 0.15);
-  color: #faad14;
+  color: var(--brand-warning, #ffcf88);
   border: 1px solid rgba(250, 173, 20, 0.3);
 }
 
 .badgeApproved {
   background: rgba(0, 230, 118, 0.15);
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
   border: 1px solid rgba(0, 230, 118, 0.3);
 }
 
@@ -425,7 +423,7 @@
   padding: 10px 14px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--brand-line, #3b3540);
 }
 
 .issueMeta {
@@ -444,8 +442,8 @@
 }
 
 .tagCritical {
-  background: #ff4d4f;
-  color: #ffffff;
+  background: #ff9391;
+  color: var(--brand-ink, #101116);
 }
 
 .tagWarning {
@@ -454,8 +452,8 @@
 }
 
 .tagInfo {
-  background: #1890ff;
-  color: #ffffff;
+  background: var(--brand-verified, #c5b1e9);
+  color: var(--brand-ink, #101116);
 }
 
 .fieldTag {
@@ -465,7 +463,7 @@
 
 .issueMessage {
   font-size: 0.85rem;
-  color: #d0d0d0;
+  color: var(--brand-muted, #c2bac3);
   line-height: 1.4;
 }
 
@@ -484,7 +482,7 @@
 
 .remediationLabel {
   font-weight: 700;
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
 }
 
 .emptyState {
@@ -492,4 +490,39 @@
   text-align: center;
   color: var(--color-text-secondary, #888888);
   font-size: 0.9rem;
+}
+
+.validatorContainer :is(a, button, input):focus-visible {
+  outline: 2px solid var(--brand-signal, #ffbe73);
+  outline-offset: 2px;
+}
+
+.dropzone:focus-within {
+  outline: 2px solid var(--brand-signal, #ffbe73);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .sampleBar,
+  .scorecardGrid,
+  .filterBar,
+  .actionsBar,
+  .findingsList,
+  .dropzone {
+    margin-inline: 1rem;
+  }
+
+  .filterTabs,
+  .downloadGroup {
+    flex-wrap: wrap;
+  }
+
+  .searchInput {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .findingsList {
+    overflow-wrap: anywhere;
+  }
 }

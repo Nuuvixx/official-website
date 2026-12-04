@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle, Warning, ShoppingCart } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import FaqAccordion from "@/components/studio/FaqAccordion";
@@ -15,28 +16,31 @@ export const metadata: Metadata = {
 
 export default function CommerceRescuePage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Hero */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <ShoppingCart size={14} weight="fill" />
-          {"// "} {service.division}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <ShoppingCart size={14} weight="fill" />
+            {service.name}
+          </div>
+          <h1 className={styles.heroTitle}>
+            Find the fault{" "}
+            <span className={styles.textVolt}>in your product feed.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            {service.description}
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#intake" className={styles.primaryCta}>
+              Request Feed Remediation ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
+            </a>
+            <a href="#demo" className={styles.secondaryCta}>
+              Try Live Feed Diagnostic Demo
+            </a>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          Fix Broken Product Feeds &amp; <br />
-          <span className={styles.textVolt}>GMC Disapprovals at the Source.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          {service.description}
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#intake" className={styles.primaryCta}>
-            Request Feed Remediation ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
-          </a>
-          <a href="#demo" className={styles.secondaryCta}>
-            Try Live Feed Diagnostic Demo
-          </a>
-        </div>
+        <ServiceFlow label="Product feed repair" steps={["Catalog data", "Field and link checks", "Repair plan"]} />
       </header>
 
       {/* Interactive Tool Section */}
@@ -159,7 +163,7 @@ export default function CommerceRescuePage() {
 
       {/* Pricing & Future Roadmap */}
       <section className={styles.section}>
-        <div className={styles.boxCard} style={{ borderColor: "rgba(255, 107, 44, 0.4)", background: "rgba(255, 107, 44, 0.04)" }}>
+        <div className={styles.boxCard} style={{ borderColor: "color-mix(in srgb, var(--brand-copper) 46%, var(--brand-panel))", background: "var(--brand-panel)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "24px" }}>
             <div>
               <span className={styles.sectionEyebrow}>INTRODUCTORY PILOT TIERS</span>
@@ -206,6 +210,6 @@ export default function CommerceRescuePage() {
           />
         </div>
       </section>
-    </main>
+    </div>
   );
 }

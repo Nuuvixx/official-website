@@ -1,10 +1,12 @@
 .page {
-  --system-accent: var(--brand-signal, #ff905b);
-  --system-ink: var(--brand-ink, #080d13);
-  --system-panel: var(--brand-panel, #101a25);
-  --system-text: var(--brand-text, #e7eef4);
-  --system-muted: var(--brand-muted, #a8b6c4);
-  --system-line: var(--brand-line, #293b4a);
+  --system-accent: var(--brand-signal, #ffbe73);
+  --system-ink: var(--brand-ink, #101116);
+  --system-panel: var(--brand-panel, #1c1d26);
+  --system-text: var(--brand-text, #f4f0e8);
+  --system-muted: var(--brand-muted, #c2bac3);
+  --system-line: var(--brand-line, #3b3540);
+  --system-edge: var(--brand-copper, #ed906d);
+  --system-light: #582f24;
   position: relative;
   width: min(100% - 3rem, var(--brand-width, 84rem));
   margin-inline: auto;
@@ -13,7 +15,9 @@
 }
 
 .labs {
-  --system-accent: var(--brand-verified, #71ebde);
+  --system-accent: var(--brand-verified, #c5b1e9);
+  --system-edge: var(--system-accent);
+  --system-light: #3e315d;
 }
 
 .hero {
@@ -23,6 +27,7 @@
   gap: clamp(2rem, 6vw, 6.5rem);
   padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 7vw, 5.5rem);
   border-bottom: 1px solid var(--system-line);
+  background: radial-gradient(ellipse 44% 86% at 55% 0%, color-mix(in srgb, var(--system-light) 36%, transparent), transparent);
 }
 
 .hero > *,
@@ -35,8 +40,8 @@
 .display {
   font-size: clamp(3.4rem, 8.4vw, 8rem);
   line-height: .92;
-  letter-spacing: -.084em;
-  font-weight: 625;
+  letter-spacing: -.073em;
+  font-weight: 610;
   text-wrap: balance;
 }
 
@@ -92,6 +97,7 @@
 .buttonOutline {
   padding: .6rem 1rem;
   border: 1px solid var(--system-accent);
+  border-radius: 8px;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 
@@ -109,7 +115,7 @@
 .buttonOutline {
   color: var(--system-text);
   border-color: var(--system-line);
-  background: var(--system-ink);
+  background: color-mix(in srgb, var(--system-panel) 72%, transparent);
 }
 
 .buttonOutline:hover {
@@ -167,9 +173,15 @@
 .formLayout {
   padding-block: clamp(2.8rem, 8.5vw, 7.5rem);
   scroll-margin-top: 4.6rem;
+  background: radial-gradient(ellipse 46% 74% at 52% 0%, color-mix(in srgb, var(--system-light) 31%, transparent), transparent);
 }
 
 .formLayout > div:first-child > p { max-width: 52ch; }
+
+.formLayout .display {
+  font-size: clamp(2.65rem, 5.4vw, 5.6rem);
+  overflow-wrap: anywhere;
+}
 
 .routeList {
   display: grid;
@@ -199,7 +211,7 @@
   list-style: none;
   padding: 0;
   margin: 1.6rem 0 0;
-  border-top: 1px solid var(--system-line);
+  border-top: 1px solid var(--system-edge);
   border-bottom: 1px solid var(--system-line);
 }
 

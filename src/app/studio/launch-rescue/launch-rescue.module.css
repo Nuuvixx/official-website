@@ -10,8 +10,10 @@
 
 .checks > div {
   padding: 1rem 1.2rem;
-  border-inline-start: 1px solid var(--system-accent);
-  background: var(--system-panel);
+  border: 1px solid var(--system-line);
+  border-inline-start-color: var(--system-edge);
+  border-radius: 8px;
+  background: linear-gradient(96deg, #e68c6221, transparent 54%), var(--system-panel);
 }
 
 .checks h3,
@@ -34,6 +36,7 @@
 
 .process {
   --rail-columns: 4;
+  border-bottom-color: var(--system-edge);
 }
 
 .step {

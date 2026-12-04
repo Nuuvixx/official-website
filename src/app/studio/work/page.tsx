@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Sparkle, Wrench, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import CommerceFeedValidatorDemo from "@/components/studio/demos/CommerceFeedValidatorDemo";
 import SecureCodeAuditorDemo from "@/components/studio/demos/SecureCodeAuditorDemo";
 import CreativeWorkflowDemo from "@/components/studio/demos/CreativeWorkflowDemo";
@@ -15,29 +16,32 @@ export const metadata: Metadata = {
 
 export default function StudioWorkPage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Header */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <Wrench size={14} weight="fill" />
-          {"// Verification & Proof of Work"}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <Wrench size={14} weight="fill" />
+            Nuuvixx Studio Workbenches
+          </div>
+          <h1 className={styles.heroTitle}>
+            Engineering you{" "}
+            <span className={styles.textVolt}>can inspect.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            Try the Commerce Rescue feed workbench or explore sample outputs from our security,
+            creative production, trade reconciliation, and tender review workflows.
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#workbenches" className={styles.primaryCta}>
+              Explore Interactive Sandboxes <ArrowRight size={16} weight="bold" />
+            </a>
+            <Link href="/studio/contact" className={styles.secondaryCta}>
+              Commission Custom Project
+            </Link>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          Working Code Over <br />
-          <span className={styles.textVolt}>Vague Marketing Promises.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          Try the Commerce Rescue feed workbench or explore sample outputs from our security,
-          creative production, trade reconciliation, and tender review workflows.
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#workbenches" className={styles.primaryCta}>
-            Explore Interactive Sandboxes <ArrowRight size={16} weight="bold" />
-          </a>
-          <Link href="/studio/contact" className={styles.secondaryCta}>
-            Commission Custom Project
-          </Link>
-        </div>
+        <ServiceFlow label="Workbench method" steps={["Input or fixture", "Diagnostic checks", "Results to inspect"]} />
       </header>
 
       {/* Methodology Standards */}
@@ -69,7 +73,7 @@ export default function StudioWorkPage() {
 
           <div className={styles.boxCard}>
             <h3 className={styles.boxTitle}>
-              <ShieldCheck size={22} weight="fill" color="#7ECFF4" />
+              <ShieldCheck size={22} weight="fill" color="var(--brand-verified)" />
               Ethics &amp; Accuracy Commitment
             </h3>
             <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "16px" }}>
@@ -77,15 +81,15 @@ export default function StudioWorkPage() {
             </p>
             <ul className={styles.scopeList}>
               <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "#7ECFF4", fontWeight: 700 }}>—</span>
+                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
                 <span>We do not claim automated regulatory compliance certifications (e.g. SOC2, FDA, or legal customs clearance).</span>
               </li>
               <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "#7ECFF4", fontWeight: 700 }}>—</span>
+                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
                 <span>We clearly distinguish implemented tools from future software roadmaps.</span>
               </li>
               <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "#7ECFF4", fontWeight: 700 }}>—</span>
+                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
                 <span>We respect IP boundaries and operate under mutual NDAs for client engagements.</span>
               </li>
             </ul>
@@ -157,7 +161,7 @@ export default function StudioWorkPage() {
             <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
               04. Nuuvixx Trade Intelligence
             </h3>
-            <Link href="/studio/trade" style={{ fontSize: "0.85rem", color: "#7ECFF4" }}>
+            <Link href="/studio/trade" style={{ fontSize: "0.85rem", color: "var(--brand-verified)" }}>
               View Division Page →
             </Link>
           </div>
@@ -197,6 +201,6 @@ export default function StudioWorkPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

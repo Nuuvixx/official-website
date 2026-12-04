@@ -1,9 +1,9 @@
 .demoContainer {
-  background: rgba(10, 10, 14, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-xl);
+  background: var(--brand-panel, #1c1d26);
+  border: 1px solid var(--brand-line, #3b3540);
+  border-top-color: var(--brand-copper, #ed906d);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
   margin: var(--space-8) 0;
 }
 
@@ -12,7 +12,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--space-4) var(--space-6);
-  background: rgba(17, 17, 22, 0.8);
+  background: linear-gradient(95deg, #b4684526, transparent 76%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -21,6 +21,7 @@
 .demoTitleRow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
@@ -29,9 +30,9 @@
   font-size: var(--font-size-xs);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 107, 44, 0.15);
+  background: #ffbe731e;
   color: var(--color-volt);
-  border: 1px solid rgba(255, 107, 44, 0.3);
+  border: 1px solid #ffbe7344;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -39,7 +40,7 @@
 .demoTitle {
   font-size: var(--font-size-base);
   font-weight: 700;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
   margin: 0;
 }
 
@@ -54,16 +55,16 @@
   padding: 6px 14px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-full);
+  border-radius: 6px;
   color: var(--color-text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .presetBtn:hover {
-  background: rgba(255, 107, 44, 0.2);
+  background: #ffbe7333;
   border-color: var(--color-volt);
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .presetBtnActive {
@@ -77,14 +78,18 @@
   padding: var(--space-6);
 }
 
+.demoBody p code {
+  overflow-wrap: anywhere;
+}
+
 .codeArea {
-  background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--brand-ink, #101116);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   font-family: var(--font-geist-mono), monospace;
   font-size: var(--font-size-xs);
-  color: #a0a0b0;
+  color: var(--brand-muted, #c2bac3);
   overflow-x: auto;
   max-height: 240px;
   margin-bottom: var(--space-6);
@@ -101,14 +106,14 @@
   font-weight: 700;
   font-size: var(--font-size-sm);
   padding: 10px 22px;
-  border-radius: var(--radius-full);
+  border-radius: 6px;
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .actionBtn:hover {
-  box-shadow: 0 4px 16px rgba(255, 107, 44, 0.4);
+  box-shadow: 0 4px 16px #ed906d44;
   transform: translateY(-1px);
 }
 
@@ -127,7 +132,7 @@
 
 .scoreItem {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   text-align: center;
@@ -144,19 +149,19 @@
 .scoreValue {
   font-size: var(--font-size-2xl);
   font-weight: 800;
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .scoreValueCritical {
-  color: #ff4444;
+  color: var(--brand-error, #ff9995);
 }
 
 .scoreValueWarning {
-  color: #ffaa00;
+  color: var(--brand-warning, #ffcf88);
 }
 
 .scoreValueGood {
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
 }
 
 .issuesList {
@@ -167,18 +172,18 @@
 
 .issueCard {
   background: rgba(0, 0, 0, 0.4);
-  border-left: 4px solid #ff4444;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--brand-line, #3b3540);
+  border-inline-start: 3px solid #ff9391;
   border-radius: var(--radius-md);
   padding: var(--space-4);
 }
 
 .issueCardWarning {
-  border-left: 4px solid #ffaa00;
+  border-inline-start: 3px solid var(--brand-warning, #ffcf88);
 }
 
 .issueCardPass {
-  border-left: 4px solid #00e676;
+  border-inline-start: 3px solid var(--brand-success, #a5d9b0);
 }
 
 .issueHeader {
@@ -209,13 +214,13 @@
 
 .tagPass {
   background: rgba(0, 230, 118, 0.2);
-  color: #00e676;
+  color: var(--brand-success, #a5d9b0);
 }
 
 .issueTitle {
   font-weight: 600;
   font-size: var(--font-size-sm);
-  color: #ffffff;
+  color: var(--brand-text, #f4f0e8);
 }
 
 .issueDetails {
@@ -226,8 +231,8 @@
 }
 
 .remediationCode {
-  background: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--brand-ink, #101116);
+  border: 1px solid var(--brand-line, #3b3540);
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-geist-mono), monospace;
@@ -239,7 +244,29 @@
 .disclaimer {
   font-family: var(--font-geist-mono), monospace;
   font-size: 11px;
-  color: var(--color-text-tertiary);
+  color: var(--brand-muted, #c2bac3);
   margin-top: var(--space-4);
   text-align: right;
+}
+
+.demoContainer :is(a, button):focus-visible {
+  outline: 2px solid var(--brand-signal, #ffbe73);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .demoHeader,
+  .demoBody {
+    padding-inline: 1rem;
+  }
+
+  .demoControls,
+  .issueHeader {
+    flex-wrap: wrap;
+  }
+
+  .codeArea,
+  .remediationCode {
+    overflow-wrap: anywhere;
+  }
 }

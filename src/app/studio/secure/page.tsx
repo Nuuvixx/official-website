@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle, Warning, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import styles from "../studio.module.css";
+import ServiceFlow from "../service-flow";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import FaqAccordion from "@/components/studio/FaqAccordion";
@@ -15,28 +16,31 @@ export const metadata: Metadata = {
 
 export default function NuuvixxSecurePage() {
   return (
-    <main className={styles.studioMain}>
+    <div className={styles.studioMain}>
       {/* Hero */}
       <header className={styles.hero}>
-        <div className={styles.eyebrow}>
-          <ShieldCheck size={14} weight="fill" />
-          {"// "} {service.division}
+        <div className={styles.heroBody}>
+          <div className={styles.eyebrow}>
+            <ShieldCheck size={14} weight="fill" />
+            {service.name}
+          </div>
+          <h1 className={styles.heroTitle}>
+            Know who can access{" "}
+            <span className={styles.textVolt}>your application.</span>
+          </h1>
+          <p className={styles.heroSubtitle}>
+            {service.description}
+          </p>
+          <div className={styles.heroCtas}>
+            <a href="#intake" className={styles.primaryCta}>
+              Schedule Security Review ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
+            </a>
+            <a href="#demo" className={styles.secondaryCta}>
+              Try Live RLS Security Inspector
+            </a>
+          </div>
         </div>
-        <h1 className={styles.heroTitle}>
-          Code-Level Security Audits for <br />
-          <span className={styles.textVolt}>AI SaaS &amp; Vibe-Coded Stacks.</span>
-        </h1>
-        <p className={styles.heroSubtitle}>
-          {service.description}
-        </p>
-        <div className={styles.heroCtas}>
-          <a href="#intake" className={styles.primaryCta}>
-            Schedule Security Review ({service.introPricing.range}) <ArrowRight size={16} weight="bold" />
-          </a>
-          <a href="#demo" className={styles.secondaryCta}>
-            Try Live RLS Security Inspector
-          </a>
-        </div>
+        <ServiceFlow label="Authorization review" steps={["User and role model", "Access boundaries", "Findings and scoped fixes"]} />
       </header>
 
       {/* Interactive Tool Section */}
@@ -206,6 +210,6 @@ export default function NuuvixxSecurePage() {
           />
         </div>
       </section>
-    </main>
+    </div>
   );
 }
