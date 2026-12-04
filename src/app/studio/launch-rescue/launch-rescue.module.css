@@ -67,7 +67,7 @@
 .offers li { border-top: 1px solid var(--launch-rule); padding-top: 1rem; }
 .price { color: #a83b10; font: 2.25rem/1.1 Georgia, serif; margin-block: .7rem; }
 .intake { align-items: start; }
-.intake a { color: #94340e; text-decoration: underline; }
+.intake > div:first-child a { color: #94340e; text-decoration: underline; }
 .page a:focus-visible { outline: 2px solid #173a84; outline-offset: 4px; }
 
 @media (max-width: 760px) {

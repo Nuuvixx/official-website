@@ -198,7 +198,7 @@ export async function POST(request: Request) {
 
     if (consent !== true) {
       return NextResponse.json(
-        { success: false, error: "You must acknowledge confidentiality terms to submit an inquiry." },
+        { success: false, error: "Please give Nuuvixx permission to review and respond to your inquiry." },
         { status: 400 }
       );
     }
