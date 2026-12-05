@@ -67,64 +67,66 @@ export default function Home() {
           </h1>
           <p className={styles.lede}>We take broken, unfinished, or AI-generated software and turn it into reliable, secure systems. In Labs, we build the open infrastructure for what comes next.</p>
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/studio">Explore Studio <ArrowRight size={17} aria-hidden /></Link>
-            <Link className={styles.secondary} href="/labs">Visit Labs <ArrowUpRight size={16} aria-hidden /></Link>
+            <Link className={styles.primary} href="/studio" prefetch={false}>Explore Studio <ArrowRight size={17} aria-hidden /></Link>
+            <Link className={styles.secondary} href="/labs" prefetch={false}>Visit Labs <ArrowUpRight size={16} aria-hidden /></Link>
           </div>
-          <Link className={styles.heroInquiry} href="/studio/contact">Project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
+          <Link className={styles.heroInquiry} href="/studio/contact" prefetch={false}>Project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
         </div>
         <a className={`${styles.frame} ${styles.cue}`} href="#system" data-thread="0.86,1" data-thread-narrow="0.5,1">
           <span>From prototype to production</span> <ArrowDown size={14} aria-hidden />
         </a>
       </header>
 
-      {/* Acts II and III: the gap, and the engineering that closes it. */}
-      <SystemCore />
+      <div className={styles.studioGround}>
+        {/* Acts II and III: the gap, and the engineering that closes it. */}
+        <SystemCore />
 
-      <section className={styles.divisions} id="studio-labs" aria-label="Studio and Labs">
-        {/* Act IV: the commercial work, set as an index rather than a card grid. */}
-        <div className={`${styles.frame} ${styles.studio}`} data-thread="0.5,0" data-thread-narrow="0.5,0" data-thread-break>
-          <h2 className={styles.statement} data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">
-            Studio fixes what stands between your software and <em>your customers.</em>
-          </h2>
-          <ol className={styles.index}>
-            {services.map((service, index) => (
-              <li key={service.href} data-thread-node>
-                <Link href={service.href}>
-                  <span className={styles.indexNumber} aria-hidden>{String(index + 1).padStart(2, "0")}</span>
-                  <span className={styles.indexName}>{service.name}</span>
-                  <span className={styles.indexProblem}>{service.problem}</span>
-                  <span className={styles.indexPrice}>{service.price}</span>
-                  <ArrowRight className={styles.indexArrow} size={20} aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ol>
-          <Link className={styles.textLink} href="/studio" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">How Studio engagements work <ArrowRight size={16} aria-hidden /></Link>
-        </div>
-
-        {/* Act V: Labs. The thread changes temperature and the composition opens horizontally. */}
-        <div className={styles.labs} data-thread-tone="labs">
-          <div className={styles.frame}>
+        <section className={styles.divisions} id="studio-labs" aria-label="Studio and Labs">
+          {/* Act IV: the commercial work, set as an index rather than a card grid. */}
+          <div className={`${styles.frame} ${styles.studio}`} data-thread="0.5,0" data-thread-narrow="0.5,0" data-thread-break>
             <h2 className={styles.statement} data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">
-              Labs builds the open infrastructure <em>intelligent systems run on.</em>
+              Studio fixes what stands between your software and <em>your customers.</em>
             </h2>
-            <ul className={styles.specimens}>
-              {projects.map(project => (
-                <li key={project.href} data-thread-node>
-                  <a href={project.href}>
-                    <span className={styles.specimenName}>{project.name}</span>
-                    <span className={styles.specimenRole}>{project.role}</span>
-                    <span className={styles.specimenStatus}>{project.status}</span>
-                    <ArrowUpRight size={18} aria-hidden />
-                    <span className={styles.srOnly}> (external site)</span>
-                  </a>
+            <ol className={styles.index}>
+              {services.map((service, index) => (
+                <li key={service.href} data-thread-node>
+                  <Link href={service.href}>
+                    <span className={styles.indexNumber} aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                    <span className={styles.indexName}>{service.name}</span>
+                    <span className={styles.indexProblem}>{service.problem}</span>
+                    <span className={styles.indexPrice}>{service.price}</span>
+                    <ArrowRight className={styles.indexArrow} size={20} aria-hidden />
+                  </Link>
                 </li>
               ))}
-            </ul>
-            <Link className={styles.textLink} href="/labs" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">Inside Nuuvixx Labs <ArrowRight size={16} aria-hidden /></Link>
+            </ol>
+            <Link className={styles.textLink} href="/studio" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">How Studio engagements work <ArrowRight size={16} aria-hidden /></Link>
           </div>
-        </div>
-      </section>
+
+          {/* Act V: Labs. The thread changes temperature and the composition opens horizontally. */}
+          <div className={styles.labs} data-thread-tone="labs">
+            <div className={styles.frame}>
+              <h2 className={styles.statement} data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">
+                Labs builds the open infrastructure <em>intelligent systems run on.</em>
+              </h2>
+              <ul className={styles.specimens}>
+                {projects.map(project => (
+                  <li key={project.href} data-thread-node>
+                    <a href={project.href}>
+                      <span className={styles.specimenName}>{project.name}</span>
+                      <span className={styles.specimenRole}>{project.role}</span>
+                      <span className={styles.specimenStatus}>{project.status}</span>
+                      <ArrowUpRight size={18} aria-hidden />
+                      <span className={styles.srOnly}> (external site)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <Link className={styles.textLink} href="/labs" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">Inside Nuuvixx Labs <ArrowRight size={16} aria-hidden /></Link>
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* Act VI: proof that runs in the browser. */}
       <section className={styles.evidence} aria-labelledby="evidence-heading">

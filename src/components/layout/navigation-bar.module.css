@@ -153,7 +153,7 @@
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .search:hover { border-color: #6b5a63; color: #fff6ec; }
-.search kbd { font: 500 var(--fs-label)/1 var(--font-code); color: #a99faa; }
+.searchLabel { font-size: var(--fs-label); }
 
 .inquiry {
   display: inline-flex;
@@ -228,7 +228,7 @@
 .mobileSearch { border: 1px solid var(--action-line); background: var(--action-surface); color: var(--brand-text); cursor: pointer; }
 
 @media (max-width: 1080px) {
-  .search kbd { display: none; }
+  .searchLabel { display: none; }
   .item { padding-inline: .55rem; }
   .item::after { left: .55rem; right: .55rem; }
 }

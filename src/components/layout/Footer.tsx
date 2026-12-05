@@ -45,7 +45,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Connect",
     links: [
-      { href: "/studio/contact", label: "Project inquiry" },
       { href: "/contact", label: "General contact" },
       { href: "/community", label: "Community" },
       { href: "https://github.com/Nuuvixx", label: "GitHub" },
@@ -60,23 +59,24 @@ function FooterLinkItem({ href, label }: FooterLink) {
       {label} <ArrowUpRight size={12} aria-hidden /><span className={styles.srOnly}> (opens in a new tab)</span>
     </a>
   ) : (
-    <Link href={href} className={styles.link}>{label}</Link>
+    <Link href={href} className={styles.link} prefetch={false}>{label}</Link>
   );
 }
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={styles.container}>
-        <div className={styles.brand}>
-          <Link href="/" className={styles.logo} aria-label="Nuuvixx home">
-            <Image src="/logo.png" alt="" width={26} height={26} className={styles.logoImage} />
-            <span>NUUVIXX</span>
-          </Link>
-          <p className={styles.tagline}>Commercial engineering and open tooling for reliable, intelligent systems.</p>
+      <div className={styles.masthead}>
+        <Link href="/" className={styles.logo} aria-label="Nuuvixx home" prefetch={false}>
+          <Image src="/logo.png" alt="" width={52} height={52} className={styles.logoImage} />
+          <span>Nuuvixx</span>
+        </Link>
+        <div className={styles.contact}>
+          <Link href="/studio/contact" className={styles.inquiry}>Project inquiry <ArrowUpRight size={17} aria-hidden /></Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>{CONTACT_EMAIL}</a>
         </div>
-
+      </div>
+      <div className={styles.container}>
         {COLUMNS.map(column => (
           <nav key={column.title} className={styles.col} aria-label={`${column.title} links`}>
             <h2 className={styles.colTitle}>{column.title}</h2>
@@ -89,7 +89,6 @@ export default function Footer() {
 
       <div className={styles.bottomBar}>
         <p>© {new Date().getFullYear()} Nuuvixx. All rights reserved.</p>
-        <p>Nuuvixx Studio · Nuuvixx Labs</p>
       </div>
     </footer>
   );

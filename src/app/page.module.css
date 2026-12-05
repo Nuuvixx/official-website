@@ -203,10 +203,16 @@
 
 /* ---------- Acts IV and V: Studio and Labs ---------- */
 
+.studioGround {
+  background:
+    radial-gradient(ellipse 86% 34% at 62% 58%, #2b2028c2, transparent 76%),
+    linear-gradient(#13151d, #18161e 28%, #1a1820 57%, var(--surface-1) 82%, transparent);
+}
+
 .divisions {
   position: relative;
   isolation: isolate;
-  padding-top: clamp(5rem, 10vw, 9rem);
+  padding-top: clamp(3.5rem, 7vw, 6rem);
 }
 
 .divisions::before {
@@ -539,7 +545,7 @@
   pointer-events: none;
 }
 .closingStage::before { top: 0; height: 18%; background: linear-gradient(#121016, transparent); }
-.closingStage::after { bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, #0e0e13cc 62%, #0e0e13); }
+.closingStage::after { bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-footer) 80%, transparent) 62%, var(--surface-footer)); }
 
 /* Camera plate. --ox/--oy is the artwork's crop focus; the gate box below uses the same numbers to
    reproduce object-fit: cover exactly, so registered light stays on the painted portal at any size. */
@@ -692,9 +698,6 @@
   font-weight: var(--weight-strong);
 }
 .devPath:hover { color: #efe4fb; text-decoration: underline; }
-
-/* The scene ends in the footer's colour, so the footer needs no rule of its own on the homepage. */
-:global(body:has([data-closing-scene]) > footer) { border-top-color: transparent; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Camera: a slight settle toward the gate that completes at p = .9 and then holds still. */

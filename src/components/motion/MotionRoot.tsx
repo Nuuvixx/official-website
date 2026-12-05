@@ -20,8 +20,9 @@ export default function MotionRoot() {
 
     async function enable() {
       if (instance || reduced.matches || !fine.matches) return;
-      const { default: Lenis } = await import("lenis");
-      if (cancelled || instance || reduced.matches) return;
+      const lenisModule = await import("lenis").catch(() => null);
+      if (!lenisModule || cancelled || instance || reduced.matches || !fine.matches) return;
+      const { default: Lenis } = lenisModule;
       instance = new Lenis({
         autoRaf: false,
         lerp: .11,
@@ -54,6 +55,7 @@ export default function MotionRoot() {
     fine.addEventListener("change", onPreference);
     window.addEventListener("scroll", onNativeScroll, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: true });
+    document.addEventListener("visibilitychange", kick);
 
     return () => {
       cancelled = true;
@@ -63,6 +65,7 @@ export default function MotionRoot() {
       fine.removeEventListener("change", onPreference);
       window.removeEventListener("scroll", onNativeScroll);
       window.removeEventListener("wheel", onWheel);
+      document.removeEventListener("visibilitychange", kick);
     };
   }, []);
 

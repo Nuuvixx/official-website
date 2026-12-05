@@ -293,12 +293,15 @@ export default function SystemCore() {
       <div className={styles.stage} data-core-stage>
         {/* Stills rendered from the scene, one per chapter: shown without WebGL, with Save-Data, or until the
             scene loads. Only the current chapter's still is displayed, so lazy loading fetches just that one. */}
-        {CHAPTERS.map(chapter => (
-          <picture key={chapter.id} className={styles.poster} data-poster={chapter.id}>
-            <source media="(max-width: 730px)" srcSet={`/cinema/core-${chapter.id}-mobile.webp`} width="780" height="1558" />
-            <img src={`/cinema/core-${chapter.id}-wide.webp`} width="1600" height="900" alt="" loading="lazy" decoding="async" />
-          </picture>
-        ))}
+        {CHAPTERS.map(chapter => {
+          const release = chapter.id === "release";
+          return (
+            <picture key={chapter.id} className={styles.poster} data-poster={chapter.id}>
+              <source media="(max-width: 730px)" srcSet={`/cinema/core-${chapter.id}-mobile.webp`} width={release ? 500 : 780} height={release ? 998 : 1558} />
+              <img src={`/cinema/core-${chapter.id}-wide.webp`} width={release ? 1280 : 1600} height={release ? 720 : 900} alt="" loading="lazy" decoding="async" />
+            </picture>
+          );
+        })}
         <canvas className={styles.canvas} aria-hidden="true" />
         <ul className={styles.labels} aria-hidden="true">
           {LAYERS.map((layer, i) => (

@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { coreState, LAYERS, seg, type CoreState } from "./core-timeline";
+import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, frameCoreCamera, setCoreViewport, type Layout } from "./core-camera";
 
 type Module = {
   x: number; z: number; sx: number; sy: number; sz: number;
@@ -15,7 +16,6 @@ const SLAB = { w: 3.6, h: .2, d: 2.4 };
 // Assembled gap (.44) clears the tallest module (.42), so nothing passes through the slab above.
 const SPACING_ASSEMBLED = .64;
 const SPACING_EXPLODED = .98;
-const FOV = 30;
 
 // Illustrative architecture. Faults are intentionally few and ordinary: a misplaced screen,
 // a missing integration, a failing service, a data job and a broken delivery path.
@@ -105,8 +105,6 @@ function glowMaterial(params: THREE.MeshStandardMaterialParameters) {
   return material;
 }
 
-export type Layout = "wide" | "narrow" | "centered";
-
 export interface CoreFrame {
   state: CoreState;
   /** Per layer, in CSS pixels relative to the canvas: label anchor point (right edge, centre height). */
@@ -138,7 +136,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   // Direct lighting only: a PMREM environment cost ~550 ms of blocking shader work on first load.
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(FOV, 1, .1, 120);
+  const camera = new THREE.PerspectiveCamera(CORE_FOV, 1, .1, 120);
   scene.add(new THREE.HemisphereLight(0xeee8e6, 0x221e2a, 1.7));
   const key = new THREE.DirectionalLight(0xffcfa6, 1.9);
   key.position.set(5, 6, 4);
@@ -151,11 +149,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(item: T) => { disposables.push(item); return item; };
 
-  // Ground: one large plane that reaches past every edge of the stage. A shader draws a measurement
-  // grid and a few polar rings around the system, all fading with distance into transparency, so the
-  // floor dissolves into the page's own background instead of ending at a disc or the canvas edge.
+  // Keep the concentric platform local to the model. The surrounding grid runs beyond it and
+  // gradually dissolves into the shared page surface.
   const floor = new THREE.Group();
-  floor.position.y = -3.15;
+  floor.position.y = FLOOR_Y;
   const groundUniforms = { uPool: { value: .55 }, uVerify: { value: 0 } };
   const groundMaterial = track(new THREE.ShaderMaterial({
     uniforms: groundUniforms,
@@ -181,9 +178,9 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         float r = length(vXZ);
         // Square grid, 0.9 units, fading out between r = 5 and r = 30.
         float grid = lineAt(vXZ / 0.9) * (1.0 - smoothstep(5.0, 30.0, r)) * 0.2;
-        // Polar rings close to the system only.
+        // The two engraved rings stay inside the camera's platform framing.
         float rc = r / 1.35;
-        float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(3.0, 8.5, r)) * 0.16;
+        float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(2.75, 3.0, r)) * 0.16;
         // Warm pool of light under the system; brightens toward the handover.
         float pool = exp(-r * r / 15.0) * uPool * 0.55;
         vec3 lineColor = mix(vec3(0.62, 0.45, 0.38), vec3(0.74, 0.66, 0.92), uVerify);
@@ -201,7 +198,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = .01;  // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
   const ringMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
-  const ring = new THREE.Mesh(track(new THREE.RingGeometry(1.94, 2, 128)), ringMaterial);
+  const ring = new THREE.Mesh(track(new THREE.RingGeometry(RELEASE_RING_RADIUS - .06, RELEASE_RING_RADIUS, 128)), ringMaterial);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = .02;
   floor.add(ground, shadow, ring);
@@ -397,14 +394,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
 
-    // Camera: orbit elevation and distance from the timeline, fitted to narrow viewports.
-    const aspect = width / height;
-    const halfFov = THREE.MathUtils.degToRad(FOV / 2);
-    const neededWidth = layout === "wide" ? 5 : layout === "narrow" ? 8.2 : 5.4;
-    const distance = Math.max(state.distance, neededWidth / (2 * Math.tan(halfFov) * aspect));
-    const elevation = state.elevation + pointerY * .05;
-    camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance);
-    camera.lookAt(0, -.42, 0);
+    frameCoreCamera(camera, state, layout, pointerY);
     renderer.render(scene, camera);
 
     // Label anchors: the right-most projected corner of each layer, at the layer's centre height.
@@ -425,12 +415,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     height = Math.max(1, h);
     layout = nextLayout;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    // Shift the optical centre so the object sits beside (wide) or above (narrow) the chapter text.
-    if (layout === "wide") camera.setViewOffset(width, height, -width * .15, 0, width, height);
-    else if (layout === "narrow") camera.setViewOffset(width, height, width * .07, height * .25, width, height);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    setCoreViewport(camera, width, height, layout);
   }
 
   // Compile shaders without blocking where KHR_parallel_shader_compile is available.

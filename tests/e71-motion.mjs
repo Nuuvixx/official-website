@@ -16,25 +16,39 @@ const origin = process.env.NUUVIXX_TEST_ORIGIN || "http://127.0.0.1:3002";
 const report = {};
 const closingSelector = "section[aria-labelledby='closing-heading']";
 
-const atProgress = (page, fraction) => page.evaluate(async ({ progress, selector }) => {
-  const section = document.querySelector(selector);
-  window.scrollTo(0, section.getBoundingClientRect().top + scrollY - innerHeight + section.offsetHeight * progress);
-  await new Promise(resolve => setTimeout(resolve, 350));
-  const opacity = el => +Number(getComputedStyle(el).opacity).toFixed(3);
-  const arcs = [...section.querySelectorAll("[data-arc]")].map(opacity);
-  const paths = [...section.querySelectorAll("[data-path]")].map(opacity);
-  const stage = section.firstElementChild.getBoundingClientRect();
-  return {
-    p: Number(getComputedStyle(section).getPropertyValue("--p")),
-    state: section.dataset.state,
-    arcs, paths,
-    aperture: opacity(section.querySelector("[data-closing-gate] > div:nth-child(2)")),
-    plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
-    pinned: Math.abs(stage.top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height"))) < 2,
-  };
-}, { progress: fraction, selector: closingSelector });
+const atProgress = async (page, fraction) => {
+  const target = { progress: fraction, selector: closingSelector };
+  await page.evaluate(({ progress, selector }) => {
+    const section = document.querySelector(selector);
+    window.scrollTo(0, section.getBoundingClientRect().top + scrollY - innerHeight + section.offsetHeight * progress);
+  }, target);
+  await page.waitForFunction(({ progress, selector }) => {
+    const section = document.querySelector(selector);
+    const actual = Number(getComputedStyle(section).getPropertyValue("--p"));
+    return Math.abs(actual - progress) < .003;
+  }, target);
+  return page.evaluate(selector => {
+    const section = document.querySelector(selector);
+    const opacity = el => +Number(getComputedStyle(el).opacity).toFixed(3);
+    const arcs = [...section.querySelectorAll("[data-arc]")].map(opacity);
+    const paths = [...section.querySelectorAll("[data-path]")].map(opacity);
+    const stage = section.firstElementChild.getBoundingClientRect();
+    return {
+      p: Number(getComputedStyle(section).getPropertyValue("--p")),
+      state: section.dataset.state,
+      arcs, paths,
+      aperture: opacity(section.querySelector("[data-closing-gate] > div:nth-child(2)")),
+      plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
+      pinned: Math.abs(stage.top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height"))) < 2,
+    };
+  }, closingSelector);
+};
 
-const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+const gpu = process.platform === "linux"
+  ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+  : ["--enable-gpu", "--ignore-gpu-blocklist"];
+const browser = await chromium.launch({ executablePath, args: gpu });
 try {
   // 1. Registration at four widths, and deferred artwork.
   report.registration = [];
@@ -125,7 +139,7 @@ try {
 
 // 4. Crossing into the footer on a weak-device profile.
 {
-  const weak = await chromium.launch({ args: ["--disable-gpu"] });
+  const weak = await chromium.launch({ executablePath, args: ["--disable-gpu"] });
   const page = await weak.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(origin + "/", { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.documentElement.dataset.smoothScroll === "on");

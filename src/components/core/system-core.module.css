@@ -4,11 +4,6 @@
   position: relative;
   display: grid;
   color: var(--brand-text);
-  /* A horizon, not a spotlight: the haze is wide and low so the 3D ground runs into it at every width,
-     and the top and bottom match the homepage field the section sits in. */
-  background:
-    radial-gradient(ellipse 85% 38% at 62% 64%, #2b2028d9, transparent 72%),
-    linear-gradient(180deg, #13151d 0%, #18161e 38%, #1c1820 60%, #16151c 100%);
 }
 
 .skip {
@@ -38,6 +33,7 @@
   height: var(--stage-h);
   overflow: hidden;
   isolation: isolate;
+  mask-image: linear-gradient(transparent, #000 8%, #000 93%, transparent);
 }
 
 /* Text-side shading keeps chapter copy readable over the scene. */
@@ -47,10 +43,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(#13151d, transparent 12%),
-    linear-gradient(90deg, #14141be0 0%, #14141ba8 24%, #14141b2e 44%, transparent 58%),
-    linear-gradient(0deg, #16151c, transparent 14%);
+  background: linear-gradient(90deg, #14141be0 0%, #14141ba8 24%, #14141b2e 44%, transparent 58%);
 }
 
 .canvas,
@@ -63,6 +56,7 @@
 }
 .canvas { opacity: 0; transition: opacity .8s var(--brand-ease); }
 .poster img { object-fit: cover; object-position: 50% 50%; }
+.poster[data-poster="release"] img { object-fit: contain; }
 .poster { display: none; transition: opacity .8s var(--brand-ease); }
 /* Show only the still for the current chapter (lazy images that are not rendered are not fetched). */
 .core[data-chapter="gap"] [data-poster="gap"],
@@ -256,9 +250,7 @@
 /* Narrow: the scene sits in the upper half, chapter cards rise from the bottom. */
 @media (max-width: 730px) {
   .stage::after {
-    background:
-      linear-gradient(var(--atmosphere-core), transparent 9%),
-      linear-gradient(0deg, var(--atmosphere-core), #13141af0 30%, #13141a80 44%, transparent 58%);
+    background: linear-gradient(0deg, var(--atmosphere-core), #13141af0 30%, #13141a80 44%, transparent 58%);
   }
   .poster img { object-position: 50% 0%; }
   .caption { right: auto; left: var(--page-gutter); top: 1rem; bottom: auto; }
