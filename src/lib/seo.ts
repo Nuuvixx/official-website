@@ -6,7 +6,7 @@ import type { Metadata } from "next";
  * absolute on the canonical origin.
  */
 export function pageMetadata(path: string, { title, description, ...rest }: Metadata & { title: string; description: string }): Metadata {
-  const image = `/api/og?title=${encodeURIComponent(title.replace(/\s+[—|].*$/, ""))}`;
+  const image = `/api/og?title=${encodeURIComponent(title.replace(/\s+\|\s+Nuuvixx(?: Studio| Labs)?$/, ""))}`;
   return {
     ...rest,
     title: { absolute: title },

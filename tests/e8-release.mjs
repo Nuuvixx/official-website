@@ -100,7 +100,8 @@ try {
     }));
     assert.ok(floor.shared && floor.background.includes("linear-gradient"));
     const footer = page.getByRole("contentinfo");
-    assert.equal(await footer.getByRole("link", { name: "Project inquiry" }).getAttribute("href"), "/studio/contact");
+    assert.equal(await footer.getByRole("link", { name: "Project inquiry" }).count(), 0);
+    assert.equal(await page.locator("[aria-labelledby=closing-heading]").getByRole("link", { name: "Start a project inquiry" }).getAttribute("href"), "/studio/contact");
     assert.equal(await footer.getByRole("link", { name: "Nuuvixx home" }).getAttribute("href"), "/");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);

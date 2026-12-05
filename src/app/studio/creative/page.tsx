@@ -8,7 +8,7 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 const service = STUDIO_SERVICES.find(s => s.slug === "creative")!;
 
 export const metadata: Metadata = pageMetadata("/studio/creative", {
-  title: "Nuuvixx Creative — Commercial Video Production & Campaign Variations",
+  title: "Nuuvixx Creative | Commercial Video Production & Campaign Variations",
   description: "Commercial video ads, product demonstrations and campaign variations for ecommerce and SaaS brands.",
 });
 

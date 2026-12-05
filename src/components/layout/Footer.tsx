@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import styles from "./footer.module.css";
 
 type FooterLink = { href: string; label: string };
@@ -47,7 +47,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: "/contact", label: "General contact" },
       { href: "/community", label: "Community" },
-      { href: "https://github.com/Nuuvixx", label: "GitHub" },
+      { href: "/contact#privacy", label: "Inquiry privacy" },
     ],
   },
 ];
@@ -68,12 +68,12 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.masthead}>
         <Link href="/" className={styles.logo} aria-label="Nuuvixx home" prefetch={false}>
-          <Image src="/logo.png" alt="" width={52} height={52} className={styles.logoImage} />
+          <Image src="/logo.png" alt="" width={40} height={40} className={styles.logoImage} />
           <span>Nuuvixx</span>
         </Link>
         <div className={styles.contact}>
-          <Link href="/studio/contact" className={styles.inquiry}>Project inquiry <ArrowUpRight size={17} aria-hidden /></Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>{CONTACT_EMAIL}</a>
+          <a href={`mailto:${FALLBACK_EMAIL}`} className={styles.email}>{FALLBACK_EMAIL}</a>
+          <a className={styles.link} href="https://github.com/Nuuvixx">GitHub <ArrowUpRight size={14} aria-hidden /></a>
         </div>
       </div>
       <div className={styles.container}>

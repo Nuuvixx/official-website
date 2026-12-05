@@ -8,7 +8,7 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 const service = STUDIO_SERVICES.find(s => s.slug === "commerce")!;
 
 export const metadata: Metadata = pageMetadata("/studio/commerce", {
-  title: "Commerce Rescue — Google Merchant Center Feed Diagnostics & Repair | Nuuvixx",
+  title: "Commerce Rescue for Google Merchant Center | Nuuvixx",
   description: "Diagnose broken product feeds, variant mismatches, and Google Merchant Center disapprovals. Fixed-scope audit and remediation for Shopify stores.",
 });
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
 export const metadata: Metadata = pageMetadata("/projects", {
-  title: "Products & Projects — Nuuvixx",
+  title: "Products & Projects | Nuuvixx",
   description: "Explore Nuuvixx’s work on agent execution, tool discovery, issue triage, and related software projects.",
 });
 

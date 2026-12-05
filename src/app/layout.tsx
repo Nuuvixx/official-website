@@ -26,8 +26,8 @@ const description = "Nuuvixx Studio rescues, secures and launches unfinished or 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: {
-    default: "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
-    template: "%s — Nuuvixx",
+    default: "Nuuvixx | Intelligent software that ships",
+    template: "%s | Nuuvixx",
   },
   description,
   applicationName: "Nuuvixx",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Nuuvixx",
     locale: "en_US",
-    title: "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
+    title: "Nuuvixx | Software Engineering Studio & Open Agent Infrastructure",
     description,
     images: [{ url: "/api/og", width: 1200, height: 630, alt: "Nuuvixx" }],
   },

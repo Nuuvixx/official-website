@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
 export const metadata: Metadata = pageMetadata("/community", {
-  title: "Community — Nuuvixx",
+  title: "Community | Nuuvixx",
   description: "Find public Nuuvixx repositories, report issues, and collaborate on open-source work.",
 });
 

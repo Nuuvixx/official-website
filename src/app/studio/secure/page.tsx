@@ -8,7 +8,7 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 const service = STUDIO_SERVICES.find(s => s.slug === "secure")!;
 
 export const metadata: Metadata = pageMetadata("/studio/secure", {
-  title: "Nuuvixx Secure — Security Reviews for AI-Built and Vibe-Coded Apps",
+  title: "Nuuvixx Secure | Security Reviews for AI-Built and Vibe-Coded Apps",
   description: "Scoped access-control and code security reviews for applications built with Cursor, Bolt and Supabase: row-level security, exposed keys and unprotected server actions.",
 });
 

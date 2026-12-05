@@ -10,7 +10,7 @@ import system from "../../systems.module.css";
 import styles from "./launch-rescue.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio/launch-rescue", {
-  title: "Launch & Rescue — Fix and Ship Unfinished or AI-Built Apps | Nuuvixx Studio",
+  title: "Launch & Rescue | Nuuvixx",
   description: "Find and resolve launch blockers in unfinished, unreliable, and AI-built applications. Get a readiness assessment, a focused rescue sprint, or scoped production engineering.",
 });
 

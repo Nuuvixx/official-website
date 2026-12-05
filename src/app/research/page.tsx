@@ -5,7 +5,7 @@ import PublicPage, { PublicAction, PublicSection } from "@/components/public-inf
 import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata: Metadata = pageMetadata("/research", {
-  title: "Research — Nuuvixx Labs",
+  title: "Research | Nuuvixx Labs",
   description: "Nuuvixx Labs research into agent reliability, state recovery, and failure diagnosis.",
 });
 

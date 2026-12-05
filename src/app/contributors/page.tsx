@@ -4,7 +4,7 @@ import PublicPage, { PublicAction, PublicSection } from "@/components/public-inf
 import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata: Metadata = pageMetadata("/contributors", {
-  title: "Contributors — Nuuvixx",
+  title: "Contributors | Nuuvixx",
   description: "Ways to contribute code, documentation, and issue reports to Nuuvixx projects.",
 });
 

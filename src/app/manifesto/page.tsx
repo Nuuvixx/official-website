@@ -4,7 +4,7 @@ import PublicPage, { PublicAction, PublicSection } from "@/components/public-inf
 import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata: Metadata = pageMetadata("/manifesto", {
-  title: "Manifesto — Nuuvixx",
+  title: "The Nuuvixx Manifesto | Nuuvixx",
   description: "Nuuvixx’s principles for building observable, verifiable, and open infrastructure.",
 });
 
