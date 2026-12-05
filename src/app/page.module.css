@@ -183,7 +183,7 @@
 @media (731px <= width < 1000px) {
   .hero { min-height: clamp(41rem, 100svh, 47rem); }
   .scene { --hero-x: .62; }
-  .lede { max-width: 34ch; }
+  .lede { max-width: min(32ch, 20rem); }
 }
 
 /* ---------- Acts IV and V: Studio and Labs ---------- */
