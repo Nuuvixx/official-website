@@ -257,9 +257,13 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
   const software = /swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
   const detail: Detail = software ? "lite" : options.detail ?? "full";
+  if (software) {
+    pixelRatio = Math.min(pixelRatio, .75);
+    renderer.setPixelRatio(pixelRatio);
+  }
   const slabGeometry = track(new RoundedBoxGeometry(SLAB.w, SLAB.h, SLAB.d, detail === "full" ? 3 : 2, .06));
   const slabMaterial = track(new THREE.MeshStandardMaterial({
-    color: 0x302b26, metalness: .38, roughness: .27, transparent: true, opacity: .82,
+    color: 0x302b26, metalness: .38, roughness: .27, transparent: !software, opacity: software ? 1 : .82,
   }));
   const bracketGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)));
   const bracketMaterial = track(new THREE.LineBasicMaterial({ color: 0xffb46e, transparent: true, opacity: 0 }));
@@ -679,6 +683,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       chapter,
       panelFocus: coreState(chapter).focus,
       application: application.visible,
+      pixelRatio,
       materials: new Set(disposables.filter(item => item instanceof THREE.Material)).size,
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
