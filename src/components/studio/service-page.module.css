@@ -22,11 +22,25 @@
   grid-template-columns: minmax(0, 1.45fr) minmax(17rem, .62fr);
   gap: clamp(1.5rem, 4vw, 4rem);
   align-items: end;
+  position: relative;
   padding-block: var(--route-hero-start) var(--route-hero-end);
-  border-bottom: 1px solid var(--brand-line);
   background: radial-gradient(ellipse 42% 92% at 56% 0%, color-mix(in srgb, var(--service-light) 28%, transparent), transparent);
 }
 .heroBody { min-width: 0; }
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--tone) 0, color-mix(in srgb, var(--tone) 35%, transparent) 30%, var(--brand-line) 70%);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero::after { animation: thread-draw 1.4s var(--brand-ease) .15s both; }
+  @keyframes thread-draw { from { transform: scaleX(0); } }
+}
 
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 .9rem; padding: 0; list-style: none; font-size: var(--fs-small); }
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 32px; color: #c2b7bf; }
@@ -34,17 +48,8 @@
 .breadcrumb li[aria-hidden] { display: inline-flex; color: #7d727c; }
 .breadcrumb [aria-current] { color: var(--brand-text); }
 
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: .7rem;
-  color: var(--tone);
-  font: 500 var(--fs-label)/1.4 var(--font-code);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-.kicker svg { flex: none; }
+.breadcrumb .current { display: inline-flex; align-items: center; gap: .4rem; color: var(--tone); }
+.breadcrumb .current svg { flex: none; }
 
 .title {
   max-width: 21ch;
@@ -55,7 +60,7 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.title em { color: var(--tone); font-style: normal; }
+.title em { color: var(--tone); font-family: var(--font-accent); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
 
 .lead {
   max-width: var(--measure-lead);
@@ -92,7 +97,7 @@
   border-radius: var(--radius-card);
   background: linear-gradient(150deg, var(--tone-soft), transparent 60%), var(--surface-2);
 }
-.flow figcaption { margin-bottom: .9rem; color: #b9aeb6; font: 500 var(--fs-label)/1.4 var(--font-code); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.flow figcaption { margin-bottom: .9rem; color: #b9aeb6; font-size: var(--fs-small); font-weight: var(--weight-ui); }
 .flow ol { position: relative; display: grid; gap: .55rem; margin: 0; padding: 0 0 0 1.1rem; list-style: none; counter-reset: flow; }
 .flow ol::before { content: ""; position: absolute; left: .28rem; top: .8rem; bottom: .8rem; width: 1px; background: linear-gradient(var(--tone), #4a3f48); }
 .flow li {
@@ -153,7 +158,7 @@
 .sectionHead { max-width: 46rem; margin-bottom: clamp(1.8rem, 3.5vw, 2.8rem); }
 .sectionHead h2 { margin-top: .55rem; font-size: var(--fs-h2); line-height: var(--lh-heading); }
 .sectionHead > p:last-child { max-width: var(--measure); margin-top: 1rem; color: #cdc2c9; font-size: var(--fs-body-lg); line-height: var(--lh-body); }
-.label { color: var(--tone); font: 500 var(--fs-label)/1.4 var(--font-code); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.label { color: var(--tone); font-size: var(--fs-small); font-weight: var(--weight-ui); }
 
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start; }
 .panel { padding: clamp(1.25rem, 2.5vw, 1.9rem); border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--surface-1); }
@@ -200,7 +205,7 @@
 .priceNote { max-width: 52ch; margin-top: .8rem; color: #c2b7bf; font-size: var(--fs-small); line-height: 1.6; }
 .pricingSide { display: grid; gap: 1.2rem; justify-items: start; }
 .roadmap { color: #c2b7bf; font-size: var(--fs-small); line-height: 1.6; }
-.roadmap span { display: block; margin-bottom: .3rem; color: #a99faa; font: 500 var(--fs-label)/1.4 var(--font-code); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.roadmap span { display: block; margin-bottom: .3rem; color: #a99faa; font-size: var(--fs-small); font-weight: var(--weight-ui); }
 
 /* FAQ: native details/summary, works without JavaScript */
 .faq { display: grid; gap: .6rem; max-width: 52rem; }

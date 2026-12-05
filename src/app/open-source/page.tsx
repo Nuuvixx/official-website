@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/open-source", {
   title: "Open Source — Nuuvixx",
   description: "Explore public Nuuvixx repositories for agent reliability, bug triage, and developer tools.",
-};
+});
 
 const repos = [
   { name: "AgentChaos", description: "A Python framework for measuring agent behavior under infrastructure faults.", category: "Python", href: "https://github.com/Nuuvixx/agentchaos" },

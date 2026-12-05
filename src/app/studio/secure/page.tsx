@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import ServicePage from "@/components/studio/ServicePage";
 import SecureCodeAuditorDemo from "@/components/studio/demos/SecureCodeAuditorDemo";
@@ -6,10 +7,10 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 
 const service = STUDIO_SERVICES.find(s => s.slug === "secure")!;
 
-export const metadata: Metadata = {
-  title: "Nuuvixx Secure — Code Security Audits for AI SaaS & Vibe-Coded Apps",
+export const metadata: Metadata = pageMetadata("/studio/secure", {
+  title: "Nuuvixx Secure — Security Reviews for AI-Built and Vibe-Coded Apps",
   description: "Scoped access-control and code security reviews for applications built with Cursor, Bolt and Supabase: row-level security, exposed keys and unprotected server actions.",
-};
+});
 
 export default function NuuvixxSecurePage() {
   return (

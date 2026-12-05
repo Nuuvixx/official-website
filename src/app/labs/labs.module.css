@@ -54,8 +54,6 @@
 
 .layerLabel {
   font: 500 var(--fs-label)/1.5 var(--font-code);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
 }
 
 .research {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { VideoCamera } from "@phosphor-icons/react/dist/ssr";
 import ServicePage from "@/components/studio/ServicePage";
 import CreativeWorkflowDemo from "@/components/studio/demos/CreativeWorkflowDemo";
@@ -6,10 +7,10 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 
 const service = STUDIO_SERVICES.find(s => s.slug === "creative")!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/studio/creative", {
   title: "Nuuvixx Creative — Commercial Video Production & Campaign Variations",
   description: "Commercial video ads, product demonstrations and campaign variations for ecommerce and SaaS brands.",
-};
+});
 
 export default function NuuvixxCreativePage() {
   return (

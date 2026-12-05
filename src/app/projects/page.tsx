@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/projects", {
   title: "Products & Projects — Nuuvixx",
   description: "Explore Nuuvixx’s work on agent execution, tool discovery, issue triage, and related software projects.",
-};
+});
 
 const projects = [
   { name: "AgentVerse", description: "An agent console project for designing and running workflows.", category: "Execution", href: "https://agentverse.nuuvixx.com" },

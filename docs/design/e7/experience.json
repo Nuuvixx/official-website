@@ -1,0 +1,172 @@
+{
+  "desktop": {
+    "strands": 4,
+    "down": [
+      {
+        "y": 855,
+        "progress": 0.207,
+        "lit": 0
+      },
+      {
+        "y": 1710,
+        "progress": 0.207,
+        "lit": 0
+      },
+      {
+        "y": 2565,
+        "progress": 0.207,
+        "lit": 0
+      },
+      {
+        "y": 3420,
+        "progress": 0.207,
+        "lit": 0
+      },
+      {
+        "y": 4275,
+        "progress": 0.207,
+        "lit": 0
+      },
+      {
+        "y": 5130,
+        "progress": 0.436,
+        "lit": 2
+      },
+      {
+        "y": 5985,
+        "progress": 0.623,
+        "lit": 6
+      },
+      {
+        "y": 6840,
+        "progress": 0.839,
+        "lit": 10
+      },
+      {
+        "y": 7695,
+        "progress": 1,
+        "lit": 10
+      }
+    ],
+    "up": [
+      {
+        "progress": 0.839,
+        "lit": 10
+      },
+      {
+        "progress": 0.623,
+        "lit": 6
+      },
+      {
+        "progress": 0.436,
+        "lit": 2
+      },
+      {
+        "progress": 0.207,
+        "lit": 0
+      }
+    ],
+    "frames": {
+      "count": 807,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "longTasks": 2
+    },
+    "forward": [
+      {
+        "p": 0.1197,
+        "state": "emerging",
+        "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
+        "beam": 0,
+        "ring": 0,
+        "inquiryInView": false
+      },
+      {
+        "p": 0.4501,
+        "state": "igniting",
+        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
+        "beam": 0,
+        "ring": 0.428355,
+        "inquiryInView": false
+      },
+      {
+        "p": 0.7501,
+        "state": "lit",
+        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
+        "beam": 0,
+        "ring": 0.95,
+        "inquiryInView": true
+      },
+      {
+        "p": 0.9501,
+        "state": "settled",
+        "plate": "matrix(1, 0, 0, 1, 0, 0)",
+        "beam": 0.85,
+        "ring": 0.95,
+        "inquiryInView": true
+      }
+    ],
+    "reverse": [
+      {
+        "p": 0.7501,
+        "state": "lit",
+        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
+        "beam": 0,
+        "ring": 0.95,
+        "inquiryInView": true
+      },
+      {
+        "p": 0.4501,
+        "state": "igniting",
+        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
+        "beam": 0,
+        "ring": 0.428355,
+        "inquiryInView": false
+      },
+      {
+        "p": 0.1197,
+        "state": "emerging",
+        "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
+        "beam": 0,
+        "ring": 0,
+        "inquiryInView": false
+      }
+    ],
+    "anchorTop": 83,
+    "hashBack": "/#system",
+    "restored": {
+      "before": 5029,
+      "after": 5029
+    }
+  },
+  "reducedMotion": {
+    "smooth": "off",
+    "progress": 1,
+    "lit": 10,
+    "nodes": 10,
+    "stage": "relative",
+    "beam": 0.85,
+    "plate": "none",
+    "animations": 0
+  },
+  "touch": {
+    "smooth": "off",
+    "overflow": false,
+    "strands": 4,
+    "closing": {
+      "p": 0.9505,
+      "state": "settled",
+      "plate": "matrix(1, 0, 0, 1, 0, 0)",
+      "beam": 0.85,
+      "ring": 0.95,
+      "inquiryInView": true
+    }
+  },
+  "noJavaScript": {
+    "closing": "settled",
+    "services": 6,
+    "projects": 4,
+    "h1": "Intelligent software. That ships."
+  }
+}

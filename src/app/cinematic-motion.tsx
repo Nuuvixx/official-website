@@ -1,63 +1,48 @@
 "use client";
 
 import { useEffect } from "react";
+import { kick, subscribe } from "@/components/motion/conductor";
 
-export default function CinematicMotion() {
+/**
+ * Hero pointer parallax on the shared clock. Scroll depth is pure CSS: the hero is a `data-scene`
+ * whose `--p` the conductor writes, so this only eases the pointer offset.
+ */
+export default function HeroMotion() {
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 731px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches ||
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-
-    const scene = document.querySelector<HTMLElement>("[data-cinematic='hero']");
+    const allowed = window.matchMedia("(min-width: 731px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const scene = document.querySelector<HTMLElement>("[data-hero-scene]");
     const hero = scene?.parentElement;
     if (!scene || !hero) return;
-    const target = scene;
-    let visible = true;
-    let frame = 0;
-    let pointerX = 0;
-    let pointerY = 0;
+    let targetX = 0, targetY = 0, x = 0, y = 0;
+    let inside = false;
 
-    function render() {
-      frame = 0;
-      if (!visible || document.hidden) return;
-      const scrollY = Math.min(window.scrollY * .04, 13);
-      target.style.setProperty("--scene-x", `${pointerX * 12}px`);
-      target.style.setProperty("--scene-y", `${pointerY * 7 + scrollY}px`);
-      target.style.setProperty("--light-x", `${pointerX * -28}px`);
-      target.style.setProperty("--light-y", `${pointerY * -16}px`);
-    }
+    const onPointer = (event: PointerEvent) => {
+      if (!allowed.matches) return;
+      inside = true;
+      targetX = (event.clientX / window.innerWidth - .5) * 2;
+      targetY = (event.clientY / window.innerHeight - .5) * 2;
+      kick();
+    };
+    const onLeave = () => { inside = false; targetX = targetY = 0; kick(); };
 
-    function schedule() {
-      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(render);
-    }
-
-    function pointer(event: PointerEvent) {
-      pointerX = (event.clientX / window.innerWidth - .5) * 2;
-      pointerY = (event.clientY / window.innerHeight - .5) * 2;
-      schedule();
-    }
-
-    function resetPointer() {
-      pointerX = 0;
-      pointerY = 0;
-      schedule();
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      schedule();
+    const unsubscribe = subscribe(frame => {
+      if (!inside && Math.abs(x) < 1e-3 && Math.abs(y) < 1e-3) return false;
+      const ease = 1 - Math.exp(-frame.dt / .35);
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
+      scene.style.setProperty("--pointer-x", x.toFixed(4));
+      scene.style.setProperty("--pointer-y", y.toFixed(4));
+      return Math.abs(targetX - x) > 1e-3 || Math.abs(targetY - y) > 1e-3;
     });
-    observer.observe(hero);
-    hero.addEventListener("pointermove", pointer, { passive: true });
-    hero.addEventListener("pointerleave", resetPointer);
-    window.addEventListener("scroll", schedule, { passive: true });
 
+    hero.addEventListener("pointermove", onPointer, { passive: true });
+    hero.addEventListener("pointerleave", onLeave);
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      hero.removeEventListener("pointermove", pointer);
-      hero.removeEventListener("pointerleave", resetPointer);
-      window.removeEventListener("scroll", schedule);
-      for (const name of ["--scene-x", "--scene-y", "--light-x", "--light-y"]) target.style.removeProperty(name);
+      unsubscribe();
+      hero.removeEventListener("pointermove", onPointer);
+      hero.removeEventListener("pointerleave", onLeave);
+      scene.style.removeProperty("--pointer-x");
+      scene.style.removeProperty("--pointer-y");
     };
   }, []);
 

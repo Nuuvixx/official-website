@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/community", {
   title: "Community — Nuuvixx",
   description: "Find public Nuuvixx repositories, report issues, and collaborate on open-source work.",
-};
+});
 
 export default function CommunityPage() {
   return (
-    <PublicPage
+    <PublicPage variant="editorial"
       group="Community"
       title={<>Work in <em>the open.</em></>}
       intro="Share a reproducible issue, give feedback on a project, or tell us what you’re building."

@@ -4,7 +4,14 @@ import { ArrowDown, ArrowRight, CaretRight, CheckCircle, MinusCircle, WarningCir
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import { CONTACT_EMAIL } from "@/data/contact";
 import type { CommercialService } from "@/data/studioServices";
+import { breadcrumbJsonLd, JsonLd, serviceJsonLd } from "@/lib/structured-data";
 import styles from "./service-page.module.css";
+
+/** The lowest published price in a range such as "$99 – $249", if there is one. */
+function priceFrom(range: string) {
+  const match = range.match(/\$(\d+)/);
+  return match ? Number(match[1]) : undefined;
+}
 
 export interface ServicePageConfig {
   service: CommercialService;
@@ -37,19 +44,24 @@ const SECTIONS = [
 export default function ServicePage(config: ServicePageConfig) {
   const { service, tone, icon, hero, flow, demo, scope, boundary, process, pricing, intake } = config;
   const price = pricing.headline ?? service.introPricing.range;
+  const serviceName = service.name.replace(/^Nuuvixx (?!Secure)/, "");
+  const servicePath = `/studio/${service.slug}`;
 
   return (
     <article className={styles.page} data-tone={tone}>
+      <JsonLd data={[
+        breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Studio", path: "/studio" }, { name: serviceName, path: servicePath }]),
+        serviceJsonLd({ name: service.name, description: service.tagline, path: servicePath, priceFrom: priceFrom(service.introPricing.range) }),
+      ]} />
       <header className={styles.hero}>
         <div className={styles.heroBody}>
           <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
             <ol>
               <li><Link href="/studio">Studio</Link></li>
               <li aria-hidden><CaretRight size={11} /></li>
-              <li><span aria-current="page">{service.name.replace(/^Nuuvixx /, "")}</span></li>
+              <li><span aria-current="page" className={styles.current}>{icon}{serviceName}</span></li>
             </ol>
           </nav>
-          <p className={styles.kicker}>{icon}{service.division}</p>
           <h1 className={styles.title}>{hero.lead} <em>{hero.accent}</em></h1>
           <p className={styles.lead}>{service.description}</p>
           <div className={styles.actions}>
@@ -99,7 +111,6 @@ export default function ServicePage(config: ServicePageConfig) {
 
       <section id="scope" className={styles.section} aria-labelledby="scope-title">
         <div className={styles.sectionHead}>
-          <p className={styles.label}>Deliverables and scope</p>
           <h2 id="scope-title">{scope.title}</h2>
           <p>{scope.intro}</p>
         </div>
@@ -125,7 +136,6 @@ export default function ServicePage(config: ServicePageConfig) {
 
       <section id="process" className={styles.section} aria-labelledby="process-title">
         <div className={styles.sectionHead}>
-          <p className={styles.label}>How the work runs</p>
           <h2 id="process-title">{process.title}</h2>
           <p>{process.intro}</p>
         </div>
@@ -160,7 +170,6 @@ export default function ServicePage(config: ServicePageConfig) {
       {service.faqs.length > 0 && (
         <section id="faq" className={styles.section} aria-labelledby="faq-title">
           <div className={styles.sectionHead}>
-            <p className={styles.label}>Questions</p>
             <h2 id="faq-title">{config.faqTitle}</h2>
           </div>
           <div className={styles.faq}>
@@ -176,7 +185,6 @@ export default function ServicePage(config: ServicePageConfig) {
 
       <section id="intake" className={`${styles.section} ${styles.intake}`} aria-labelledby="intake-title">
         <div className={styles.intakeIntro}>
-          <p className={styles.label}>Project inquiry</p>
           <h2 id="intake-title">{intake.title}</h2>
           <p>{intake.intro}</p>
           <p className={styles.intakeEmail}>Prefer email? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>

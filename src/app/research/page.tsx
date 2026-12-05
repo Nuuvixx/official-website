@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
 import styles from "@/components/public-info/public-page.module.css";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/research", {
   title: "Research — Nuuvixx Labs",
   description: "Nuuvixx Labs research into agent reliability, state recovery, and failure diagnosis.",
-};
+});
 
 export default function ResearchPage() {
   return (

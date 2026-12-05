@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import type { ComponentType } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CaretRight, CheckCircle, MinusCircle, Wrench } from "@phosphor-icons/react/dist/ssr";
@@ -10,10 +11,10 @@ import BidRequirementsDemo from "@/components/studio/demos/BidRequirementsDemo";
 import styles from "@/components/studio/service-page.module.css";
 import work from "./work.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/studio/work", {
   title: "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
   description: "Try sample engineering workflows for product feeds, application security, creative production, trade reconciliation and tender review, and open the full Commerce Rescue workbench.",
-};
+});
 
 const DEMOS: { id: string; name: string; href: string; summary: string; Demo: ComponentType }[] = [
   { id: "commerce", name: "Commerce Rescue", href: "/studio/commerce", summary: "Product-feed checks for identifiers, availability values and Merchant Center attribute rules.", Demo: CommerceFeedValidatorDemo },

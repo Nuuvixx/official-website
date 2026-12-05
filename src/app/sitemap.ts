@@ -1,113 +1,115 @@
 import { MetadataRoute } from 'next';
+import { siteOrigin } from '@/lib/site-origin';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nuuvixx.com';
-
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: `${siteOrigin}/`,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/studio`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio`,
       changeFrequency: 'weekly',
       priority: 0.95,
     },
     {
-      url: `${baseUrl}/studio/launch-rescue`,
+      url: `${siteOrigin}/studio/launch-rescue`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/commerce`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/commerce`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/secure`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/secure`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/creative`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/creative`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/trade`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/trade`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/bids`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/bids`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/studio/work`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/work`,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/studio/contact`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/studio/contact`,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/labs`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/labs`,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/projects`,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/manifesto`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/manifesto`,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/about`,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
-      url: `${baseUrl}/open-source`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/open-source`,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/contact`,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/roadmap`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/roadmap`,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/community`,
-      lastModified: new Date(),
+      url: `${siteOrigin}/community`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${siteOrigin}/blog`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${siteOrigin}/research`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${siteOrigin}/contributors`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${siteOrigin}/careers`,
       changeFrequency: 'monthly',
       priority: 0.7,
     },

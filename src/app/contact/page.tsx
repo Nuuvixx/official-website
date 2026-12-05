@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
 import system from "../systems.module.css";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/contact", {
   title: "Contact & Project Intake — Nuuvixx",
   description: "Contact Nuuvixx Studio about commercial engineering work or discuss open source and collaboration with Nuuvixx Labs.",
-};
+});
 
 export default function ContactPage() {
   return (

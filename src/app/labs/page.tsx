@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import system from "../systems.module.css";
 import styles from "./labs.module.css";
 
-export const metadata: Metadata = {
-  title: "Nuuvixx Labs — Open-source agent infrastructure",
+export const metadata: Metadata = pageMetadata("/labs", {
+  title: "Nuuvixx Labs — Open-Source Agent Infrastructure",
   description: "Explore Nuuvixx projects for agent execution, tool discovery, and telemetry, alongside research into agent reliability.",
-};
+});
 
 const projects = [
   {

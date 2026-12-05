@@ -36,7 +36,10 @@ await page.keyboard.press("Enter");
 await page.waitForTimeout(400);
 const afterSkip = await page.evaluate(() => location.hash);
 await page.goto(origin + "/", { waitUntil: "load" });
-await page.getByRole("navigation", { name: "System walkthrough chapters" }).getByRole("link", { name: /Verify/ }).click();
+// E7.1: the chapter list appears only while focused, so operate it the way a keyboard user does.
+const verifyLink = page.getByRole("navigation", { name: "System walkthrough chapters" }).getByRole("link", { name: /Verify/ });
+await verifyLink.focus();
+await verifyLink.press("Enter");
 await page.waitForTimeout(1500);
 const railChapter = await page.evaluate(() => document.querySelector("#system").dataset.chapter);
 const cta = page.getByRole("link", { name: "See Launch & Rescue" });

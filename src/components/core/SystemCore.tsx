@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import type { CoreEngine } from "./core-engine";
+import { kick as kickClock, smoothScrollActive, subscribe } from "@/components/motion/conductor";
 import { CHAPTERS, LAYERS, chapterPosition, coreState, layerStatus } from "./core-timeline";
 import styles from "./system-core.module.css";
 
@@ -59,7 +60,6 @@ export default function SystemCore() {
     const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
     const chapters = [...root.querySelectorAll<HTMLElement>("[data-core-chapter]")];
     const railLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-core-rail] a")];
-    const meter = root.querySelector<HTMLElement>("[data-core-meter]")!;
     const labels = [...root.querySelectorAll<HTMLElement>("[data-core-label]")];
     const labelStatus = labels.map(label => label.querySelector("span")!);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,7 +71,6 @@ export default function SystemCore() {
     let target = 0;
     let shown = 0;
     let pointerX = 0, pointerY = 0, pointerTX = 0, pointerTY = 0;
-    let raf = 0;
     let last = 0;
     let inView = false;
     let dirty = true;
@@ -106,7 +105,6 @@ export default function SystemCore() {
           else link.removeAttribute("aria-current");
         });
       }
-      meter.style.transform = `scaleX(${(f / (CHAPTERS.length - 1)).toFixed(4)})`;
       // Narrow screens stack text under the scene, so off-centre chapters fade out sooner.
       const falloff = narrowQuery.matches ? 1.9 : 1.1;
       chapters.forEach((chapter, i) => {
@@ -133,8 +131,10 @@ export default function SystemCore() {
       });
     }
 
-    function tick(now: number) {
-      raf = 0;
+    // Runs inside the shared conductor frame, after Lenis has moved the page, so the scene and the DOM
+    // always describe the same scroll position. Returns true while the scene is still settling.
+    function tick(now: number): boolean {
+      if (!inView || document.hidden) { last = 0; return false; }
       const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
       if (last && engine) {
         sampledFrames++;
@@ -148,7 +148,8 @@ export default function SystemCore() {
       readTarget();
       const settleProgress = reduced.matches;
       if (settleProgress) shown = Math.round(target);
-      else shown += (target - shown) * (1 - Math.exp(-dt / .12));
+      // Lenis already eases wheel input, so the scene follows it more tightly to avoid double smoothing.
+      else shown += (target - shown) * (1 - Math.exp(-dt / (smoothScrollActive() ? .06 : .12)));
       pointerX += (pointerTX - pointerX) * (1 - Math.exp(-dt / .25));
       pointerY += (pointerTY - pointerY) * (1 - Math.exp(-dt / .25));
       const moving = Math.abs(target - shown) > 1e-4 || Math.abs(pointerTX - pointerX) > 1e-3 || Math.abs(pointerTY - pointerY) > 1e-3;
@@ -158,12 +159,13 @@ export default function SystemCore() {
         paintLabels(engine.update(shown, pointerX, pointerY));
         dirty = false;
       }
-      if (moving) raf = requestAnimationFrame(tick);
-      else last = 0;
+      if (!moving) last = 0;
+      return moving;
     }
 
     function kick() {
-      if (!raf && inView && !document.hidden) raf = requestAnimationFrame(tick);
+      dirty = true;
+      kickClock();
     }
 
     function resize() {
@@ -226,6 +228,7 @@ export default function SystemCore() {
     readTarget();
     shown = target;
     paintDom(shown);
+    const unsubscribe = subscribe(frame => tick(frame.time));
 
     const visibility = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -259,7 +262,6 @@ export default function SystemCore() {
     resizeObserver.observe(document.body);
     const onVisibility = () => { if (!document.hidden) { dirty = true; kick(); } };
     const onMotion = () => { dirty = true; kick(); };
-    window.addEventListener("scroll", kick, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     reduced.addEventListener("change", onMotion);
     canvas.addEventListener("webglcontextlost", contextLost);
@@ -267,14 +269,13 @@ export default function SystemCore() {
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      unsubscribe();
       visibility.disconnect();
       preload.disconnect();
       window.removeEventListener("scroll", firstScroll);
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
       clearTimeout(idleHandle);
       resizeObserver.disconnect();
-      window.removeEventListener("scroll", kick);
       document.removeEventListener("visibilitychange", onVisibility);
       reduced.removeEventListener("change", onMotion);
       canvas.removeEventListener("webglcontextlost", contextLost);
@@ -287,7 +288,7 @@ export default function SystemCore() {
   const initial = coreState(0);
 
   return (
-    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle">
+    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle" data-thread="0.5,0" data-thread-narrow="0.5,0">
       <a className={styles.skip} href="#studio-labs">Skip the walkthrough <ArrowDown size={14} aria-hidden /></a>
       <div className={styles.stage} data-core-stage>
         {/* Stills rendered from the scene, one per chapter: shown without WebGL, with Save-Data, or until the
@@ -309,18 +310,18 @@ export default function SystemCore() {
         </ul>
       </div>
 
-      {/* HUD (before the chapters in reading order; painted above them by z-index) sits above the scrolling copy so chapter text passes beneath the rail, never over it. */}
+      {/* The disclosure stays on screen. Chapter navigation is kept for keyboard and screen-reader users
+          (it marks the current chapter and jumps between them) but appears only when it receives focus. */}
       <div className={styles.hud}>
         <p className={styles.caption}>Illustrative model · not a client system</p>
         <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
           <ol>
-            {CHAPTERS.map((chapter, i) => (
+            {CHAPTERS.map(chapter => (
               <li key={chapter.id}>
-                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> <b>{chapter.label}</b></a>
+                <a href={`#core-${chapter.id}`}>{chapter.label}</a>
               </li>
             ))}
           </ol>
-          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
         </nav>
       </div>
 
@@ -331,7 +332,7 @@ export default function SystemCore() {
           return (
             <li key={chapter.id} id={`core-${chapter.id}`} className={styles.chapter} data-core-chapter>
               <div className={styles.card}>
-                <p className={styles.eyebrow}>{i === 0 ? "From prototype to production" : `0${i + 1} · ${chapter.label}`}</p>
+                <p className={styles.step}><span aria-hidden>{String(i + 1).padStart(2, "0")}</span> {chapter.label}</p>
                 <Heading id={`core-${chapter.id}-title`}>{copy.title}</Heading>
                 <p>{copy.body}</p>
                 <p className={styles.model}><span>Model</span> {copy.model}</p>

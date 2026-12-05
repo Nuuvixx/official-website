@@ -138,7 +138,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   // Direct lighting only: a PMREM environment cost ~550 ms of blocking shader work on first load.
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(FOV, 1, .1, 80);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, .1, 120);
   scene.add(new THREE.HemisphereLight(0xeee8e6, 0x221e2a, 1.7));
   const key = new THREE.DirectionalLight(0xffcfa6, 1.9);
   key.position.set(5, 6, 4);
@@ -151,34 +151,61 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(item: T) => { disposables.push(item); return item; };
 
-  // Floor: polar measurement grid, warm pool of light and a soft contact shadow.
+  // Ground: one large plane that reaches past every edge of the stage. A shader draws a measurement
+  // grid and a few polar rings around the system, all fading with distance into transparency, so the
+  // floor dissolves into the page's own background instead of ending at a disc or the canvas edge.
   const floor = new THREE.Group();
   floor.position.y = -3.15;
-  const grid = new THREE.PolarGridHelper(5.4, 16, 6, 96, 0x7a5b52, 0x4a3b45);
-  const gridMaterial = grid.material as THREE.LineBasicMaterial;
-  gridMaterial.transparent = true;
-  gridMaterial.opacity = .22;
-  gridMaterial.depthWrite = false;
-  track(grid.geometry); track(gridMaterial);
-  const pool = new THREE.Mesh(track(new THREE.PlaneGeometry(11, 11)), track(new THREE.MeshBasicMaterial({
-    map: track(gradientTexture([[0, "rgba(255,170,100,.55)"], [.35, "rgba(200,110,80,.16)"], [1, "rgba(0,0,0,0)"]])),
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  })));
-  pool.rotation.x = -Math.PI / 2;
+  const groundUniforms = { uPool: { value: .55 }, uVerify: { value: 0 } };
+  const groundMaterial = track(new THREE.ShaderMaterial({
+    uniforms: groundUniforms,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vXZ;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vXZ = world.xz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uPool;
+      uniform float uVerify;
+      varying vec2 vXZ;
+      float lineAt(vec2 coord) {
+        vec2 g = abs(fract(coord - 0.5) - 0.5) / max(fwidth(coord), vec2(1e-4));
+        return 1.0 - min(min(g.x, g.y), 1.0);
+      }
+      void main() {
+        float r = length(vXZ);
+        // Square grid, 0.9 units, fading out between r = 5 and r = 30.
+        float grid = lineAt(vXZ / 0.9) * (1.0 - smoothstep(5.0, 30.0, r)) * 0.2;
+        // Polar rings close to the system only.
+        float rc = r / 1.35;
+        float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(3.0, 8.5, r)) * 0.16;
+        // Warm pool of light under the system; brightens toward the handover.
+        float pool = exp(-r * r / 15.0) * uPool * 0.55;
+        vec3 lineColor = mix(vec3(0.62, 0.45, 0.38), vec3(0.74, 0.66, 0.92), uVerify);
+        float alpha = clamp(grid + ring + pool, 0.0, 1.0);
+        vec3 color = (lineColor * (grid + ring) + vec3(1.0, 0.64, 0.38) * pool) / max(alpha, 1e-4);
+        gl_FragColor = vec4(color, alpha);
+      }`,
+  }));
+  const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(90, 90)), groundMaterial);
+  ground.rotation.x = -Math.PI / 2;
   const shadow = new THREE.Mesh(track(new THREE.PlaneGeometry(6, 6)), track(new THREE.MeshBasicMaterial({
     map: track(gradientTexture([[0, "rgba(8,8,12,.75)"], [.6, "rgba(8,8,12,.25)"], [1, "rgba(8,8,12,0)"]])),
     transparent: true, depthWrite: false,
   })));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = .01;
-  // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
+  shadow.position.y = .01;  // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
   const ringMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
   const ring = new THREE.Mesh(track(new THREE.RingGeometry(1.94, 2, 128)), ringMaterial);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = .02;
-  floor.add(pool, grid, shadow, ring);
+  floor.add(ground, shadow, ring);
   scene.add(floor);
-  const poolMaterial = pool.material as THREE.MeshBasicMaterial;
 
   // The system: five layers inside a yawing root.
   const root = new THREE.Group();
@@ -360,7 +387,12 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       scanMaterial.color.copy(LAVENDER);
       scanMaterial.opacity = Math.sin(Math.PI * state.scanVerify) * .6;
     }
-    poolMaterial.opacity = .55 + .45 * state.release;
+    groundUniforms.uPool.value = .55 + .45 * state.release;
+    // Light follows the story: the rim cools to lavender while verifying, the key warms at handover.
+    const verifyLight = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
+    groundUniforms.uVerify.value = verifyLight * .6;
+    rim.intensity = 2.1 + .9 * verifyLight;
+    key.intensity = 1.9 + .45 * state.release;
     // On narrow screens the ring sits behind the chapter copy, so it stays a faint trace.
     ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
