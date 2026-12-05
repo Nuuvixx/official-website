@@ -328,7 +328,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         question: "What is the turnaround time?",
-        answer: "Standard production turnaround is 3 to 5 business days from brief approval."
+        answer: "Turnaround depends on the package and the number of revisions. We confirm the schedule in the scope, before production starts."
       }
     ],
     badge: "CREATIVE PRODUCTION",
@@ -492,7 +492,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         question: "How fast can you process a tender?",
-        answer: "Standard Opportunity Briefs are delivered within 24 hours of document submission, giving your bid team maximum runway before deadlines."
+        answer: "We confirm the turnaround for each tender once we have reviewed its documents and deadline, so your bid team knows the timing before work starts."
       },
       {
         question: "Do you write our bid responses?",
