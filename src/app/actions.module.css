@@ -1,0 +1,29 @@
+.primary,
+.secondary,
+.text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  width: fit-content;
+  min-height: var(--action-height);
+  font: var(--weight-strong) var(--fs-button)/1.25 var(--font-body);
+}
+
+.primary, .secondary {
+  padding: .55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.primary { background: var(--brand-signal); color: var(--action-ink); }
+.primary:hover:not(:disabled) { background: var(--action-hover); }
+.secondary { background: var(--action-surface); border-color: var(--action-line); color: var(--brand-text); }
+.secondary:hover:not(:disabled) { border-color: var(--brand-signal); }
+:is(.primary, .secondary):active:not(:disabled) { transform: translateY(1px); }
+:is(.primary, .secondary):disabled { opacity: .6; cursor: not-allowed; }
+:is(.primary, .secondary, .text):focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 3px; }
+
+.text { padding: 0; color: var(--brand-signal); }
+.text:hover { text-decoration: underline; text-underline-offset: .28em; }

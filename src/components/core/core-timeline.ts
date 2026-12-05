@@ -66,15 +66,17 @@ export function monotoneCurve(values: readonly number[]) {
   };
 }
 
-// One even turn across the six chapters (≈72° per chapter) instead of a fast final spin.
-const YAW = monotoneCurve([0.62, -0.64, -1.9, -3.15, -4.4, 0.62 - Math.PI * 2]);
-const EXPLODE = monotoneCurve([0.18, 1, 1, 0.9, 0.9, 0]);
-const MISALIGN = monotoneCurve([1, 0.32, 0.26, 0, 0, 0]);
-const CAM_DISTANCE = monotoneCurve([11.6, 13.6, 13, 13.2, 13.6, 11]);
-const CAM_ELEVATION = monotoneCurve([0.36, 0.2, 0.3, 0.4, 0.17, 0.34]);
+// Keep a consistent reading direction for the UI. Each focus tilts the active pane toward the camera.
+const YAW = monotoneCurve([.24, -.06, .19, -.16, .08, -.10]);
+const EXPLODE = monotoneCurve([.28, .84, .86, .86, .78, 0]);
+const MISALIGN = monotoneCurve([.85, .36, .32, 0, 0, 0]);
+const CAM_DISTANCE = monotoneCurve([11.8, 12.7, 12.3, 12.6, 12.9, 12.7]);
+const CAM_ELEVATION = monotoneCurve([.32, .31, .31, .32, .31, .31]);
+
 export interface CoreState {
   yaw: number;
   explode: number;
+  focus: number[];
   misalign: number;
   distance: number;
   elevation: number;
@@ -93,12 +95,13 @@ export interface CoreState {
 
 export function coreState(f: number): CoreState {
   const t = remap(Math.min(CHAPTERS.length - 1, Math.max(0, f)));
-  const scanAssess = seg(f, .2, .92);
-  const scanVerify = seg(f, 3.18, 3.92);
+  const scanAssess = seg(f, .20, .98);
+  const scanVerify = seg(f, 3.60, 4.12);
   const layerCount = LAYERS.length;
   return {
     yaw: YAW(t),
     explode: EXPLODE(t),
+    focus: LAYERS.map((_, i) => 1 - smooth(Math.abs(t - i))),
     misalign: MISALIGN(t),
     distance: CAM_DISTANCE(t),
     elevation: CAM_ELEVATION(t),
@@ -106,8 +109,8 @@ export function coreState(f: number): CoreState {
     scanVerify,
     revealed: LAYERS.map((_, i) => seg(scanAssess, i / layerCount, (i + .55) / layerCount)),
     verified: LAYERS.map((_, i) => seg(scanVerify, (layerCount - 1 - i) / layerCount, (layerCount - .45 - i) / layerCount)),
-    scope: seg(f, 1.2, 1.8),
-    repair: seg(f, 2.14, 2.86),
+    scope: seg(f, 1.35, 1.95),
+    repair: seg(f, 2.25, 2.92),
     release: seg(f, 4.16, 4.88),
   };
 }
@@ -122,7 +125,7 @@ export function coreState(f: number): CoreState {
  * 4. Hand over: straight down the reassembled stack and out through the release ring.
  * [first route point, last route point, start f, end f]. Monotone in `f`, so reverse scrolling retraces it.
  */
-export const SIGNAL_PHASES = [[0, 10, 0, .95], [10, 14, 2.72, 3.08], [14, 25, 3.08, 3.9], [25, 27, 4.08, 4.7]] as const;
+export const SIGNAL_PHASES = [[0, 10, 0, .95], [10, 14, 2.82, 3.18], [14, 25, 3.18, 4.12], [25, 27, 4.18, 4.7]] as const;
 export const SIGNAL_ROUTE_END = 27;
 /** Chapter position at which the signal has left the model through the release ring. */
 export const SIGNAL_EXIT_F = 4.7;

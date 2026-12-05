@@ -19,34 +19,34 @@ const FALLBACK_PORTS = {
 
 const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string; model: string }> = {
   gap: {
-    title: "Most software stalls between the demo and delivery.",
-    body: "A prototype can look finished and still fail at the seams: an integration that was never connected, a workflow that stops halfway, a check nobody ran.",
+    title: "The unfinished product.",
+    body: "A dashboard can look finished while checkout stops halfway. This sample follows the work from an unfinished customer flow to a release-ready application.",
     model: "This walkthrough follows a sample system with five misaligned layers and two incomplete connections.",
   },
   assess: {
-    title: "Take it apart before changing anything.",
-    body: "We review the current build, the staging setup and the flows your first customers need, layer by layer, and record each finding with evidence.",
+    title: "Trace the connections.",
+    body: "We review the build, staging setup and customer flows, including payments and messaging. Each finding is recorded with evidence.",
     model: "5 findings across 4 layers. Access has none.",
   },
   scope: {
-    title: "Agree on what gets fixed.",
-    body: "Not every finding is a blocker. Together we choose the issues to resolve, the deliverables, and how each fix will be checked. Layers without findings stay as they are.",
+    title: "Define the repair.",
+    body: "We agree on the fixes and how to check them. The sample’s sign-in and permissions are healthy.",
     model: "4 of 5 findings agreed as fixes; 1 logged as a known risk. Access stays unchanged.",
   },
   repair: {
-    title: "Reconnect what was left unfinished.",
-    body: "We implement the agreed changes, connect the missing pieces and run focused checks on every flow we touch.",
+    title: "Reconnect the system.",
+    body: "We restore the missing connections and repair the agreed customer flows. The data recovery issue stays in the documented scope as a known risk.",
     model: "4 fixes applied and both broken connections restored. The logged risk is left as agreed.",
   },
   verify: {
-    title: "Check every layer again.",
-    body: "Regression checks and boundary reviews run against the acceptance criteria agreed in scope. Anything still open is written down, not hidden.",
+    title: "Verify the release.",
+    body: "We run regression checks and review boundaries against the agreed release criteria. Open risks stay in the release notes.",
     model: "All 5 layers rechecked; the known risk is documented, not hidden.",
   },
   release: {
-    title: "Hand over a system your team can ship.",
+    title: "Ready to ship.",
     body: "You receive the evidence, the remaining risks, and deployment and rollback notes. Release stays your decision, with the facts in front of you.",
-    model: "The layers reassemble into one aligned system; the known risk travels with the handover notes.",
+    model: "The application comes together. The known risk stays in the handover notes.",
   },
 };
 
@@ -163,7 +163,7 @@ export default function SystemCore() {
         });
       }
       // Narrow screens stack text under the scene, so off-centre chapters fade out sooner.
-      const falloff = narrowQuery.matches ? 1.9 : 1.1;
+      const falloff = narrowQuery.matches ? 1.20 : .83;
       chapters.forEach((chapter, i) => {
         chapter.style.setProperty("--focus", Math.max(0, 1 - Math.abs(f - i) * falloff).toFixed(3));
       });

@@ -29,12 +29,12 @@ export function setCoreViewport(camera: PerspectiveCamera, width: number, height
 export function frameCoreCamera(camera: PerspectiveCamera, state: CoreState, layout: Layout, pointerY: number) {
   const { release } = state;
   const halfFov = MathUtils.degToRad(CORE_FOV / 2);
-  const neededWidth = layout === "wide" ? MathUtils.lerp(5, 7.6, release) : layout === "narrow" ? 8.2 : 5.4;
+  const neededWidth = layout === "wide" ? MathUtils.lerp(5, 7.6, release) : layout === "narrow" ? 7.15 : 5.8;
   const distance = Math.max(state.distance + release * 1.2, neededWidth / (2 * Math.tan(halfFov) * camera.aspect));
   const elevation = state.elevation + pointerY * .05;
 
   camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance);
   // As the stack closes, lead the eye down to the whole handover platform. The arc only changes
   // the camera framing, so the model and its circular floor retain their world-space proportions.
-  camera.lookAt(0, -.42 - release * (layout === "narrow" ? .12 : 1.26), 0);
+  camera.lookAt(0, -.38 - release * (layout === "narrow" ? .10 : .65), 0);
 }

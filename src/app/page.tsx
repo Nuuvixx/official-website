@@ -46,7 +46,7 @@ const projects = [
 
 export default function Home() {
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-home-page>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }])} />
       <HeroMotion />
       <Thread />
@@ -66,7 +66,7 @@ export default function Home() {
             <span className={styles.line}><span>Intelligent software.</span></span>{" "}
             <span className={styles.line}><span><em>That ships.</em></span></span>
           </h1>
-          <p className={styles.lede} data-signal-gap>We take broken, unfinished, or AI-generated software and turn it into reliable, secure systems. In Labs, we build the open infrastructure for what comes next.</p>
+          <p className={styles.lede} data-signal-gap>We repair, secure and ship unfinished or AI-built software. In Labs, we build open infrastructure for intelligent systems.</p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/studio" prefetch={false}>Explore Studio <ArrowRight size={17} aria-hidden /></Link>
             <Link className={styles.secondary} href="/labs" prefetch={false}>Visit Labs <ArrowUpRight size={16} aria-hidden /></Link>
@@ -86,8 +86,9 @@ export default function Home() {
           {/* Act IV: the commercial work, set as an index rather than a card grid. */}
           <div className={`${styles.frame} ${styles.studio}`} data-signal-frame>
             <h2 className={styles.statement} data-signal-statement>
-              Studio fixes what stands between your software and <em>your customers.</em>
+              Studio. <em>Built to deliver.</em>
             </h2>
+            <p className={styles.divisionIntro}>Fixed-scope engineering for the work between prototype and production.</p>
             <ol className={styles.index} data-signal-anchor="studio-rule">
               {services.map((service, index) => (
                 <li key={service.href} data-thread-node>
@@ -108,8 +109,9 @@ export default function Home() {
           <div className={styles.labs}>
             <div className={styles.frame}>
               <h2 className={styles.statement}>
-                Labs builds the open infrastructure <em>intelligent systems run on.</em>
+                Labs. <em>Open by design.</em>
               </h2>
+              <p className={styles.divisionIntro}>Open-source tools for AI agents and the systems that run them.</p>
               <ul className={styles.specimens} data-signal-anchor="labs-rule">
                 {projects.map(project => (
                   <li key={project.href} data-thread-node>
@@ -133,7 +135,7 @@ export default function Home() {
       <section className={styles.evidence} aria-labelledby="evidence-heading">
         <div className={styles.frame}>
           <div className={styles.evidenceHead}>
-            <h2 id="evidence-heading">See the system <em>in action.</em></h2>
+            <h2 id="evidence-heading">Try the <em>workbench.</em></h2>
             <p>Inspect a sample diagnostic, explore technical demos, or run the full workbench with your own feed.</p>
             <Link href="/studio/commerce" className={styles.textLink}>Open the workbench <ArrowRight size={16} aria-hidden /></Link>
           </div>
@@ -160,9 +162,9 @@ export default function Home() {
             <SkySignal />
           </div>
           <div className={`${styles.frame} ${styles.closingFrame}`}>
-            <h2 id="closing-heading">Reliable software today. Intelligent systems <em>tomorrow.</em></h2>
+            <h2 id="closing-heading">What we <em>build next.</em></h2>
             <div className={styles.closingCopy}>
-              <p>Put dependable software to work now. Build with us on the open infrastructure that comes next.</p>
+              <p>Ship dependable software with Studio or help build open infrastructure with Labs.</p>
               <div className={styles.actions}>
                 <Link className={styles.primary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={16} aria-hidden /></Link>
                 <Link className={styles.secondary} href="/labs">Explore Labs <ArrowRight size={16} aria-hidden /></Link>

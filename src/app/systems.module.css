@@ -15,9 +15,9 @@
 }
 
 .labs {
-  --system-accent: var(--brand-verified, #c5b1e9);
+  --system-accent: var(--brand-verified, var(--brand-warm-neutral));
   --system-edge: var(--system-accent);
-  --system-light: var(--atmosphere-labs, #3e315d);
+  --system-light: var(--atmosphere-labs);
 }
 
 .hero {
@@ -103,59 +103,10 @@
   margin-top: 1.25rem;
 }
 
-.button,
-.buttonOutline,
-.link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  width: fit-content;
-  min-height: var(--action-height);
-  font-size: var(--fs-button);
-  font-weight: var(--weight-strong);
-}
-
-.button,
-.buttonOutline {
-  padding: .6rem 1rem;
-  border: 1px solid var(--system-accent);
-  border-radius: var(--radius-control);
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-}
-
-.button {
-  color: var(--system-ink);
-  background: var(--system-accent);
-}
-
-.button:active,
-.buttonOutline:active { transform: translateY(1px); }
-
-.button:hover {
-  color: var(--system-ink);
-  background: var(--system-text);
-  border-color: var(--system-text);
-}
-
-.buttonOutline {
-  color: var(--system-text);
-  border-color: var(--action-line);
-  background: var(--action-surface);
-}
-
-.buttonOutline:hover {
-  color: var(--system-accent);
-  border-color: var(--system-accent);
-}
-
-.link { color: var(--system-accent); }
-
-.link:hover,
-.labelLink:hover {
-  text-decoration: underline;
-  text-underline-offset: .3em;
-}
+.button { composes: primary from "./actions.module.css"; }
+.buttonOutline { composes: secondary from "./actions.module.css"; }
+.link { composes: text from "./actions.module.css"; }
+.labelLink:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 .page :is(a, button, summary):focus-visible {
   outline: 2px solid var(--brand-focus);

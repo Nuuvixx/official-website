@@ -9,7 +9,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { coreState, LAYERS, seg, signalPhase, SIGNAL_PHASES, SIGNAL_ROUTE_END, type CoreState } from "./core-timeline";
 import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_ENTRY_RISE, SIGNAL_OUTPUT, frameCoreCamera, projectFraction, setCoreViewport, type Layout } from "./core-camera";
 import { SIGNAL_STROKE } from "../motion/signal";
-import { buildComponent, buildPlate, buildTraces, COLUMN_A, COLUMN_B, LAYER_COMPONENTS, matcap, ROLES, screenAtlas, SLAB, type ComponentSpec, type Detail, type Parts, type Role } from "./core-components";
+import { buildApplication, buildComponent, buildPlate, buildTraces, COLUMN_A, COLUMN_B, LAYER_COMPONENTS, ROLES, screenAtlas, SLAB, type ComponentSpec, type Detail, type Parts, type Role } from "./core-components";
 
 // Assembled gap (.44) clears the tallest assembly on layers 2-5 (.42), so nothing passes through the slab above.
 const SPACING_ASSEMBLED = .64;
@@ -24,20 +24,17 @@ const CONDUITS: [number, number, number, boolean][] = [
 
 const COPPER = new THREE.Color(1, .27, .06);
 const IVORY = new THREE.Color(1, .8, .55);
-const LAVENDER = new THREE.Color(.7, .6, .95);
+const VERIFIED = new THREE.Color(1, .83, .62);
 const AMBER = new THREE.Color(1, .66, .32);
 // Material language (see core-components). Base colours are linear multipliers on the shared look.
-const BODY = new THREE.Color("#2e2b33");
-const METAL = new THREE.Color("#d9d2d6");
+const BODY = new THREE.Color("#38322e");
+const METAL = new THREE.Color("#d3bfa5");
 const COPPER_TONE = new THREE.Color("#d39a76");
 const FAULT_BASE = new THREE.Color("#5a2312");
 const LED_IDLE = new THREE.Color(.55, .47, .4);
 const LED_FINDING = new THREE.Color(1, .45, .12);
 // Screens glow softly through the smoked glass.
-const GLASS_GLOW = .9;
-const EDGE_BASE = new THREE.Color("#c77a5c");
-const EDGE_VERIFIED = new THREE.Color("#c9b6f0");
-const EDGE_RELEASE = new THREE.Color("#ffc890");
+const GLASS_GLOW = 1.30;
 
 function gradientTexture(stops: [number, string][], size = 256) {
   const canvas = document.createElement("canvas");
@@ -183,10 +180,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(CORE_FOV, 1, .1, 120);
-  scene.add(new THREE.HemisphereLight(0xeee8e6, 0x221e2a, 1.7));
+  scene.add(new THREE.HemisphereLight(0xeee8e6, 0x26221f, 1.7));
   const key = new THREE.DirectionalLight(0xffcfa6, 1.9);
   key.position.set(5, 6, 4);
-  const rim = new THREE.DirectionalLight(0xb9a4e6, 2.1);
+  const rim = new THREE.DirectionalLight(0xffdfbe, 2.1);
   rim.position.set(-6, 2.5, -5);
   const fill = new THREE.DirectionalLight(0xffd9bd, .55);
   fill.position.set(-3, 1, 6);
@@ -229,7 +226,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(2.75, 3.0, r)) * 0.16;
         // Warm pool of light under the system; brightens toward the handover.
         float pool = exp(-r * r / 15.0) * uPool * 0.55;
-        vec3 lineColor = mix(vec3(0.62, 0.45, 0.38), vec3(0.74, 0.66, 0.92), uVerify);
+        vec3 lineColor = mix(vec3(0.62, 0.45, 0.38), vec3(0.76, 0.63, 0.48), uVerify);
         float alpha = clamp(grid + ring + pool, 0.0, 1.0);
         vec3 color = (lineColor * (grid + ring) + vec3(1.0, 0.64, 0.38) * pool) / max(alpha, 1e-4);
         gl_FragColor = vec4(color, alpha);
@@ -260,27 +257,31 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
   const software = /swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
   const detail: Detail = software ? "lite" : options.detail ?? "full";
+  if (software) {
+    pixelRatio = Math.min(pixelRatio, .75);
+    renderer.setPixelRatio(pixelRatio);
+  }
   const slabGeometry = track(new RoundedBoxGeometry(SLAB.w, SLAB.h, SLAB.d, detail === "full" ? 3 : 2, .06));
-  const slabMaterial = track(new THREE.MeshStandardMaterial({ color: 0x242229, metalness: .55, roughness: .44 }));
-  const edgeGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(SLAB.w + .012, SLAB.h + .012, SLAB.d + .012)));
+  const slabMaterial = track(new THREE.MeshStandardMaterial({
+    color: 0x302b26, metalness: .38, roughness: .27, transparent: !software, opacity: software ? 1 : .82,
+  }));
   const bracketGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)));
   const bracketMaterial = track(new THREE.LineBasicMaterial({ color: 0xffb46e, transparent: true, opacity: 0 }));
   const riskMaterial = track(new THREE.LineBasicMaterial({ color: 0xd99a6c, transparent: true, opacity: 0 }));
-  // Brushed titanium and copper are matcaps: they read as polished metal without an environment map.
-  const titanium = track(matcap({ base: [.56, .55, .58], key: [1, .86, .72], spec: [1, .96, .92], brushed: .22 }));
-  const copperCap = track(matcap({ base: [.66, .32, .18], key: [1, .66, .4], spec: [1, .84, .62], brushed: .05 }));
-  const atlas = track(screenAtlas());
-  const darkMaterial = track(new THREE.MeshStandardMaterial({ color: 0x0c0b10, metalness: .4, roughness: .62 }));
+  const atlas = track(screenAtlas(detail));
+  const darkMaterial = track(new THREE.MeshStandardMaterial({ color: 0x151311, metalness: .25, roughness: .62 }));
+  const metalMaterial = track(new THREE.MeshStandardMaterial({ color: METAL, metalness: .42, roughness: .31 }));
   type RoleMaterials = {
-    body: THREE.MeshStandardMaterial; metal: THREE.MeshMatcapMaterial; copper: THREE.MeshMatcapMaterial;
+    body: THREE.MeshStandardMaterial; metal: THREE.MeshStandardMaterial; copper: THREE.MeshBasicMaterial;
     glass: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; led: THREE.MeshBasicMaterial;
   };
   const roleMaterials = (): RoleMaterials => ({
-    body: track(new THREE.MeshStandardMaterial({ color: BODY, metalness: .55, roughness: .36 })),
-    metal: track(new THREE.MeshMatcapMaterial({ matcap: titanium, color: METAL })),
-    copper: track(new THREE.MeshMatcapMaterial({ matcap: copperCap, color: COPPER_TONE })),
-    // Smoked glass: a dark gloss surface that catches the key light, with the interface showing through.
-    glass: track(new THREE.MeshStandardMaterial({ color: 0x0a090d, metalness: .2, roughness: .16, emissive: 0xffffff, emissiveMap: atlas, emissiveIntensity: GLASS_GLOW })),
+    body: track(new THREE.MeshStandardMaterial({ color: BODY, metalness: .32, roughness: .41 })),
+    metal: metalMaterial,
+    copper: track(new THREE.MeshBasicMaterial({ color: COPPER_TONE, toneMapped: false })),
+    glass: track(new THREE.MeshStandardMaterial({
+      color: 0x15100c, metalness: .12, roughness: .25, emissive: 0xffffff, emissiveMap: atlas, emissiveIntensity: GLASS_GLOW,
+    })),
     dark: darkMaterial,
     led: track(new THREE.MeshBasicMaterial({ color: LED_IDLE, toneMapped: false })),
   });
@@ -303,7 +304,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     const lists: Partial<Record<Role, THREE.BufferGeometry[]>> = {};
     const collect = (role: Role, geometry: THREE.BufferGeometry) => (lists[role] ??= []).push(geometry);
     for (const role of ROLES) if (plate[role]) collect(role, plate[role]!.clone());
-    collect("copper", buildTraces(index, detail));
+    collect("copper", buildTraces(index));
     const materials = roleMaterials();
     const components: ModelInventory["layers"][number]["components"] = [];
     const faults: { spec: ComponentSpec; group: THREE.Group; materials: RoleMaterials; order: number; bracket: THREE.LineSegments; base: THREE.Vector3 }[] = [];
@@ -334,13 +335,27 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       for (const geometry of list) geometry.dispose();
       group.add(new THREE.Mesh(merged, materials[role]));
     }
-    const edgeMaterial = track(new THREE.LineBasicMaterial({ color: EDGE_BASE, transparent: true, opacity: .55 }));
-    group.add(new THREE.Mesh(slabGeometry, slabMaterial), new THREE.LineSegments(edgeGeometry, edgeMaterial));
+    const slab = new THREE.Mesh(slabGeometry, slabMaterial);
+    slab.renderOrder = -1;
+    group.add(slab);
     root.add(group);
     inventory.layers.push({ id: LAYERS[index].id, findings: faults.length, components });
-    return { group, materials, faults, edgeMaterial, flash: 0 };
+    return { group, materials, faults };
   });
   for (const role of ROLES) plate[role]?.dispose();
+
+  // The assembled product is a view of the same application's UI. It unfolds ahead of the
+  // compact stack, leaving the centre conduit and floor outlet clear.
+  const application = new THREE.Group();
+  application.visible = false;
+  const applicationMaterials = roleMaterials();
+  const applicationParts = buildApplication();
+  for (const role of ROLES) {
+    const geometry = applicationParts[role];
+    if (geometry) application.add(new THREE.Mesh(track(geometry), applicationMaterials[role]));
+  }
+  root.add(application);
+
 
   const conduitGeometry = track(new THREE.CylinderGeometry(.028, .028, 1, 10));
   const conduitMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
@@ -465,32 +480,41 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     return { x: (projected.x + 1) / 2 * width, y: (1 - projected.y) / 2 * height };
   }
 
+  let chapter = 0;
+
   function update(f: number, pointerX = 0, pointerY = 0, signalF = f): CoreFrame {
+    chapter = f;
     const state = coreState(f);
-    const cooling = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
+    const cooling = seg(f, 3.4, 3.94) * (1 - seg(f, 4.2, 4.8));
     const spacing = SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * state.explode;
-    root.rotation.y = state.yaw + pointerX * .08;
+    root.rotation.y = state.yaw + pointerX * .055;
+    const reveal = seg(state.release, .30, .98);
+    application.visible = reveal > .001;
+    application.position.set(0, .86 + reveal * .83, .73 + reveal * .47);
+    application.rotation.x = .16 + reveal * 1.02;
+    application.scale.setScalar(.72 + reveal * .28);
+    applicationMaterials.glass.emissiveIntensity = GLASS_GLOW * reveal;
 
     layers.forEach((layer, i) => {
       const [dx, dz, ry, rz] = MISALIGN[i];
       const m = state.misalign;
-      layer.group.position.set(dx * m, layerY(i, spacing), dz * m);
-      layer.group.rotation.set(0, ry * m, rz * m);
+      const focus = state.focus[i];
+      layer.group.position.set(dx * m, layerY(i, spacing) + focus * .13, dz * m + focus * .18);
+      layer.group.rotation.set((i === 0 ? .28 : .39) * focus, ry * m, rz * m);
 
       const revealed = state.revealed[i];
       const verified = state.verified[i];
-      // Verification flash: brief lavender pulse while the scan crosses this layer.
+      // Verification flash: brief warm ivory pulse while the scan crosses this layer.
       const flash = Math.max(0, 1 - Math.abs(state.scanVerify - (LAYERS.length - .5 - i) / LAYERS.length) * 5) * (state.scanVerify > 0 && state.scanVerify < 1 ? 1 : 0);
-      // Out of scope: everything that is not a finding dims while the scope chapter is active.
-      const lit = 1 - state.scope * (1 - state.repair) * .6;
+      // Keep inactive panes legible while the active one receives more light.
+      const lit = .76 + focus * .24 + state.release * .14;
       const verifiedGlow = flash * .45 + verified * (1 - state.release) * .05;
       const { materials } = layer;
       materials.body.color.copy(BODY).multiplyScalar(lit);
-      materials.body.emissive.copy(LAVENDER).multiplyScalar(verifiedGlow);
-      materials.metal.color.copy(METAL).multiplyScalar(lit);
+      materials.body.emissive.copy(VERIFIED).multiplyScalar(verifiedGlow);
       materials.glass.emissiveIntensity = GLASS_GLOW * lit;
-      // Status lights: idle, lavender once verified, amber at handover.
-      materials.led.color.copy(LED_IDLE).lerp(LAVENDER, Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * .8).multiplyScalar(lit);
+      // Status lights: idle, warm ivory once verified, amber at handover.
+      materials.led.color.copy(LED_IDLE).lerp(VERIFIED, Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * .8).multiplyScalar(lit);
 
       for (const fault of layer.faults) {
         const { spec, group, materials: own } = fault;
@@ -515,7 +539,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         group.scale.setScalar(Math.max(s, 1e-4));
         group.visible = s > .001;
 
-        // Faults run hot (copper) once revealed, cool to ivory when repaired, lavender when verified.
+        // Faults run hot (copper) once revealed, cool to ivory when repaired, warm ivory when verified.
         const hot = revealed * (1 - repairT);
         own.body.color.copy(BODY).lerp(FAULT_BASE, hot);
         own.body.emissive.setRGB(0, 0, 0);
@@ -528,14 +552,13 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
           // Repaired: a faint ivory trace only, so it reads as resolved rather than lit.
           own.body.emissive.add(tint.copy(IVORY).multiplyScalar(.05 * repairT * (1 - verified)));
         }
-        own.body.emissive.add(tint.copy(LAVENDER).multiplyScalar(verifiedGlow));
+        own.body.emissive.add(tint.copy(VERIFIED).multiplyScalar(verifiedGlow));
         // Its contacts carry the fault: copper brightens while it is open.
         own.copper.color.copy(COPPER_TONE).multiplyScalar(1 + hot * .9);
         const finding = spec.deferred ? revealed : hot;
         own.led.color.copy(LED_IDLE).lerp(LED_FINDING, finding).lerp(IVORY, spec.deferred ? 0 : repairT * (1 - verified) * .6)
-          .lerp(LAVENDER, spec.deferred ? 0 : Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * (spec.deferred ? .3 : .8));
+          .lerp(VERIFIED, spec.deferred ? 0 : Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * (spec.deferred ? .3 : .8));
       }
-      layer.flash = flash;
     });
     // Scope brackets close in around each finding, then fade once repair begins.
     bracketMaterial.opacity = state.scope * (1 - state.repair) * .95;
@@ -553,9 +576,9 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     buildRoute(reachA);
     const cursor = placeSignal(signalF);
     const signalActive = cursor > 0 && cursor < SIGNAL_ROUTE_END;
-    signalColor.copy(AMBER).lerp(IVORY, .35).lerp(LAVENDER, cooling * .35);
+    signalColor.copy(AMBER).lerp(IVORY, .35).lerp(VERIFIED, cooling * .35);
     signalCore.color.copy(signalColor);
-    signalHalo.color.copy(AMBER).lerp(LAVENDER, cooling * .35);
+    signalHalo.color.copy(AMBER).lerp(VERIFIED, cooling * .35);
     emitter.visible = signalActive;
     emitter.position.copy(head);
     emitterMaterial.color.copy(signalColor);
@@ -565,11 +588,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     layers.forEach((layer, i) => {
       presence[i] = inStack ? Math.max(0, 1 - Math.abs(head.y - layerY(i, spacing)) / (spacing * .6)) : 0;
       if (presence[i] > strongest) { strongest = presence[i]; signalLayer = i; }
-      color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, state.verified[i]).lerp(EDGE_RELEASE, state.release);
-      color.lerp(signalColor, presence[i] * .7);
-      layer.edgeMaterial.color.copy(color);
-      layer.edgeMaterial.opacity = .45 + .35 * Math.max(layer.flash, state.release) + .2 * presence[i];
-      layer.materials.copper.color.copy(COPPER_TONE).multiplyScalar((1 - state.scope * (1 - state.repair) * .6) * (1 + presence[i] * .6));
+      layer.materials.copper.color.copy(COPPER_TONE).lerp(signalColor, presence[i] * .62)
+        .multiplyScalar(.68 + state.focus[i] * .28 + state.verified[i] * .14 + state.release * .16);
     });
     // Route index range carried by each conduit, so a conduit glows once the signal has passed along it.
     const conduitRoute = (gap: number, columnA: boolean) => columnA ? 3 + gap * 2 : 22 - gap * 2;
@@ -593,7 +613,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     conduits.instanceMatrix.needsUpdate = true;
     if (conduits.instanceColor) conduits.instanceColor.needsUpdate = true;
 
-    // Scanner sheet: amber top-to-bottom while assessing, lavender bottom-to-top while verifying.
+    // Scanner sheet: amber top-to-bottom while assessing, warm ivory bottom-to-top while verifying.
     const top = layerY(0, spacing) + .55;
     const bottom = layerY(LAYERS.length - 1, spacing) - .35;
     const assessing = state.scanAssess > 0 && state.scanAssess < 1;
@@ -605,11 +625,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       scanMaterial.opacity = Math.sin(Math.PI * state.scanAssess) * .6;
     } else if (verifying) {
       scan.position.y = bottom + (top - bottom) * state.scanVerify;
-      scanMaterial.color.copy(LAVENDER);
+      scanMaterial.color.copy(VERIFIED);
       scanMaterial.opacity = Math.sin(Math.PI * state.scanVerify) * .6;
     }
     groundUniforms.uPool.value = .55 + .45 * state.release;
-    // Light follows the story: the rim cools to lavender while verifying, the key warms at handover.
+    // Light follows the story: the rim cools to warm ivory while verifying, the key warms at handover.
     const verifyLight = cooling;
     groundUniforms.uVerify.value = verifyLight * .6;
     rim.intensity = 2.1 + .9 * verifyLight;
@@ -660,6 +680,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   Object.defineProperty(canvas, "coreStats", {
     configurable: true,
     value: () => ({
+      chapter,
+      panelFocus: coreState(chapter).focus,
+      application: application.visible,
+      pixelRatio,
+      materials: new Set(disposables.filter(item => item instanceof THREE.Material)).size,
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries,
@@ -686,7 +711,16 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         });
         return { left, right, top, bottom };
       };
-      return { ...extent(), plates: extent(slabGeometry), width, height };
+      const ringBounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+      for (let i = 0; i < 64; i++) {
+        const angle = i / 64 * Math.PI * 2;
+        const p = toScreen(corner.set(Math.cos(angle) * RELEASE_RING_RADIUS, FLOOR_Y + .02, Math.sin(angle) * RELEASE_RING_RADIUS));
+        ringBounds.left = Math.min(ringBounds.left, p.x);
+        ringBounds.right = Math.max(ringBounds.right, p.x);
+        ringBounds.top = Math.min(ringBounds.top, p.y);
+        ringBounds.bottom = Math.max(ringBounds.bottom, p.y);
+      }
+      return { ...extent(), plates: extent(slabGeometry), ring: ringBounds, width, height };
     },
   });
 

@@ -143,34 +143,7 @@
   text-underline-offset: .18em;
 }
 
-.submitBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  background: var(--form-accent);
-  color: var(--brand-ink, #101116);
-  font-weight: var(--weight-strong);
-  font-size: var(--fs-button);
-  min-height: var(--action-height);
-  padding: 0 1.5rem;
-  border-radius: var(--radius-control);
-  border: none;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
-  margin-top: var(--space-2);
-}
-
-.submitBtn:active:not(:disabled) { transform: translateY(1px); }
-
-.submitBtn:hover:not(:disabled) {
-  background: var(--brand-text, #f4f0e8);
-}
-
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.submitBtn { composes: primary from "../../app/actions.module.css"; margin-top: var(--space-2); }
 
 .statusMessage {
   padding: var(--space-4);

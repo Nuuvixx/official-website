@@ -118,7 +118,7 @@ export default function Thread() {
       const art = narrow.matches ? TOWER.narrow : TOWER.wide;
       const style = getComputedStyle(scene!);
       const fx = parseFloat(style.getPropertyValue("--hero-x")) || .5;
-      const fy = parseFloat(style.getPropertyValue("--hero-y")) || .5;
+      const fy = Number(style.getPropertyValue("--hero-y").trim() || ".5");
       const artWidth = Math.max(sceneBox.w, sceneBox.h * art.width / art.height);
       const scale = artWidth / art.width;
       const artLeft = (sceneBox.w - artWidth) * fx, artTop = (sceneBox.h - art.height * scale) * fy;
@@ -245,12 +245,11 @@ export default function Thread() {
       if (!reduced.matches) {
         const p = Math.min(1, Math.max(0, (scroll - homeTop - heroTop) / heroHeight));
         const px = parseFloat(scene!.style.getPropertyValue("--pointer-x")) || 0;
-        const py = parseFloat(scene!.style.getPropertyValue("--pointer-y")) || 0;
-        tx = px * -10;
-        ty = narrow.matches ? 0 : p * .14 * sceneBox.h + py * -6;
-        s = 1.04 + p * .06;
+        tx = narrow.matches ? 0 : p * px * -7;
+        ty = narrow.matches ? 0 : p * .12 * sceneBox.h;
+        s = 1 + p * .04;
       }
-      const cx = sceneBox.x + sceneBox.w / 2, cy = sceneBox.y + sceneBox.h / 2;
+      const cx = sceneBox.x + sceneBox.w, cy = sceneBox.y;
       const move = (point: Point) => ({ x: cx + (point.x - cx) * s + tx, y: cy + (point.y - cy) * s + ty });
       const a = move(tip), b = move(base);
       // Hero-local coordinates (the layer lives inside the hero, beneath its copy).

@@ -110,7 +110,10 @@ for (const width of WIDTHS) {
   await panel.waitFor({ state: "hidden", timeout: 2000 }); // leaving closes the panel
   // Scrolled state and fixed position.
   await page.evaluate(() => scrollTo(0, 600));
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => {
+    const header = document.querySelector("body > header");
+    return header.hasAttribute("data-scrolled") && header.getBoundingClientRect().top === 0;
+  });
   const bar = await page.evaluate(() => { const h = document.querySelector("body > header"); return { scrolled: h.hasAttribute("data-scrolled"), top: h.getBoundingClientRect().top, position: getComputedStyle(h).position }; });
   assert.deepEqual(bar, { scrolled: true, top: 0, position: "fixed" });
   await page.close();
