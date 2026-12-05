@@ -28,26 +28,50 @@ export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const smooth = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 /** Eased 0..1 ramp between a and b. */
 export const seg = (f: number, a: number, b: number) => smooth((f - a) / (b - a));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * Interpolate per-chapter keyframes. Transitions happen in the middle 76% between two chapter
- * centres, so each chapter holds a still state while its text is read.
+ * Continuous motion through the chapter keyframes.
+ *
+ * 1. Time remap: inside each chapter interval u ∈ [0, 1] maps to u − LINGER·sin(2πu)/2π. Its slope is
+ *    1 − LINGER·cos(2πu): 35% of the average speed at a chapter centre (time to read) and 165% midway,
+ *    and identical on both sides of every chapter, so speed never drops to zero and no stage restarts
+ *    from rest. Strictly increasing, so reverse scrolling retraces exactly the same path.
+ * 2. Monotone cubic (Fritsch–Carlson) through the keyframes: C¹-smooth across chapters and never
+ *    overshooting, so explode/misalign stay within their keyframe range.
  */
-export function keyframes(values: readonly number[], f: number) {
-  const last = values.length - 1;
-  if (f <= 0) return values[0];
-  if (f >= last) return values[last];
+const LINGER = .65;
+export function remap(f: number) {
   const k = Math.floor(f);
-  return mix(values[k], values[k + 1], seg(f - k, .12, .88));
+  const u = f - k;
+  return k + u - LINGER * Math.sin(2 * Math.PI * u) / (2 * Math.PI);
 }
 
-const YAW = [0.62, -0.42, -1.22, -2.15, -3.25, 0.62 - Math.PI * 2];
-const EXPLODE = [0.18, 1, 1, 0.9, 0.9, 0];
-const MISALIGN = [1, 0.32, 0.26, 0, 0, 0];
-const CAM_DISTANCE = [11.6, 13.6, 13, 13.2, 13.6, 11];
-const CAM_ELEVATION = [0.36, 0.2, 0.3, 0.4, 0.17, 0.34];
+/** Fritsch–Carlson monotone cubic through values at t = 0, 1, 2, … */
+export function monotoneCurve(values: readonly number[]) {
+  const n = values.length;
+  const delta = values.slice(1).map((v, i) => v - values[i]);
+  const tangent = values.map((_, i) => i === 0 ? delta[0] : i === n - 1 ? delta[n - 2] : delta[i - 1] * delta[i] <= 0 ? 0 : (delta[i - 1] + delta[i]) / 2);
+  for (let i = 0; i < n - 1; i++) {
+    if (delta[i] === 0) { tangent[i] = tangent[i + 1] = 0; continue; }
+    const a = tangent[i] / delta[i], b = tangent[i + 1] / delta[i];
+    const s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); tangent[i] = t * a * delta[i]; tangent[i + 1] = t * b * delta[i]; }
+  }
+  return (t: number) => {
+    if (t <= 0) return values[0];
+    if (t >= n - 1) return values[n - 1];
+    const k = Math.floor(t);
+    const u = t - k, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * values[k] + (u3 - 2 * u2 + u) * tangent[k] + (-2 * u3 + 3 * u2) * values[k + 1] + (u3 - u2) * tangent[k + 1];
+  };
+}
 
+// One even turn across the six chapters (≈72° per chapter) instead of a fast final spin.
+const YAW = monotoneCurve([0.62, -0.64, -1.9, -3.15, -4.4, 0.62 - Math.PI * 2]);
+const EXPLODE = monotoneCurve([0.18, 1, 1, 0.9, 0.9, 0]);
+const MISALIGN = monotoneCurve([1, 0.32, 0.26, 0, 0, 0]);
+const CAM_DISTANCE = monotoneCurve([11.6, 13.6, 13, 13.2, 13.6, 11]);
+const CAM_ELEVATION = monotoneCurve([0.36, 0.2, 0.3, 0.4, 0.17, 0.34]);
 export interface CoreState {
   yaw: number;
   explode: number;
@@ -68,15 +92,16 @@ export interface CoreState {
 }
 
 export function coreState(f: number): CoreState {
+  const t = remap(Math.min(CHAPTERS.length - 1, Math.max(0, f)));
   const scanAssess = seg(f, .2, .92);
   const scanVerify = seg(f, 3.18, 3.92);
   const layerCount = LAYERS.length;
   return {
-    yaw: keyframes(YAW, f),
-    explode: keyframes(EXPLODE, f),
-    misalign: keyframes(MISALIGN, f),
-    distance: keyframes(CAM_DISTANCE, f),
-    elevation: keyframes(CAM_ELEVATION, f),
+    yaw: YAW(t),
+    explode: EXPLODE(t),
+    misalign: MISALIGN(t),
+    distance: CAM_DISTANCE(t),
+    elevation: CAM_ELEVATION(t),
     scanAssess,
     scanVerify,
     revealed: LAYERS.map((_, i) => seg(scanAssess, i / layerCount, (i + .55) / layerCount)),

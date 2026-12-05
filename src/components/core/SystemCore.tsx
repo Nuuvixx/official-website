@@ -60,7 +60,6 @@ export default function SystemCore() {
     const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
     const chapters = [...root.querySelectorAll<HTMLElement>("[data-core-chapter]")];
     const railLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-core-rail] a")];
-    const meter = root.querySelector<HTMLElement>("[data-core-meter]")!;
     const labels = [...root.querySelectorAll<HTMLElement>("[data-core-label]")];
     const labelStatus = labels.map(label => label.querySelector("span")!);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,7 +105,6 @@ export default function SystemCore() {
           else link.removeAttribute("aria-current");
         });
       }
-      meter.style.transform = `scaleX(${(f / (CHAPTERS.length - 1)).toFixed(4)})`;
       // Narrow screens stack text under the scene, so off-centre chapters fade out sooner.
       const falloff = narrowQuery.matches ? 1.9 : 1.1;
       chapters.forEach((chapter, i) => {
@@ -312,18 +310,18 @@ export default function SystemCore() {
         </ul>
       </div>
 
-      {/* HUD (before the chapters in reading order; painted above them by z-index) sits above the scrolling copy so chapter text passes beneath the rail, never over it. */}
+      {/* The disclosure stays on screen. Chapter navigation is kept for keyboard and screen-reader users
+          (it marks the current chapter and jumps between them) but appears only when it receives focus. */}
       <div className={styles.hud}>
         <p className={styles.caption}>Illustrative model · not a client system</p>
         <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
           <ol>
-            {CHAPTERS.map((chapter, i) => (
+            {CHAPTERS.map(chapter => (
               <li key={chapter.id}>
-                <a href={`#core-${chapter.id}`}><span aria-hidden>0{i + 1}</span> <b>{chapter.label}</b></a>
+                <a href={`#core-${chapter.id}`}>{chapter.label}</a>
               </li>
             ))}
           </ol>
-          <i className={styles.meter} aria-hidden="true"><b data-core-meter /></i>
         </nav>
       </div>
 
