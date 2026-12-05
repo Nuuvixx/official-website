@@ -160,6 +160,7 @@ export default function Home() {
               <PortalSignal />
             </div>
             <div className={styles.veil} />
+            <div className={styles.atmosphere} />
           </div>
           <div className={`${styles.frame} ${styles.closingFrame}`}>
             <h2 id="closing-heading">Reliable software today. Intelligent systems <em>tomorrow.</em></h2>

@@ -8,6 +8,9 @@
 .home {
   --line-warm: color-mix(in srgb, var(--brand-signal) 26%, transparent);
   --line-cool: color-mix(in srgb, var(--brand-lavender) 24%, transparent);
+  /* Where the workbench section hands over to the landscape: between the page graphite (#141219)
+     and the top of the painted sky (#2d2b30). */
+  --closing-seam: #1e1c22;
   position: relative;
   color: var(--brand-text);
   background:
@@ -408,13 +411,27 @@
   padding-block: clamp(5rem, 9vw, 8rem);
 }
 
-.evidence::before {
+.evidence::before,
+.evidence::after {
   content: "";
   position: absolute;
   z-index: -1;
+  pointer-events: none;
+}
+.evidence::before {
   inset: 0;
   background: radial-gradient(ellipse 50% 45% at 30% 60%, #3f293155, transparent 75%);
-  pointer-events: none;
+}
+/* The landscape's atmosphere reaches up into this section, so the two share one sky. */
+.evidence::after {
+  inset: auto 0 0;
+  height: min(30rem, 62%);
+  background: linear-gradient(180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--closing-seam) 10%, transparent) 25%,
+    color-mix(in srgb, var(--closing-seam) 34%, transparent) 50%,
+    color-mix(in srgb, var(--closing-seam) 70%, transparent) 75%,
+    var(--closing-seam) 100%);
 }
 
 .evidenceHead {
@@ -539,18 +556,40 @@
   z-index: -1;
 }
 
-/* Arrives out of the page above, ends in the footer's own colour below. */
-.closingStage::before,
+/* Ends in the footer's own colour below. (Painted after the scene, so it lies over the artwork.) */
 .closingStage::after {
   content: "";
   position: absolute;
   z-index: -1;
   left: 0;
   right: 0;
+  bottom: 0;
+  height: 58%;
   pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-footer) 80%, transparent) 62%, var(--surface-footer));
 }
-.closingStage::before { top: 0; height: 18%; background: linear-gradient(#121016, transparent); }
-.closingStage::after { bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-footer) 80%, transparent) 62%, var(--surface-footer)); }
+
+/*
+ * Arrives out of the page above. The artwork's sky (#2d2b30 along its top edge) is lighter than the
+ * graphite page, so the page darkens nothing: the workbench section ends in --closing-seam (halfway
+ * between the two) and this layer continues from exactly that colour, thinning along an eased curve
+ * until the painted sky shows through untouched well above the ring. No edge, no dark band.
+ */
+.atmosphere {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    var(--closing-seam) 0%,
+    color-mix(in srgb, var(--closing-seam) 93%, transparent) 12%,
+    color-mix(in srgb, var(--closing-seam) 76%, transparent) 25%,
+    color-mix(in srgb, var(--closing-seam) 52%, transparent) 38%,
+    color-mix(in srgb, var(--closing-seam) 29%, transparent) 52%,
+    color-mix(in srgb, var(--closing-seam) 12%, transparent) 68%,
+    color-mix(in srgb, var(--closing-seam) 3%, transparent) 84%,
+    transparent 100%);
+}
 
 /* Camera plate. --ox/--oy is the artwork's crop focus; the gate box below uses the same numbers to
    reproduce object-fit: cover exactly, so registered light stays on the painted portal at any size. */
@@ -612,11 +651,12 @@
   opacity: clamp(0, (var(--rim) - .24) / .76, 1);
 }
 
+/* The landscape emerges out of the page's own haze rather than out of black. */
 .veil {
   position: absolute;
   inset: 0;
-  background: #121016;
-  opacity: clamp(0, .72 - var(--p, 1) * 2.4, .72);
+  background: var(--closing-seam);
+  opacity: clamp(0, .7 - var(--p, 1) * 2.4, .7);
 }
 
 .closingFrame {
