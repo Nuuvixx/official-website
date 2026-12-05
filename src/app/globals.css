@@ -25,14 +25,13 @@
   --brand-error: #ff9995;
   --brand-ease: cubic-bezier(.22, 1, .36, 1);
 
-  /* Type scale (E5). Geist Sans for display, UI and body; Geist Mono only for technical metadata.
-     Fluid sizes interpolate between 375px and 1440px viewports. */
-  --fs-display: clamp(3.25rem, 2.15rem + 4.7vw, 6.25rem);   /* 52 → 100 */
-  --fs-title: clamp(2.6rem, 1.85rem + 3.2vw, 4.6rem);       /* 42 → 74 */
-  --fs-h2: clamp(2rem, 1.5rem + 2.1vw, 3.35rem);            /* 32 → 54 */
-  --fs-h3: clamp(1.25rem, 1.1rem + .6vw, 1.6rem);           /* 20 → 26 */
-  --fs-h4: 1.125rem;                                        /* 18 */
-  --fs-lead: clamp(1.0625rem, 1rem + .3vw, 1.3rem);         /* 17 → 21 */
+  /* Geist Sans for display, UI and body; Geist Mono for technical metadata. */
+  --fs-display: clamp(2.85rem, 2rem + 4.25vw, 6rem);        /* 46 → 96 */
+  --fs-title: clamp(2.125rem, 1.55rem + 2.65vw, 4rem);       /* 34 → 64 */
+  --fs-h2: clamp(1.75rem, 1.34rem + 1.85vw, 3rem);          /* 28 → 48 */
+  --fs-h3: clamp(1.25rem, 1.1rem + .7vw, 1.625rem);         /* 20 → 26 */
+  --fs-h4: clamp(1.125rem, 1.05rem + .3vw, 1.375rem);       /* 18 → 22 */
+  --fs-lead: clamp(1rem, .97rem + .3vw, 1.1875rem);         /* 16 → 19 */
   --fs-body: 1rem;                                          /* 16 */
   --fs-body-lg: 1.0625rem;                                  /* 17 */
   --fs-small: .875rem;                                      /* 14 */
@@ -42,13 +41,13 @@
   --fs-button: .9375rem;                                    /* 15 */
 
   --lh-display: .95;
-  --lh-title: 1;
+  --lh-title: 1.08;
   --lh-heading: 1.08;
   --lh-snug: 1.3;
   --lh-body: 1.6;
 
   --tracking-display: -.052em;
-  --tracking-title: -.045em;
+  --tracking-title: -.038em;
   --tracking-heading: -.035em;
   --tracking-snug: -.015em;
   --tracking-label: .08em;
@@ -69,6 +68,18 @@
   --surface-2: #1c1d26;
   --surface-3: #24232d;
   --line-subtle: #2e2a33;
+  --atmosphere-core: #13141a;
+  --atmosphere-warm: #582f24;
+  --atmosphere-labs: #3e315d;
+  --surface-footer: #0e0e13;
+  --page-gutter: clamp(1rem, 4.2vw, 3rem);
+  --page-width: min(calc(100% - var(--page-gutter) - var(--page-gutter)), var(--brand-width));
+  --route-hero-start: clamp(2.5rem, 5vw, 4.75rem);
+  --route-hero-end: clamp(2.25rem, 3.8vw, 4rem);
+  --section-space: clamp(2.5rem, 5.5vw, 4.5rem);
+  --action-height: 2.875rem;
+  --action-surface: #1b1a22;
+  --action-line: #4a3f48;
   --dur-fast: .15s;
   --dur-base: .25s;
   --dur-slow: .45s;

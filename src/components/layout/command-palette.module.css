@@ -3,9 +3,9 @@
   max-height: min(34rem, calc(100dvh - 6rem));
   margin: 12vh auto auto;
   padding: 0;
-  border: 1px solid #3b3540;
+  border: 1px solid var(--brand-line);
   border-radius: var(--radius-card);
-  background: #16151c;
+  background: var(--surface-1);
   color: var(--brand-text);
   box-shadow: 0 40px 90px -30px #000;
   overflow: hidden;
@@ -19,7 +19,7 @@
   align-items: center;
   gap: .7rem;
   padding: .55rem .7rem .55rem 1rem;
-  border-bottom: 1px solid #2e2a33;
+  border-bottom: 1px solid var(--line-subtle);
 }
 .inputIcon { flex: none; color: var(--brand-signal); }
 .input {
@@ -37,9 +37,9 @@
 .close {
   min-height: 32px;
   padding: 0 .55rem;
-  border: 1px solid #3b3540;
-  border-radius: .35rem;
-  background: #1f1d25;
+  border: 1px solid var(--action-line);
+  border-radius: var(--radius-control);
+  background: var(--action-surface);
   color: #b9aeb6;
   font: 500 var(--fs-label)/1 var(--font-code);
   cursor: pointer;
@@ -71,7 +71,7 @@
   flex-wrap: wrap;
   gap: 1.1rem;
   padding: .7rem 1rem;
-  border-top: 1px solid #2e2a33;
+  border-top: 1px solid var(--line-subtle);
   color: #9d939d;
   font-size: var(--fs-label);
 }

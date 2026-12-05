@@ -27,9 +27,9 @@
   gap: 1rem;
   min-height: 7rem;
   padding: 1.05rem 1.1rem;
-  background: linear-gradient(110deg, #9f86da13, transparent 53%), var(--system-panel);
+  background: color-mix(in srgb, var(--surface-1) 92%, var(--system-light));
   border: 1px solid var(--system-line);
-  border-radius: 9px;
+  border-radius: var(--radius-card);
   transition: border-color .18s ease;
 }
 
