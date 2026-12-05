@@ -276,6 +276,7 @@ export default function SystemCore() {
         const created = await createCoreEngine(canvas, {
           pixelRatio: Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75),
           antialias: (window.devicePixelRatio || 1) < 2,
+          detail: narrow ? "lite" : "full",
         });
         if (disposed) { created.dispose(); return; }
         engine = created;
