@@ -77,7 +77,8 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       for (const line of [track, halo]) line.setAttribute("d", path);
       shapePiece(rail, path);
       const elbow = Math.min(36, left * .65);
-      const shoulder = Math.min(height * .047, 34);
+      // Keep the turn above the upper-left chapter title, including the stroke halo.
+      const shoulder = Math.min(height * .016, 12);
       shapePiece(inlet, `M ${entry} 0 C ${entry} ${shoulder} ${left - elbow} 0 ${left - elbow} ${shoulder * 2} V ${edgeY - elbow} Q ${left - elbow} ${edgeY + elbow * .14} ${left} ${edgeY}`);
       shapePiece(outlet, `M ${right} ${edgeY} Q ${right + elbow} ${edgeY + elbow * .14} ${right + elbow} ${edgeY + elbow} C ${right + elbow} ${edgeY + (height - edgeY) * .58} ${exit} ${height - elbow} ${exit} ${height}`);
       lastY = NaN;
