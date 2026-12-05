@@ -7,8 +7,8 @@
 // 3. One journey: at every scroll position, forward and back, at most one piece is drawing, every earlier
 //    piece is complete and every later one is empty. That includes the line inside the WebGL model.
 // 4. Joins: neighbouring pieces meet at the same point at the moment the signal passes between them.
-// 5. System Core: the in-scene signal follows the model's chapters (waits at the broken conduit, rides the
-//    repair, climbs through the layers, leaves at handover).
+// 5. System Core: the in-scene signal follows the model's chapters (descends one panel per chapter to the
+//    broken conduit, continues once the Data chapter repairs it, climbs through the layers, leaves at handover).
 // 6. Landscape: the ring starts only when the signal lands, follows the ring and settles; reverse is identical.
 // 7. Text: no part of the route crosses visible copy or a control.
 // 8. Seams: no hard horizontal edge where one section's environment meets the next.
@@ -293,9 +293,9 @@ try {
     for (const f of [0, .5, 1, 1.5, 2, 2.6, 3, 3.3, 3.6, 4.4, 5]) core.push(await chapter(f));
     const at = f => core.find(c => c.f === f);
     assert.ok(at(0).progress < .05, "the signal reaches the model as the walkthrough begins");
-    assert.ok(at(.5).progress > at(0).progress && at(1).progress > at(.5).progress, "it moves through the model during the assessment");
-    assert.ok(at(1).progress === at(1.5).progress && at(1.5).progress === at(2).progress && at(1).progress < .5, "it waits at the broken conduit through scoping");
-    assert.ok(at(3).progress > at(2).progress, "it continues once the conduit is repaired");
+    for (const [a, b] of [[0, .5], [.5, 1], [1, 1.5], [1.5, 2], [2, 2.6], [2.6, 3]]) assert.ok(at(b).progress > at(a).progress, `it descends through the panels (${a} to ${b})`);
+    assert.ok(at(3).progress < .4, "it reaches the broken conduit at the Data chapter");
+    assert.ok(at(3.3).progress > at(3).progress, "it continues once the conduit is repaired");
     assert.ok(at(5).progress === 1 && at(4.4).progress < 1, "it leaves through the release ring at handover");
     const layers = new Set(core.map(c => c.layer).filter(layer => layer !== "none"));
     assert.ok(layers.size >= 2, `layers respond as the signal passes: ${[...layers]}`);

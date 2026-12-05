@@ -226,7 +226,7 @@ for (const width of WIDTHS) {
     }
     return seen;
   }
-  const order = ["gap", "assess", "scope", "repair", "verify", "release"];
+  const order = ["interface", "integrations", "access", "data", "delivery", "release"];
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(origin + "/", { waitUntil: "load" });
   const before = await page.evaluate(() => ({ engine: document.querySelector("#system").dataset.engine, three: performance.getEntriesByType("resource").some(r => /three|core-engine/.test(r.name)) }));
@@ -243,15 +243,15 @@ for (const width of WIDTHS) {
   const p2 = await fallback.newPage();
   await p2.goto(origin + "/", { waitUntil: "load" });
   const reduced = await chapters(p2, [0, 2, 5]);
-  assert.deepEqual(reduced, ["gap", "scope", "release"]);
+  assert.deepEqual(reduced, ["interface", "access", "release"]);
   await fallback.close();
   const noGl = await chromium.launch({ executablePath, args: ["--disable-webgl", "--disable-webgl2"] });
   const p3 = await noGl.newPage({ viewport: { width: 1280, height: 800 } });
   await p3.goto(origin + "/", { waitUntil: "load" });
   await chapters(p3, [1]);
   await p3.waitForFunction(() => document.querySelector("#system").dataset.engine === "poster");
-  await p3.locator("[data-poster='assess'] img").evaluate(img => img.decode());
-  assert.equal(await p3.locator("[data-poster='assess'] img").evaluate(img => img.complete && img.naturalWidth > 0), true, "No-WebGL shows the matching chapter still");
+  await p3.locator("[data-poster='integrations'] img").evaluate(img => img.decode());
+  assert.equal(await p3.locator("[data-poster='integrations'] img").evaluate(img => img.complete && img.naturalWidth > 0), true, "No-WebGL shows the matching chapter still");
   await noGl.close();
   console.log("System Core: deferred load, forward and reverse chapters, pinning, reduced motion and no-WebGL fallback verified");
 }
