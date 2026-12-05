@@ -1,11 +1,10 @@
 .footer {
-  border-top: 1px solid var(--brand-line);
-  background: #0e0e13;
+  background: linear-gradient(var(--brand-ink), var(--surface-footer) 8rem);
   color: var(--brand-text);
 }
 
 .container {
-  width: min(calc(100% - 4.5rem), var(--brand-width));
+  width: var(--page-width);
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
@@ -50,7 +49,7 @@
 .link svg { opacity: .6; }
 
 .bottomBar {
-  width: min(calc(100% - 4.5rem), var(--brand-width));
+  width: var(--page-width);
   margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
@@ -79,6 +78,5 @@
 }
 
 @media (max-width: 560px) {
-  .container, .bottomBar { width: calc(100% - 2.4rem); }
   .link { min-height: 40px; }
 }

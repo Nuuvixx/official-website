@@ -12,8 +12,8 @@
   padding: 1rem 1.2rem;
   border: 1px solid var(--system-line);
   border-inline-start-color: var(--system-edge);
-  border-radius: 8px;
-  background: linear-gradient(96deg, #e68c6221, transparent 54%), var(--system-panel);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
 }
 
 .checks h3,
@@ -35,7 +35,7 @@
 }
 
 .deliverables {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 2rem;
 }
 
@@ -48,10 +48,11 @@
   order: -1;
   margin: 0 0 .75rem;
   color: var(--system-accent);
-  font-size: clamp(1.8rem, 4.8vw, 3.65rem);
-  line-height: 1;
-  font-weight: 620;
-  letter-spacing: -.065em;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-title);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 650px) {

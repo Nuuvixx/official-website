@@ -25,7 +25,7 @@
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  min-height: 44px;
+  min-height: var(--action-height);
   color: var(--brand-signal);
   font-size: var(--fs-small);
   font-weight: var(--weight-strong);

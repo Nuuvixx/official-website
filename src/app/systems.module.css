@@ -6,28 +6,28 @@
   --system-muted: var(--brand-muted, #c2bac3);
   --system-line: var(--brand-line, #3b3540);
   --system-edge: var(--brand-copper, #ed906d);
-  --system-light: #582f24;
+  --system-light: var(--atmosphere-warm, #582f24);
   position: relative;
-  width: min(100% - 3rem, var(--brand-width, 84rem));
+  width: var(--page-width);
   margin-inline: auto;
-  padding-bottom: clamp(4.5rem, 9vw, 9rem);
+  padding-bottom: var(--section-space);
   color: var(--system-text);
 }
 
 .labs {
   --system-accent: var(--brand-verified, #c5b1e9);
   --system-edge: var(--system-accent);
-  --system-light: #3e315d;
+  --system-light: var(--atmosphere-labs, #3e315d);
 }
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, .72fr);
   align-items: end;
-  gap: clamp(2rem, 6vw, 6.5rem);
-  padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 7vw, 5.5rem);
+  gap: clamp(1.25rem, 5vw, 5rem);
+  padding-block: var(--route-hero-start) var(--route-hero-end);
   border-bottom: 1px solid var(--system-line);
-  background: radial-gradient(ellipse 44% 86% at 55% 0%, color-mix(in srgb, var(--system-light) 36%, transparent), transparent);
+  background: radial-gradient(ellipse 43% 92% at 55% 0%, color-mix(in srgb, var(--system-light) 28%, transparent), transparent);
 }
 
 .hero > *,
@@ -38,11 +38,12 @@
 
 .hero h1,
 .display {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  letter-spacing: var(--tracking-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tracking-title);
   font-weight: var(--weight-display);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .hero h1 em,
@@ -69,7 +70,7 @@
   text-transform: uppercase;
 }
 
-.label { margin-bottom: 1.4rem; }
+.label { margin-bottom: .9rem; }
 
 .labelLink { min-height: 2.75rem; }
 
@@ -77,7 +78,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: .6rem;
-  margin-top: 1.6rem;
+  margin-top: 1.25rem;
 }
 
 .button,
@@ -88,7 +89,7 @@
   justify-content: space-between;
   gap: .6rem;
   width: fit-content;
-  min-height: 2.875rem;
+  min-height: var(--action-height);
   font-size: var(--fs-button);
   font-weight: var(--weight-strong);
 }
@@ -97,7 +98,7 @@
 .buttonOutline {
   padding: .6rem 1rem;
   border: 1px solid var(--system-accent);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 
@@ -117,8 +118,8 @@
 
 .buttonOutline {
   color: var(--system-text);
-  border-color: var(--system-line);
-  background: color-mix(in srgb, var(--system-panel) 72%, transparent);
+  border-color: var(--action-line);
+  background: var(--action-surface);
 }
 
 .buttonOutline:hover {
@@ -135,12 +136,12 @@
 }
 
 .page :is(a, button, summary):focus-visible {
-  outline: 2px solid var(--system-accent);
+  outline: 2px solid var(--brand-focus);
   outline-offset: 4px;
 }
 
 .section {
-  padding-block: clamp(2.6rem, 6.5vw, 5.5rem);
+  padding-block: var(--section-space);
   border-bottom: 1px solid var(--system-line);
   scroll-margin-top: 5.5rem;
 }
@@ -176,16 +177,19 @@
 }
 
 .formLayout {
-  padding-block: clamp(2.8rem, 8.5vw, 7.5rem);
+  padding-block: var(--section-space);
   scroll-margin-top: 4.6rem;
-  background: radial-gradient(ellipse 46% 74% at 52% 0%, color-mix(in srgb, var(--system-light) 31%, transparent), transparent);
+}
+
+.page > .formLayout:first-child {
+  padding-block: var(--route-hero-start) var(--route-hero-end);
+  background: radial-gradient(ellipse 44% 80% at 54% 0%, color-mix(in srgb, var(--system-light) 26%, transparent), transparent);
 }
 
 .formLayout > div:first-child > p { max-width: 52ch; }
 
-.formLayout .display {
-  font-size: var(--fs-title);
-  overflow-wrap: anywhere;
+.formLayout > div:first-child > .display + p {
+  font-size: var(--fs-lead);
 }
 
 .routeList {
@@ -204,11 +208,13 @@
   display: flex;
   justify-content: space-between;
   gap: .8rem;
-  min-height: 3rem;
+  min-height: var(--action-height);
   align-items: center;
+  overflow-wrap: anywhere;
 }
 
 .routeList a:hover { color: var(--system-accent); }
+.routeList svg { flex: none; }
 
 .rail {
   display: grid;
@@ -247,17 +253,6 @@
 }
 
 @media (max-width: 550px) {
-  .page { width: calc(100% - 2.1rem); }
-
-  .hero {
-    padding-top: 3.2rem;
-  }
-
-  .hero h1,
-  .display {
-    font-size: clamp(2.75rem, 10.5vw, 3.6rem);
-  }
-
   .rail {
     grid-template-columns: 1fr;
   }
