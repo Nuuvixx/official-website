@@ -1,5 +1,5 @@
 // Mission E7: structured checks for the continuous homepage experience. No screenshots or video.
-// Covers the shared motion clock (Lenis), the thread, the closing scene's states in both directions,
+// Covers the shared motion clock (Lenis), the signal, the closing scene's states in both directions,
 // frame timing, anchors, back navigation, reduced motion, touch and no-JavaScript rendering.
 // Writes docs/design/e7/experience.json.
 import assert from "node:assert/strict";
@@ -31,15 +31,14 @@ const closingAt = async (page, fraction) => {
   return page.evaluate(() => {
     const section = document.querySelector("[aria-labelledby=closing-heading]");
     const plate = section.querySelector("[data-closing-scene] > div");
-    const path = section.querySelector("[data-portal-road]");
-    const ring = section.querySelector("[data-portal-rim]");
+    const drawn = name => { const g = section.querySelector(`[data-piece='${name}']`); return g.hasAttribute("data-drawn") ? 1 - parseFloat(getComputedStyle(g.children[1]).strokeDashoffset) : 0; };
     const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
     return {
       p: Number(getComputedStyle(section).getPropertyValue("--p")),
       state: section.dataset.state,
       plate: getComputedStyle(plate).transform,
-      road: 1 - parseFloat(getComputedStyle(path).strokeDashoffset.replace(/^calc\(/, "")),
-      ring: Number(getComputedStyle(ring).opacity),
+      approach: drawn("sky"),
+      ring: drawn("rim-left"),
       inquiryInView: inquiry.top >= 0 && inquiry.bottom <= innerHeight,
     };
   });
@@ -53,10 +52,10 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.documentElement.dataset.smoothScroll === "on" && document.querySelector("[data-signal-clock][data-ready]"));
-    const thread = page.locator("[data-signal-clock]");
-    const strands = await page.locator("[data-signal-run]").count();
-    assert.equal(strands, 3, "Studio, Labs and Workbench have separate registered runs");
+    await page.waitForFunction(() => document.documentElement.dataset.smoothScroll === "on" && document.querySelector("[data-signal][data-ready]"));
+    const thread = page.locator("[data-signal]");
+    const strands = await page.locator("[data-signal] [data-piece]").count();
+    assert.equal(strands, 5, "Studio, Labs and the workbench carry the signal on registered page pieces");
     const progress = async () => Number(await thread.getAttribute("data-progress"));
     const lit = () => page.locator("[data-thread-node][data-lit]").count();
 
@@ -99,12 +98,12 @@ try {
 
     // Closing scene: distinct states forward, the same states in reverse, inquiry always readable.
     const forward = [];
-    for (const fraction of [.12, .60, .78, .95]) forward.push(await closingAt(page, fraction));
+    for (const fraction of [.12, .60, .70, .95]) forward.push(await closingAt(page, fraction));
     assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "settled"]);
-    assert.ok(forward[0].road < forward[1].road && forward[1].road < 1 && forward[1].ring === 0 && forward[2].road === 1 && forward[2].ring > 0, "the road reaches the portal before the rim illuminates");
+    assert.ok(forward[0].approach < forward[1].approach && forward[1].approach < 1 && forward[1].ring === 0 && forward[2].approach === 1 && forward[2].ring > 0, "the signal reaches the ring before the rim illuminates");
     assert.equal(new Set(forward.map(s => s.plate)).size, 4, "the camera position differs in every state");
     const reverse = [];
-    for (const fraction of [.78, .60, .12]) reverse.push(await closingAt(page, fraction));
+    for (const fraction of [.70, .60, .12]) reverse.push(await closingAt(page, fraction));
     assert.deepEqual(reverse.map(s => s.state), ["igniting", "arriving", "emerging"]);
     assert.deepEqual(reverse.map(s => s.plate), [forward[2].plate, forward[1].plate, forward[0].plate], "reverse scrolling replays the same camera");
     assert.ok([...forward, ...reverse].filter(s => s.p > .5).every(s => s.inquiryInView), "the project inquiry stays on screen once the scene is pinned");
@@ -150,16 +149,16 @@ try {
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForSelector("[data-signal-clock][data-ready]", { state: "attached" });
+    await page.waitForSelector("[data-signal][data-ready]", { state: "attached" });
     const state = await page.evaluate(() => {
       const section = document.querySelector("section[aria-labelledby='closing-heading']");
       return {
         smooth: document.documentElement.dataset.smoothScroll,
-        progress: Number(document.querySelector("[data-signal-clock]").dataset.progress),
+        progress: Number(document.querySelector("[data-signal]").dataset.progress),
         lit: document.querySelectorAll("[data-thread-node][data-lit]").length,
         nodes: document.querySelectorAll("[data-thread-node]").length,
         stage: getComputedStyle(section.firstElementChild).position,
-        rim: Number(getComputedStyle(section.querySelector("[data-portal-rim]")).opacity),
+        rim: 1 - parseFloat(getComputedStyle(section.querySelector("[data-piece='rim-left'] path:last-child")).strokeDashoffset),
         plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
         animations: document.getAnimations().filter(a => a.playState === "running").length,
       };
@@ -168,7 +167,7 @@ try {
     assert.equal(state.progress, 1);
     assert.equal(state.lit, state.nodes);
     assert.equal(state.stage, "relative");
-    assert.equal(state.rim, .92);
+    assert.equal(state.rim, 1);
     assert.equal(state.plate, "none");
     assert.equal(state.animations, 0);
     report.reducedMotion = state;
@@ -181,15 +180,15 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForSelector("[data-signal-clock][data-ready]", { state: "attached" });
+    await page.waitForSelector("[data-signal][data-ready]", { state: "attached" });
     const state = await page.evaluate(() => ({
       smooth: document.documentElement.dataset.smoothScroll,
       overflow: document.documentElement.scrollWidth > innerWidth,
-      strands: document.querySelectorAll("[data-signal-run]").length,
+      strands: document.querySelectorAll("[data-signal] [data-piece]").length,
     }));
     assert.equal(state.smooth, "off");
     assert.equal(state.overflow, false);
-    assert.equal(state.strands, 3);
+    assert.equal(state.strands, 5);
     const closing = await closingAt(page, .95);
     assert.equal(closing.state, "settled");
     assert.ok(closing.inquiryInView);

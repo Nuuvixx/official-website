@@ -1,134 +1,134 @@
 {
   "desktop": {
-    "strands": 4,
+    "strands": 5,
     "down": [
       {
         "y": 855,
-        "progress": 0.207,
+        "progress": 0.106,
         "lit": 0
       },
       {
         "y": 1710,
-        "progress": 0.207,
+        "progress": 0.211,
         "lit": 0
       },
       {
         "y": 2565,
-        "progress": 0.207,
+        "progress": 0.317,
         "lit": 0
       },
       {
         "y": 3420,
-        "progress": 0.207,
+        "progress": 0.423,
         "lit": 0
       },
       {
         "y": 4275,
-        "progress": 0.207,
+        "progress": 0.529,
         "lit": 0
       },
       {
         "y": 5130,
-        "progress": 0.436,
-        "lit": 2
+        "progress": 0.634,
+        "lit": 0
       },
       {
         "y": 5985,
-        "progress": 0.623,
+        "progress": 0.74,
         "lit": 6
       },
       {
         "y": 6840,
-        "progress": 0.839,
+        "progress": 0.846,
         "lit": 10
       },
       {
         "y": 7695,
-        "progress": 1,
-        "lit": 10
+        "progress": 0.952,
+        "lit": 11
       }
     ],
     "up": [
       {
-        "progress": 0.839,
+        "progress": 0.846,
         "lit": 10
       },
       {
-        "progress": 0.623,
+        "progress": 0.74,
         "lit": 6
       },
       {
-        "progress": 0.436,
-        "lit": 2
+        "progress": 0.634,
+        "lit": 0
       },
       {
-        "progress": 0.207,
+        "progress": 0.529,
         "lit": 0
       }
     ],
     "frames": {
-      "count": 807,
+      "count": 816,
       "p50": 16.7,
-      "p95": 16.8,
+      "p95": 16.7,
       "p99": 16.8,
-      "longTasks": 2
+      "longTasks": 1
     },
     "forward": [
       {
         "p": 0.1197,
         "state": "emerging",
         "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
-        "beam": 0,
+        "approach": 0,
         "ring": 0,
         "inquiryInView": false
       },
       {
-        "p": 0.4501,
-        "state": "igniting",
-        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
-        "beam": 0,
-        "ring": 0.428355,
-        "inquiryInView": false
+        "p": 0.5997,
+        "state": "arriving",
+        "plate": "matrix(1.01502, 0, 0, 1.01502, 0, 5.51217)",
+        "approach": 0.8958,
+        "ring": 0,
+        "inquiryInView": true
       },
       {
-        "p": 0.7501,
-        "state": "lit",
-        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
-        "beam": 0,
-        "ring": 0.95,
+        "p": 0.6997,
+        "state": "igniting",
+        "plate": "matrix(1.01002, 0, 0, 1.01002, 0, 3.67662)",
+        "approach": 1,
+        "ring": 0.49770000000000003,
         "inquiryInView": true
       },
       {
         "p": 0.9501,
         "state": "settled",
         "plate": "matrix(1, 0, 0, 1, 0, 0)",
-        "beam": 0.85,
-        "ring": 0.95,
+        "approach": 1,
+        "ring": 1,
         "inquiryInView": true
       }
     ],
     "reverse": [
       {
-        "p": 0.7501,
-        "state": "lit",
-        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
-        "beam": 0,
-        "ring": 0.95,
+        "p": 0.6997,
+        "state": "igniting",
+        "plate": "matrix(1.01002, 0, 0, 1.01002, 0, 3.67662)",
+        "approach": 1,
+        "ring": 0.49770000000000003,
         "inquiryInView": true
       },
       {
-        "p": 0.4501,
-        "state": "igniting",
-        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
-        "beam": 0,
-        "ring": 0.428355,
-        "inquiryInView": false
+        "p": 0.5997,
+        "state": "arriving",
+        "plate": "matrix(1.01502, 0, 0, 1.01502, 0, 5.51217)",
+        "approach": 0.8958,
+        "ring": 0,
+        "inquiryInView": true
       },
       {
         "p": 0.1197,
         "state": "emerging",
         "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
-        "beam": 0,
+        "approach": 0,
         "ring": 0,
         "inquiryInView": false
       }
@@ -143,23 +143,23 @@
   "reducedMotion": {
     "smooth": "off",
     "progress": 1,
-    "lit": 10,
-    "nodes": 10,
+    "lit": 11,
+    "nodes": 11,
     "stage": "relative",
-    "beam": 0.85,
+    "rim": 1,
     "plate": "none",
     "animations": 0
   },
   "touch": {
     "smooth": "off",
     "overflow": false,
-    "strands": 4,
+    "strands": 5,
     "closing": {
       "p": 0.9505,
       "state": "settled",
       "plate": "matrix(1, 0, 0, 1, 0, 0)",
-      "beam": 0.85,
-      "ring": 0.95,
+      "approach": 1,
+      "ring": 1,
       "inquiryInView": true
     }
   },

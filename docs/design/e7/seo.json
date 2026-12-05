@@ -2,10 +2,10 @@
   {
     "route": "/",
     "status": 200,
-    "title": "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
+    "title": "Nuuvixx | Intelligent software that ships",
     "description": "Nuuvixx Studio rescues, secures and launches unfinished or AI-built software with fixed, written scopes. Nuuvixx Labs builds open infrastructure for AI agents.",
     "canonical": "https://www.nuuvixx.com",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20%7C%20Intelligent%20software%20that%20ships",
     "h1": 1,
     "types": [
       "Organization",
@@ -16,10 +16,10 @@
   {
     "route": "/studio",
     "status": 200,
-    "title": "Nuuvixx Studio — Software Rescue, Security Reviews & Launch Engineering",
+    "title": "Nuuvixx Studio | Software Rescue, Security Reviews & Launch Engineering",
     "description": "Scoped engineering for launch blockers, application security, commerce systems, trade and tender workflows, and creative production.",
     "canonical": "https://www.nuuvixx.com/studio",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Studio",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Studio%20%7C%20Software%20Rescue%2C%20Security%20Reviews%20%26%20Launch%20Engineering",
     "h1": 1,
     "types": [
       "Organization",
@@ -29,7 +29,7 @@
   {
     "route": "/studio/launch-rescue",
     "status": 200,
-    "title": "Launch & Rescue — Fix and Ship Unfinished or AI-Built Apps | Nuuvixx Studio",
+    "title": "Launch & Rescue | Nuuvixx",
     "description": "Find and resolve launch blockers in unfinished, unreliable, and AI-built applications. Get a readiness assessment, a focused rescue sprint, or scoped production engineering.",
     "canonical": "https://www.nuuvixx.com/studio/launch-rescue",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Launch%20%26%20Rescue",
@@ -42,10 +42,10 @@
   {
     "route": "/studio/secure",
     "status": 200,
-    "title": "Nuuvixx Secure — Security Reviews for AI-Built and Vibe-Coded Apps",
+    "title": "Nuuvixx Secure | Security Reviews for AI-Built and Vibe-Coded Apps",
     "description": "Scoped access-control and code security reviews for applications built with Cursor, Bolt and Supabase: row-level security, exposed keys and unprotected server actions.",
     "canonical": "https://www.nuuvixx.com/studio/secure",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Secure",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Secure%20%7C%20Security%20Reviews%20for%20AI-Built%20and%20Vibe-Coded%20Apps",
     "h1": 1,
     "types": [
       "Organization",
@@ -57,10 +57,10 @@
   {
     "route": "/studio/commerce",
     "status": 200,
-    "title": "Commerce Rescue — Google Merchant Center Feed Diagnostics & Repair | Nuuvixx",
+    "title": "Commerce Rescue for Google Merchant Center | Nuuvixx",
     "description": "Diagnose broken product feeds, variant mismatches, and Google Merchant Center disapprovals. Fixed-scope audit and remediation for Shopify stores.",
     "canonical": "https://www.nuuvixx.com/studio/commerce",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Commerce%20Rescue",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Commerce%20Rescue%20for%20Google%20Merchant%20Center",
     "h1": 1,
     "types": [
       "Organization",
@@ -72,10 +72,10 @@
   {
     "route": "/studio/creative",
     "status": 200,
-    "title": "Nuuvixx Creative — Commercial Video Production & Campaign Variations",
+    "title": "Nuuvixx Creative | Commercial Video Production & Campaign Variations",
     "description": "Commercial video ads, product demonstrations and campaign variations for ecommerce and SaaS brands.",
     "canonical": "https://www.nuuvixx.com/studio/creative",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Creative",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Creative%20%7C%20Commercial%20Video%20Production%20%26%20Campaign%20Variations",
     "h1": 1,
     "types": [
       "Organization",
@@ -87,10 +87,10 @@
   {
     "route": "/studio/trade",
     "status": 200,
-    "title": "Nuuvixx Trade Intelligence — Cross-Border Shipping Document Reconciliation",
+    "title": "Nuuvixx Trade Intelligence | Cross-Border Shipping Document Reconciliation",
     "description": "Cross-check commercial invoices, packing lists and purchase orders to find discrepancies before customs filing.",
     "canonical": "https://www.nuuvixx.com/studio/trade",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Trade%20Intelligence",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Trade%20Intelligence%20%7C%20Cross-Border%20Shipping%20Document%20Reconciliation",
     "h1": 1,
     "types": [
       "Organization",
@@ -102,10 +102,10 @@
   {
     "route": "/studio/bids",
     "status": 200,
-    "title": "Nuuvixx Bid Intelligence — Tender Parsing & Qualification Briefs for Suppliers",
+    "title": "Nuuvixx Bid Intelligence | Tender Parsing & Qualification Briefs for Suppliers",
     "description": "Extract mandatory qualification clauses, submission deadlines and compliance matrices from long tender documents.",
     "canonical": "https://www.nuuvixx.com/studio/bids",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Bid%20Intelligence",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Bid%20Intelligence%20%7C%20Tender%20Parsing%20%26%20Qualification%20Briefs%20for%20Suppliers",
     "h1": 1,
     "types": [
       "Organization",
@@ -117,7 +117,7 @@
   {
     "route": "/studio/work",
     "status": 200,
-    "title": "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
+    "title": "Proof of Work & Interactive Engineering Demos | Nuuvixx Studio",
     "description": "Try sample engineering workflows for product feeds, application security, creative production, trade reconciliation and tender review, and open the full Commerce Rescue workbench.",
     "canonical": "https://www.nuuvixx.com/studio/work",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Proof%20of%20Work%20%26%20Interactive%20Engineering%20Demos",
@@ -130,7 +130,7 @@
   {
     "route": "/studio/contact",
     "status": 200,
-    "title": "Project Inquiry — Nuuvixx Studio",
+    "title": "Project Inquiry | Nuuvixx Studio",
     "description": "Tell Nuuvixx Studio what you need to launch, fix, or build. Get a scoped proposal before work begins.",
     "canonical": "https://www.nuuvixx.com/studio/contact",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Project%20Inquiry",
@@ -143,10 +143,10 @@
   {
     "route": "/labs",
     "status": 200,
-    "title": "Nuuvixx Labs — Open-Source Agent Infrastructure",
+    "title": "Nuuvixx Labs | Open-Source Agent Infrastructure",
     "description": "Explore Nuuvixx projects for agent execution, tool discovery, and telemetry, alongside research into agent reliability.",
     "canonical": "https://www.nuuvixx.com/labs",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Labs",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Labs%20%7C%20Open-Source%20Agent%20Infrastructure",
     "h1": 1,
     "types": [
       "Organization",
@@ -156,7 +156,7 @@
   {
     "route": "/projects",
     "status": 200,
-    "title": "Products & Projects — Nuuvixx",
+    "title": "Products & Projects | Nuuvixx",
     "description": "Explore Nuuvixx’s work on agent execution, tool discovery, issue triage, and related software projects.",
     "canonical": "https://www.nuuvixx.com/projects",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Products%20%26%20Projects",
@@ -169,7 +169,7 @@
   {
     "route": "/open-source",
     "status": 200,
-    "title": "Open Source — Nuuvixx",
+    "title": "Open Source | Nuuvixx",
     "description": "Explore public Nuuvixx repositories for agent reliability, bug triage, and developer tools.",
     "canonical": "https://www.nuuvixx.com/open-source",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Open%20Source",
@@ -182,7 +182,7 @@
   {
     "route": "/research",
     "status": 200,
-    "title": "Research — Nuuvixx Labs",
+    "title": "Research | Nuuvixx Labs",
     "description": "Nuuvixx Labs research into agent reliability, state recovery, and failure diagnosis.",
     "canonical": "https://www.nuuvixx.com/research",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Research",
@@ -195,10 +195,10 @@
   {
     "route": "/about",
     "status": 200,
-    "title": "About Nuuvixx — Engineering Studio and Open Infrastructure Lab",
+    "title": "About Nuuvixx | Engineering Studio and Open Infrastructure Lab",
     "description": "Learn how Nuuvixx Studio and Labs approach commercial engineering and agent infrastructure.",
     "canonical": "https://www.nuuvixx.com/about",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=About%20Nuuvixx",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=About%20Nuuvixx%20%7C%20Engineering%20Studio%20and%20Open%20Infrastructure%20Lab",
     "h1": 1,
     "types": [
       "Organization",
@@ -208,10 +208,10 @@
   {
     "route": "/manifesto",
     "status": 200,
-    "title": "Manifesto — Nuuvixx",
+    "title": "The Nuuvixx Manifesto | Nuuvixx",
     "description": "Nuuvixx’s principles for building observable, verifiable, and open infrastructure.",
     "canonical": "https://www.nuuvixx.com/manifesto",
-    "ogImage": "https://www.nuuvixx.com/api/og?title=Manifesto",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=The%20Nuuvixx%20Manifesto",
     "h1": 1,
     "types": [
       "Organization",
@@ -221,7 +221,7 @@
   {
     "route": "/roadmap",
     "status": 200,
-    "title": "Roadmap — Nuuvixx Labs",
+    "title": "Roadmap | Nuuvixx Labs",
     "description": "Public Nuuvixx Labs work in progress and the open questions guiding future research into reliable AI agent infrastructure.",
     "canonical": "https://www.nuuvixx.com/roadmap",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Roadmap",
@@ -234,7 +234,7 @@
   {
     "route": "/contact",
     "status": 200,
-    "title": "Contact & Project Intake — Nuuvixx",
+    "title": "Contact & Project Intake | Nuuvixx",
     "description": "Contact Nuuvixx Studio about commercial engineering work or discuss open source and collaboration with Nuuvixx Labs.",
     "canonical": "https://www.nuuvixx.com/contact",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Contact%20%26%20Project%20Intake",
@@ -247,7 +247,7 @@
   {
     "route": "/blog",
     "status": 200,
-    "title": "Blog & Dispatch — Nuuvixx",
+    "title": "Blog & Dispatch | Nuuvixx",
     "description": "Engineering writing, project documentation and research notes from Nuuvixx Studio and Nuuvixx Labs.",
     "canonical": "https://www.nuuvixx.com/blog",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Blog%20%26%20Dispatch",
@@ -260,7 +260,7 @@
   {
     "route": "/careers",
     "status": 200,
-    "title": "Careers — Nuuvixx",
+    "title": "Careers | Nuuvixx",
     "description": "Hiring information at Nuuvixx and practical ways to contribute to Nuuvixx projects, from code and documentation to issue reports.",
     "canonical": "https://www.nuuvixx.com/careers",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Careers",
@@ -273,7 +273,7 @@
   {
     "route": "/community",
     "status": 200,
-    "title": "Community — Nuuvixx",
+    "title": "Community | Nuuvixx",
     "description": "Find public Nuuvixx repositories, report issues, and collaborate on open-source work.",
     "canonical": "https://www.nuuvixx.com/community",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Community",
@@ -286,7 +286,7 @@
   {
     "route": "/contributors",
     "status": 200,
-    "title": "Contributors — Nuuvixx",
+    "title": "Contributors | Nuuvixx",
     "description": "Ways to contribute code, documentation, and issue reports to Nuuvixx projects.",
     "canonical": "https://www.nuuvixx.com/contributors",
     "ogImage": "https://www.nuuvixx.com/api/og?title=Contributors",

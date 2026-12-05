@@ -1,0 +1,340 @@
+{
+  "origin": {
+    "atRest": {
+      "error": 0,
+      "startError": 0.05,
+      "x": 823,
+      "y": 476
+    },
+    "moved": {
+      "error": 0.03,
+      "startError": 0.03,
+      "x": 817,
+      "y": 257
+    }
+  },
+  "treatment": {
+    "stroke": {
+      "core": {
+        "width": "2px",
+        "color": "rgb(255, 196, 126)",
+        "opacity": "1",
+        "effect": "non-scaling-stroke"
+      },
+      "halo": {
+        "width": "7px",
+        "color": "rgb(255, 157, 85)",
+        "opacity": "0.2",
+        "effect": "non-scaling-stroke"
+      }
+    },
+    "contrast": {
+      "page": 11.7,
+      "surface": 11.4,
+      "seam": 10.8,
+      "sky": 9,
+      "workbench": 10.9
+    }
+  },
+  "journey": {
+    "order": [
+      "hero",
+      "core-in",
+      "core",
+      "core-out",
+      "drop",
+      "rule",
+      "spine",
+      "labs-rule",
+      "gutter",
+      "sky",
+      "rim-left"
+    ],
+    "samples": 97,
+    "textCrossings": 0
+  },
+  "joins": {
+    "heroToCore": 2,
+    "drop→rule": 0,
+    "rule→spine": 0,
+    "spine→labs-rule": 0,
+    "labs-rule→gutter": 0,
+    "coreToStudio": 1.81,
+    "gutterToSky": 4.19,
+    "skyToRing": 0.04
+  },
+  "systemCore": [
+    {
+      "f": 0,
+      "progress": 0,
+      "layer": "none",
+      "chapter": "gap",
+      "entry": [
+        988,
+        161
+      ]
+    },
+    {
+      "f": 0.5,
+      "progress": 0.139,
+      "layer": "none",
+      "chapter": "assess",
+      "entry": [
+        968,
+        150
+      ]
+    },
+    {
+      "f": 1,
+      "progress": 0.37,
+      "layer": "none",
+      "chapter": "assess",
+      "entry": [
+        948,
+        142
+      ]
+    },
+    {
+      "f": 1.5,
+      "progress": 0.37,
+      "layer": "none",
+      "chapter": "scope",
+      "entry": [
+        939,
+        135
+      ]
+    },
+    {
+      "f": 2,
+      "progress": 0.37,
+      "layer": "none",
+      "chapter": "scope",
+      "entry": [
+        930,
+        130
+      ]
+    },
+    {
+      "f": 2.6,
+      "progress": 0.37,
+      "layer": "delivery",
+      "chapter": "repair",
+      "entry": [
+        933,
+        143
+      ]
+    },
+    {
+      "f": 3,
+      "progress": 0.512,
+      "layer": "none",
+      "chapter": "repair",
+      "entry": [
+        936,
+        150
+      ]
+    },
+    {
+      "f": 3.3,
+      "progress": 0.575,
+      "layer": "delivery",
+      "chapter": "repair",
+      "entry": [
+        936,
+        150
+      ]
+    },
+    {
+      "f": 3.6,
+      "progress": 0.849,
+      "layer": "interface",
+      "chapter": "verify",
+      "entry": [
+        936,
+        149
+      ]
+    },
+    {
+      "f": 4.4,
+      "progress": 0.953,
+      "layer": "delivery",
+      "chapter": "verify",
+      "entry": [
+        936,
+        122
+      ]
+    },
+    {
+      "f": 5,
+      "progress": 1,
+      "layer": "none",
+      "chapter": "release",
+      "entry": [
+        936,
+        49
+      ]
+    }
+  ],
+  "ring": {
+    "states": [
+      "0.2:emerging",
+      "0.22:emerging",
+      "0.24:emerging",
+      "0.26:arriving",
+      "0.28:arriving",
+      "0.3:arriving",
+      "0.32:arriving",
+      "0.34:arriving",
+      "0.36:arriving",
+      "0.38:arriving",
+      "0.4:arriving",
+      "0.42:arriving",
+      "0.44:arriving",
+      "0.46:arriving",
+      "0.48:arriving",
+      "0.5:arriving",
+      "0.52:arriving",
+      "0.54:arriving",
+      "0.56:arriving",
+      "0.58:arriving",
+      "0.6:arriving",
+      "0.62:arriving",
+      "0.64:arriving",
+      "0.66:igniting",
+      "0.68:igniting",
+      "0.7:igniting",
+      "0.72:igniting",
+      "0.74:igniting",
+      "0.76:igniting",
+      "0.78:lit",
+      "0.8:lit",
+      "0.82:lit",
+      "0.84:lit",
+      "0.86:lit",
+      "0.88:lit",
+      "0.9:lit",
+      "0.92:settled",
+      "0.94:settled",
+      "0.96:settled",
+      "0.98:settled",
+      "1:settled"
+    ],
+    "settledAt": 0.92,
+    "reverseChecked": 14
+  },
+  "seams": {
+    "heroToCore": {
+      "jump": 1.04,
+      "above": 25,
+      "below": 20.9
+    },
+    "coreToStudio": {
+      "jump": 1.57,
+      "above": 42.9,
+      "below": 28.3
+    },
+    "labsToWorkbench": {
+      "jump": 1.41,
+      "above": 19.7,
+      "below": 18.9
+    },
+    "workbenchToLandscape": {
+      "jump": 1.35,
+      "above": 27.8,
+      "below": 29.7
+    },
+    "landscapeToFooter": {
+      "jump": 1.52,
+      "above": 15.3,
+      "below": 26.3
+    },
+    "tokens": {
+      "evidenceEnds": ".7) 75%, rgb(30, 28, 34) 100%)",
+      "atmosphereStarts": "linear-gradient(rgb(30, 28, 34) 0%, color(srgb 0.117647 0.10",
+      "veil": "rgb(30, 28, 34)"
+    }
+  },
+  "navigation": {
+    "deepLink": {
+      "segment": "rule",
+      "progress": 0.622
+    },
+    "returned": {
+      "segment": "rule",
+      "progress": 0.622
+    }
+  },
+  "widths": {
+    "390": {
+      "tower": {
+        "error": 0,
+        "startError": 0.02,
+        "x": 76,
+        "y": 426
+      },
+      "samples": 37,
+      "order": [
+        "core-in",
+        "core",
+        "core-out",
+        "drop",
+        "spine",
+        "labs-rule",
+        "gutter",
+        "sky",
+        "rim-left"
+      ]
+    },
+    "768": {
+      "tower": {
+        "error": 0,
+        "startError": 0.04,
+        "x": 450,
+        "y": 477
+      },
+      "samples": 32,
+      "order": [
+        "hero",
+        "core-in",
+        "core",
+        "core-out",
+        "drop",
+        "rule",
+        "spine",
+        "gutter",
+        "sky"
+      ]
+    },
+    "1920": {
+      "tower": {
+        "error": 0,
+        "startError": 0.01,
+        "x": 1098,
+        "y": 511
+      },
+      "samples": 32,
+      "order": [
+        "hero",
+        "core-in",
+        "core",
+        "core-out",
+        "drop",
+        "rule",
+        "spine",
+        "labs-rule",
+        "gutter",
+        "sky",
+        "rim-left"
+      ]
+    }
+  },
+  "reducedMotion": {
+    "pieces": 11,
+    "core": {
+      "ready": true,
+      "progress": 1,
+      "layer": "none",
+      "chapter": "gap"
+    }
+  }
+}

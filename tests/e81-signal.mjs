@@ -54,45 +54,42 @@ try {
   await sceneAt(page, "assess");
   await page.waitForFunction(() => {
     const data = document.querySelector("#system").dataset;
-    return data.engine === "ready" && Number(data.coreSignal) > 0 && data.signalLayer !== "floor";
+    return data.engine === "ready" && Number(data.coreSignal) > 0;
   });
   const assess = await page.locator("#system").evaluate(core => ({ ...core.dataset }));
   await sceneAt(page, "release");
   await page.waitForFunction(() => Number(document.querySelector("#system").dataset.coreSignal) > .995);
-  const exit = await page.locator("#system").evaluate(el => Number(el.dataset.signalExit));
-  const routes = await page.locator("[data-signal-run]").evaluateAll(runs => runs.map(svg => {
-    const path = svg.querySelector("path");
+  const exit = await page.locator("#system").evaluate(el => Number(el.dataset.signalOut));
+  const routes = await page.locator("[data-signal] [data-piece]").evaluateAll(pieces => pieces.map(piece => {
+    const path = piece.children[1];
     const start = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
     const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
-    return { start: [start.x, start.y + scrollY], end: [end.x, end.y + scrollY] };
+    return { name: piece.dataset.piece, start: [start.x, start.y + scrollY], end: [end.x, end.y + scrollY] };
   }));
-  assert.ok(Math.abs(routes[0].start[0] - exit * 1440) < 2, "Studio begins on the projected Core output");
+  assert.equal(routes[0].name, "drop");
+  assert.ok(Math.abs(routes[0].start[0] - exit * 1440) < 2, "Studio begins below the Core's release-ring exit");
   for (let i = 1; i < routes.length; i++) {
-    assert.ok(Math.hypot(routes[i].start[0] - routes[i - 1].end[0], routes[i].start[1] - routes[i - 1].end[1]) < 2, "gutter paths meet without a jump");
+    assert.ok(Math.hypot(routes[i].start[0] - routes[i - 1].end[0], routes[i].start[1] - routes[i - 1].end[1]) < 2, "page pieces meet without a jump");
   }
   await sceneAt(page, "assess");
   await page.waitForFunction(() => Number(document.querySelector("#system").dataset.coreSignal) < .45);
   assert.ok(Number(assess.coreSignal) < .5);
-  console.log("Signal enters the actual Core, interacts with a layer, exits into Studio, and reverses");
+  console.log("Signal enters the actual Core, travels through it, exits into Studio, and reverses");
 
   await page.locator("[aria-labelledby=closing-heading]").evaluate(section => {
     const rect = section.getBoundingClientRect();
-    scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .58);
+    scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .5);
   });
-  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) > .575);
-  const arrival = await page.evaluate(() => ({
-    roadStart: (() => {
-      const road = document.querySelector("[data-portal-road]");
-      return road.getPointAtLength(0).matrixTransform(road.getScreenCTM()).y;
-    })(),
-    viewport: innerHeight,
-    bench: Number(getComputedStyle(document.querySelector("[data-signal-run=workbench]")).getPropertyValue("--signal")),
-    road: 1 - parseFloat(getComputedStyle(document.querySelector("[data-portal-road]")).strokeDashoffset.replace(/^calc\(/, "")),
-    rim: 1 - parseFloat(getComputedStyle(document.querySelector("[data-portal-rim]")).strokeDashoffset.replace(/^calc\(/, "")),
-  }));
-  assert.ok(arrival.roadStart > 0 && arrival.roadStart < arrival.viewport, "the travelling road light is in view");
-  assert.ok(arrival.bench === 1 && arrival.road > 0 && arrival.rim === 0, "the workbench hands off before the road reaches the rim");
-  await page.evaluate(() => document.querySelector("footer").scrollIntoView());
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) > .495);
+  await page.waitForTimeout(150);
+  const arrival = await page.evaluate(() => {
+    const drawn = name => 1 - parseFloat(getComputedStyle(document.querySelector(`[data-piece='${name}'] path:last-child`)).strokeDashoffset);
+    const head = document.querySelector("[data-signal-sky] [data-signal-head]");
+    const box = head.getBoundingClientRect();
+    return { gutter: drawn("gutter"), sky: drawn("sky"), rim: drawn("rim-left"), headOn: head.hasAttribute("data-on"), headY: box.top + box.height / 2, viewport: innerHeight };
+  });
+  assert.ok(arrival.headOn && arrival.headY > 0 && arrival.headY < arrival.viewport, "the travelling light is in view over the landscape");
+  assert.ok(arrival.gutter === 1 && arrival.sky > 0 && arrival.sky < 1 && arrival.rim === 0, "the workbench hands off before the light reaches the ring");  await page.evaluate(() => document.querySelector("footer").scrollIntoView());
   await page.waitForFunction(() => document.querySelector("[aria-labelledby=closing-heading]").dataset.state === "settled");
   const paused = await page.locator("#system").getAttribute("data-core-signal");
   await page.waitForTimeout(220);
@@ -114,13 +111,12 @@ try {
       scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .63);
     });
     await page.waitForFunction(() => Math.abs(Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) - .63) < .003);
-    const position = await page.locator("[data-portal-road]").evaluate(road => {
-      const start = road.getPointAtLength(0).matrixTransform(road.getScreenCTM());
-      return [start.x, start.y];
+    const position = await page.locator("[data-piece='rim-left'] path:last-child").evaluate(rim => {
+      const apex = rim.getPointAtLength(0).matrixTransform(rim.getScreenCTM());
+      return [apex.x, apex.y];
     });
-    assert.ok(position[0] > 0 && position[0] < viewport.width && position[1] > 0 && position[1] < viewport.height);
+    assert.ok(position[0] > 0 && position[0] < viewport.width && position[1] > 0 && position[1] < viewport.height, "the ring's landing point is in view");
   }
-
   await page.goto(url + "/studio/launch-rescue");
   const handover = page.getByRole("radio", { name: /handover|hand over/i });
   await handover.focus();
