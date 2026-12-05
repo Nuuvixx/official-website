@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowDown, ArrowRight } from "@phosphor-icons/react";
 import type { CoreEngine, CoreFrame, ScreenPoint } from "./core-engine";
 import { kick as kickClock, smoothScrollActive, subscribe, type Frame } from "@/components/motion/conductor";
 import { coreEntryScroll, coreExitScroll, windowProgress } from "@/components/motion/signal";
 import { drawPiece, placeHead, shapePiece, SignalHead, SignalPiece } from "@/components/motion/signal-parts";
 import signalStyles from "@/components/motion/thread.module.css";
-import { CHAPTERS, LAYERS, SIGNAL_EXIT_F, SIGNAL_ROUTE_END, chapterPosition, coreState, layerStatus } from "./core-timeline";
+import { CHAPTERS, INSPECT_LEAD_IN, INSPECT_SIGNAL_EXIT_F, LAYERS, SIGNAL_ROUTE_END, chapterPosition, coreState, layerStatus } from "./core-timeline";
 import styles from "./system-core.module.css";
 
 /** Where the signal meets the model when the scene is not rendered (stills): canvas fractions. */
@@ -18,35 +18,35 @@ const FALLBACK_PORTS = {
 };
 
 const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string; model: string }> = {
-  gap: {
-    title: "The unfinished product.",
-    body: "A dashboard can look finished while checkout stops halfway. This sample follows the work from an unfinished customer flow to a release-ready application.",
-    model: "This walkthrough follows a sample system with five misaligned layers and two incomplete connections.",
+  interface: {
+    title: "Build the experience.",
+    body: "The screens, flows and forms your customers use. In this sample application, the dashboard works but checkout stops halfway.",
+    model: "Sample finding: the checkout flow is out of place.",
   },
-  assess: {
-    title: "Trace the connections.",
-    body: "We review the build, staging setup and customer flows, including payments and messaging. Each finding is recorded with evidence.",
-    model: "5 findings across 4 layers. Access has none.",
+  integrations: {
+    title: "Connect everything.",
+    body: "APIs, payments, messaging and webhooks link the product to the services it depends on.",
+    model: "2 findings: the payment service is unseated and one external service was never connected.",
   },
-  scope: {
-    title: "Define the repair.",
-    body: "We agree on the fixes and how to check them. The sample’s sign-in and permissions are healthy.",
-    model: "4 of 5 findings agreed as fixes; 1 logged as a known risk. Access stays unchanged.",
+  access: {
+    title: "Establish trust.",
+    body: "Sign-in, identity and permissions decide who can see and do what.",
+    model: "Reviewed with no findings, so nothing changes.",
   },
-  repair: {
-    title: "Reconnect the system.",
-    body: "We restore the missing connections and repair the agreed customer flows. The data recovery issue stays in the documented scope as a known risk.",
-    model: "4 fixes applied and both broken connections restored. The logged risk is left as agreed.",
+  data: {
+    title: "Protect the data.",
+    body: "Records, validation, backups and recovery. The agreed repairs land and the layers line up.",
+    model: "Repairs applied and both connections restored. 1 recovery risk is logged, not hidden.",
   },
-  verify: {
-    title: "Verify the release.",
-    body: "We run regression checks and review boundaries against the agreed release criteria. Open risks stay in the release notes.",
-    model: "All 5 layers rechecked; the known risk is documented, not hidden.",
+  delivery: {
+    title: "Prove it works.",
+    body: "Pipeline, runtime, monitoring and rollback. Every layer is checked again against the agreed release criteria.",
+    model: "All 5 layers rechecked. The known risk stays in the release notes.",
   },
   release: {
     title: "Ready to ship.",
-    body: "You receive the evidence, the remaining risks, and deployment and rollback notes. Release stays your decision, with the facts in front of you.",
-    model: "The application comes together. The known risk stays in the handover notes.",
+    body: "Five layers close into one working application. You receive the evidence, the remaining risk and rollback notes.",
+    model: "The finished sample application, handed over.",
   },
 };
 
@@ -136,8 +136,8 @@ export default function SystemCore() {
       // which follows the eased chapter position, so the two never run ahead of each other.
       const still = reduced.matches;
       const into = still ? 1 : windowProgress(scrollY, coreEntryScroll(coreTop, viewportHeight), coreTop - navHeight);
-      const effective = shown < SIGNAL_EXIT_F ? Math.min(scrollY, scrollForChapter(shown, viewportHeight)) : scrollY;
-      const out = still ? 1 : windowProgress(effective, scrollForChapter(SIGNAL_EXIT_F, viewportHeight), coreExitScroll(coreBottom, viewportHeight));
+      const effective = shown < INSPECT_SIGNAL_EXIT_F ? Math.min(scrollY, scrollForChapter(shown, viewportHeight)) : scrollY;
+      const out = still ? 1 : windowProgress(effective, scrollForChapter(INSPECT_SIGNAL_EXIT_F, viewportHeight), coreExitScroll(coreBottom, viewportHeight));
       drawPiece(pieceIn, into);
       drawPiece(pieceOut, out);
       const cursor = live ? lastSignal!.cursor : -1;
@@ -149,7 +149,8 @@ export default function SystemCore() {
 
     function readTarget(scrollY = window.scrollY, height = window.innerHeight) {
       const stageCentre = scrollY + navHeight + (height - navHeight) / 2;
-      target = chapterPosition(stageCentre, centres);
+      // The walkthrough begins as the section arrives, so the first panel is seen leaving the stack.
+      target = chapterPosition(stageCentre, centres, INSPECT_LEAD_IN);
     }
 
     function paintDom(f: number) {
@@ -187,7 +188,7 @@ export default function SystemCore() {
           label.dataset.state = !status ? "hidden" : /Verified/.test(status) ? "verified" : /finding|scope/.test(status) && !/No /.test(status) ? "finding" : "neutral";
         }
         const visible = Boolean(status) && anchor.visible;
-        label.style.opacity = visible ? String(Math.min(1, (frame.state.explode - .45) * 4)) : "0";
+        label.style.opacity = visible ? frame.state.labels.toFixed(3) : "0";
         const x = narrow ? Math.min(anchor.x + 8, stageWidth - label.offsetWidth - 10) : anchor.x + 18;
         label.style.transform = `translate3d(${x.toFixed(1)}px, ${(anchor.y - label.offsetHeight / 2).toFixed(1)}px, 0)`;
       });
@@ -277,6 +278,7 @@ export default function SystemCore() {
           pixelRatio: Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75),
           antialias: (window.devicePixelRatio || 1) < 2,
           detail: narrow ? "lite" : "full",
+          story: "inspect",
         });
         if (disposed) { created.dispose(); return; }
         engine = created;
@@ -365,10 +367,10 @@ export default function SystemCore() {
     };
   }, []);
 
-  const initial = coreState(0);
+  const initial = coreState(0, "inspect");
 
   return (
-    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle">
+    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-interface-title" data-chapter="interface" data-engine="idle">
       <a className={styles.skip} href="#studio-labs">Skip the walkthrough <ArrowDown size={14} aria-hidden /></a>
       <div className={styles.stage} data-core-stage>
         {/* Stills rendered from the scene, one per chapter: shown without WebGL, with Save-Data, or until the
@@ -426,19 +428,13 @@ export default function SystemCore() {
                 <Heading id={`core-${chapter.id}-title`}>{copy.title}</Heading>
                 <p>{copy.body}</p>
                 <p className={styles.model}>{copy.model}</p>
-                {chapter.id === "assess" && (
-                  <ul className={styles.layerList} aria-label="Layers reviewed in this model">
-                    {LAYERS.map(layer => <li key={layer.id}><b>{layer.name}</b> {layer.role}</li>)}
-                  </ul>
-                )}
                 {chapter.id === "release" && (
                   <div className={styles.cardActions}>
                     <Link className={styles.primary} href="/studio/launch-rescue">See Launch &amp; Rescue <ArrowRight size={16} aria-hidden /></Link>
-                    <Link className={styles.secondary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
                   </div>
                 )}
                 {i === 0 && (
-                  <p className={styles.hint}>Scroll to take the system apart <ArrowDown size={14} aria-hidden /></p>
+                  <p className={styles.hint}>Scroll to inspect each layer <ArrowDown size={14} aria-hidden /></p>
                 )}
               </div>
             </li>

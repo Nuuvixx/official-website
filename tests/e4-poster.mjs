@@ -9,7 +9,7 @@ for (const [name, viewport, scale] of [["wide", { width: 1600, height: 974 }, 1]
   const page = await browser.newPage({ viewport, deviceScaleFactor: scale });
   await page.goto(origin + "/", { waitUntil: "load" });
   await page.addStyleTag({ content: "#system [data-core-label], #system nav, #system p, #system ol, #system::after, #system [data-core-stage]::after, #system [class*=hud] { visibility: hidden !important; } nextjs-portal { display: none !important; }" });
-  const ids = ["gap", "assess", "scope", "repair", "verify", "release"];
+  const ids = ["interface", "integrations", "access", "data", "delivery", "release"];
   for (const [index, id] of ids.entries()) {
     await page.evaluate(index => {
       const centres = [...document.querySelectorAll("[data-core-chapter]")].map(c => { const r = c.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CoreEngine } from "./core-engine";
-import { CHAPTERS } from "./core-timeline";
+import { PROCESS_STATES } from "./core-timeline";
 import styles from "./process-core.module.css";
 
 type Step = { step: string; title: string; description: string };
@@ -72,7 +72,7 @@ export default function ProcessCore({ steps, states, className }: {
       if (!gl || saveData) { root!.dataset.engine = "poster"; return; }
       try {
         const { createCoreEngine } = await import("./core-engine");
-        const created = await createCoreEngine(canvas, { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: (window.devicePixelRatio || 1) < 2, detail: matchMedia("(max-width: 730px)").matches ? "lite" : "full" });
+        const created = await createCoreEngine(canvas, { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: (window.devicePixelRatio || 1) < 2, detail: matchMedia("(max-width: 730px)").matches ? "lite" : "full", story: "process" });
         if (disposed) { created.dispose(); return; }
         engine = created;
         engine.resize(stage.clientWidth, stage.clientHeight, "centered");
@@ -140,7 +140,7 @@ export default function ProcessCore({ steps, states, className }: {
     choose(next < 0 ? last : next > last ? 0 : next, true);
   }
 
-  const chapter = CHAPTERS[states[active]].id;
+  const chapter = PROCESS_STATES[states[active]].id;
   const release = chapter === "release";
 
   return (

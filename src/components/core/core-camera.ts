@@ -11,6 +11,9 @@ export const SIGNAL_OUTPUT = [1.6, FLOOR_Y + .03, 1.2] as const;
 /** Height above the assembled stack's top surface where the signal enters, on the rotation axis. */
 export const SIGNAL_ENTRY_RISE = .5;
 
+/** Framing while a panel is inspected: the width that must fit on phones, and where the camera looks. */
+export const INSPECT_FRAME = { narrowWidth: 6.0, lookY: { wide: -.55, narrow: .15, centered: -.38 } } as const;
+
 /** Projected position, as fractions of the canvas (0..1, y downward). */
 export function projectFraction(camera: PerspectiveCamera, point: readonly [number, number, number]) {
   const v = new Vector3(...point).project(camera);
@@ -28,13 +31,15 @@ export function setCoreViewport(camera: PerspectiveCamera, width: number, height
 
 export function frameCoreCamera(camera: PerspectiveCamera, state: CoreState, layout: Layout, pointerY: number) {
   const { release } = state;
+  // While a panel is inspected the framing tightens on it (most on phones, where it matters most).
+  const inspect = state.inspecting;
   const halfFov = MathUtils.degToRad(CORE_FOV / 2);
-  const neededWidth = layout === "wide" ? MathUtils.lerp(5, 7.6, release) : layout === "narrow" ? 7.15 : 5.8;
+  const neededWidth = layout === "wide" ? MathUtils.lerp(5, 7.6, release) : layout === "narrow" ? MathUtils.lerp(7.15, INSPECT_FRAME.narrowWidth, inspect) : 5.8;
   const distance = Math.max(state.distance + release * 1.2, neededWidth / (2 * Math.tan(halfFov) * camera.aspect));
   const elevation = state.elevation + pointerY * .05;
 
   camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance);
   // As the stack closes, lead the eye down to the whole handover platform. The arc only changes
   // the camera framing, so the model and its circular floor retain their world-space proportions.
-  camera.lookAt(0, -.38 - release * (layout === "narrow" ? .10 : .65), 0);
+  camera.lookAt(0, MathUtils.lerp(-.38, INSPECT_FRAME.lookY[layout], inspect) - release * (layout === "narrow" ? .10 : .65), 0);
 }
