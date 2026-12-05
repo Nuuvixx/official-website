@@ -97,10 +97,10 @@ try {
   await basic.getByRole("heading", { name: /intelligent software\. that ships/i }).waitFor();
   await basic.getByRole("link", { name: "Explore Studio" }).first().waitFor();
   // System Core walkthrough: every chapter is readable and reachable without JavaScript or WebGL.
-  await basic.getByRole("heading", { name: /Most software stalls between the demo and delivery/ }).waitFor();
+  await basic.getByRole("heading", { name: "The unfinished product." }).waitFor();
   const chapters = basic.getByRole("navigation", { name: "System walkthrough chapters" });
   assert.equal(await chapters.getByRole("link").count(), 6);
-  for (const name of ["Take it apart before changing anything.", "Agree on what gets fixed.", "Reconnect what was left unfinished.", "Check every layer again.", "Hand over a system your team can ship."]) {
+  for (const name of ["Trace the connections.", "Define the repair.", "Reconnect the system.", "Verify the release.", "Ready to ship."]) {
     assert.equal(await basic.getByRole("heading", { name }).isVisible(), true, name);
   }
   assert.equal(await basic.getByRole("link", { name: "See Launch & Rescue" }).getAttribute("href"), "/studio/launch-rescue");
