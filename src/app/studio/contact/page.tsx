@@ -7,7 +7,7 @@ import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
 import system from "../../systems.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio/contact", {
-  title: "Project Inquiry — Nuuvixx Studio",
+  title: "Project Inquiry | Nuuvixx Studio",
   description: "Tell Nuuvixx Studio what you need to launch, fix, or build. Get a scoped proposal before work begins.",
 });
 

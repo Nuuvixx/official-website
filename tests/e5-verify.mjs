@@ -9,7 +9,11 @@ const ROUTES = ["/", "/studio", "/studio/launch-rescue", "/studio/secure", "/stu
 const WIDTHS = [320, 375, 390, 768, 1024, 1280, 1440, 1920];
 const failures = [];
 const fail = (area, detail) => { failures.push({ area, ...detail }); };
-const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+const gpu = process.platform === "linux"
+  ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+  : ["--enable-gpu", "--ignore-gpu-blocklist"];
+const browser = await chromium.launch({ executablePath, args: gpu });
 
 // 1. Responsive matrix ---------------------------------------------------------------------------
 let pages = 0;
@@ -211,7 +215,10 @@ for (const width of WIDTHS) {
         const centre = f >= centres.length - 1 ? centres.at(-1) : centres[k] + (centres[k + 1] - centres[k]) * (f - k);
         scrollTo(0, centre - nav - (innerHeight - nav) / 2);
       }, f);
-      await page.waitForTimeout(700);
+      await page.waitForFunction(f => {
+        const chapter = document.querySelectorAll("[data-core-chapter]")[Math.round(f)];
+        return chapter.id === `core-${document.querySelector("#system").dataset.chapter}`;
+      }, f);
       seen.push(await page.evaluate(() => document.querySelector("#system").dataset.chapter));
     }
     return seen;
@@ -223,7 +230,7 @@ for (const width of WIDTHS) {
   assert.equal(before.engine, "idle", "Scene not loaded before scrolling");
   const forward = await chapters(page, [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(forward, order, "Forward scroll visits every chapter in order");
-  assert.equal(await page.evaluate(() => document.querySelector("#system").dataset.engine), "ready", "Engine ready on GPU");
+  await page.waitForFunction(() => document.querySelector("#system").dataset.engine === "ready");
   const reverse = await chapters(page, [5, 4, 3, 2, 1, 0]);
   assert.deepEqual(reverse, [...order].reverse(), "Reverse scroll returns through every chapter");
   const stage = await page.evaluate(() => { const s = document.querySelector("[data-core-stage]").getBoundingClientRect(); return { top: Math.round(s.top), nav: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height")) }; });
@@ -235,11 +242,12 @@ for (const width of WIDTHS) {
   const reduced = await chapters(p2, [0, 2, 5]);
   assert.deepEqual(reduced, ["gap", "scope", "release"]);
   await fallback.close();
-  const noGl = await chromium.launch({ args: ["--disable-webgl", "--disable-webgl2"] });
+  const noGl = await chromium.launch({ executablePath, args: ["--disable-webgl", "--disable-webgl2"] });
   const p3 = await noGl.newPage({ viewport: { width: 1280, height: 800 } });
   await p3.goto(origin + "/", { waitUntil: "load" });
   await chapters(p3, [1]);
   await p3.waitForFunction(() => document.querySelector("#system").dataset.engine === "poster");
+  await p3.locator("[data-poster='assess'] img").evaluate(img => img.decode());
   assert.equal(await p3.locator("[data-poster='assess'] img").evaluate(img => img.complete && img.naturalWidth > 0), true, "No-WebGL shows the matching chapter still");
   await noGl.close();
   console.log("System Core: deferred load, forward and reverse chapters, pinning, reduced motion and no-WebGL fallback verified");

@@ -43,17 +43,8 @@
   font-weight: var(--weight-ui);
 }
 
-.group::before {
-  width: 1.75rem;
-  height: 1px;
-  content: "";
-  background: currentColor;
-  transform-origin: left;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero::after { animation: thread-draw 1.4s var(--brand-ease) .15s both; }
-  .group::before { animation: thread-draw .8s var(--brand-ease) both; }
   @keyframes thread-draw { from { transform: scaleX(0); } }
 }
 

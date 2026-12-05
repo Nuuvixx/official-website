@@ -1,82 +1,62 @@
 import { NextResponse } from "next/server";
+import { CONTACT_EMAIL } from "@/data/contact";
+import { clientIp, createFormLimiter, readFormRequest } from "@/lib/leads/form-request";
+import { siteOrigin } from "@/lib/site-origin";
+
+const limitRequest = createFormLimiter();
+const unavailable = () => NextResponse.json(
+  { error: `Message delivery is temporarily unavailable. Please email ${CONTACT_EMAIL} directly.` },
+  { status: 503 },
+);
 
 export async function POST(request: Request) {
+  const retryAfter = limitRequest(clientIp(request));
+  if (retryAfter) {
+    return NextResponse.json({ error: "Please wait before sending another message." }, {
+      status: 429, headers: { "Retry-After": String(retryAfter) },
+    });
+  }
+
+  const parsed = await readFormRequest(request);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  }
+  const { name, email, message, honey } = parsed.body;
+  if (typeof honey === "string" && honey.trim()) return NextResponse.json({ success: true });
+
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 ||
+      typeof email !== "string" || email.trim().length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof message !== "string" || !message.trim() || message.trim().length > 5_000) {
+    return NextResponse.json({ error: "Enter a name, valid email address, and message of up to 5,000 characters." }, { status: 400 });
+  }
+
+  const token = process.env.CONTACT_FORM_TOKEN?.trim();
+  if (!token || !/^[a-f0-9]{32}$/i.test(token)) return unavailable();
+
   try {
-    const body = await request.json();
-    const { name, email, message, honey } = body;
-
-    // Honeypot check - if filled, silently succeed without sending
-    if (honey) {
-      return NextResponse.json({ success: true });
-    }
-
-    // Basic validation
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Name, email, and message are required." },
-        { status: 400 }
-      );
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    const referer = request.headers.get("referer") || "http://localhost:3000/contact";
-    const origin = request.headers.get("origin") || "http://localhost:3000";
-
-    // Forward to FormSubmit.co using secure token to keep email address private
-    const response = await fetch("https://formsubmit.co/ajax/a3c37453dab00c97742f6c64dbfdce28", {
+    const response = await fetch(`https://formsubmit.co/ajax/${token}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Referer: referer,
-        Origin: origin,
+        Referer: `${siteOrigin}/contact`,
+        Origin: siteOrigin,
       },
       body: JSON.stringify({
-        name,
-        email,
-        message,
-        _subject: `New Contact Submission from ${name} - Nuuvixx`,
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim(),
+        _subject: "New contact message for Nuuvixx",
         _template: "table",
         _captcha: "false",
       }),
+      signal: AbortSignal.timeout(5000),
+      redirect: "error",
     });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: data.message || "Failed to deliver message via mail service." },
-        { status: response.status || 500 }
-      );
-    }
-
-    if (data.success === "false" || data.success === false) {
-      if (data.message && data.message.toLowerCase().includes("activation")) {
-        return NextResponse.json({
-          success: true,
-          needsActivation: true,
-          message: data.message,
-        });
-      }
-      return NextResponse.json(
-        { error: data.message || "Failed to send message via mail service." },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json({ success: true, data });
-  } catch (error) {
-    console.error("Error in contact route:", error);
-    return NextResponse.json(
-      { error: "Internal server error. Please try again or email nuuvixx@gmail.com directly." },
-      { status: 500 }
-    );
+    const result = response.ok ? await response.json() : null;
+    if (result?.success === true || result?.success === "true") return NextResponse.json({ success: true });
+  } catch {
+    console.warn("[Contact] Delivery provider unavailable.");
   }
+  return unavailable();
 }

@@ -4,7 +4,7 @@ import PublicPage, { PublicAction, PublicSection } from "@/components/public-inf
 import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata: Metadata = pageMetadata("/about", {
-  title: "About Nuuvixx — Engineering Studio and Open Infrastructure Lab",
+  title: "About Nuuvixx | Engineering Studio and Open Infrastructure Lab",
   description: "Learn how Nuuvixx Studio and Labs approach commercial engineering and agent infrastructure.",
 });
 

@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
-
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -9,7 +7,7 @@ export async function GET(request: Request) {
     // ?title=<title>
     const title = searchParams.has('title')
       ? searchParams.get('title')?.slice(0, 100)
-      : 'Nuuvixx | Infrastructure for the machines that think';
+      : 'Intelligent software that ships';
 
     return new ImageResponse(
       (
@@ -21,32 +19,11 @@ export async function GET(request: Request) {
             flexDirection: 'column',
             alignItems: 'flex-start',
             justifyContent: 'center',
-            backgroundColor: '#04040a',
+            backgroundColor: '#17151d',
             padding: '80px',
           }}
         >
-          {/* Logo / Brand */}
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '40px' }}>
-            <div
-              style={{
-                width: '60px',
-                height: '60px',
-                borderRadius: '50%',
-                backgroundColor: '#CCFF00',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#04040a',
-                fontSize: '24px',
-                fontWeight: 'bold',
-                fontFamily: 'sans-serif',
-                marginRight: '20px'
-              }}
-            >
-              NX
-            </div>
-            <span style={{ color: '#CCFF00', fontSize: '32px', fontFamily: 'sans-serif', fontWeight: 600 }}>Nuuvixx</span>
-          </div>
+          <div style={{ display: 'flex', borderTop: '3px solid #ffbe73', paddingTop: 18, marginBottom: 45, color: '#ffbe73', fontSize: 32, fontWeight: 600 }}>Nuuvixx</div>
 
           <div
             style={{
@@ -54,10 +31,10 @@ export async function GET(request: Request) {
               fontSize: 64,
               fontFamily: 'sans-serif',
               fontWeight: 'bold',
-              color: 'white',
+              color: '#f4f0e8',
               lineHeight: 1.2,
               marginBottom: '20px',
-              maxWidth: '800px',
+              maxWidth: '1010px',
             }}
           >
             {title}
@@ -68,10 +45,10 @@ export async function GET(request: Request) {
               display: 'flex',
               fontSize: 32,
               fontFamily: 'sans-serif',
-              color: '#8A8F98',
+              color: '#cfc3d5',
             }}
           >
-            Open-source AI Infrastructure &amp; Commercial Studio
+            Software engineering studio and open agent infrastructure
           </div>
         </div>
       ),
@@ -80,9 +57,8 @@ export async function GET(request: Request) {
         height: 630,
       }
     );
-  } catch (e: unknown) {
-    const message = e instanceof Error ? e.message : 'Unknown error';
-    console.log(message);
+  } catch {
+    console.warn('[Social image] Rendering failed.');
     return new Response(`Failed to generate the image`, {
       status: 500,
     });

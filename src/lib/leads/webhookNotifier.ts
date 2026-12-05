@@ -1,4 +1,4 @@
-import { CommercialInquiryRecord } from "./types";
+import type { CommercialInquiryRecord } from "./types";
 import { signWebhookPayload } from "./security";
 
 export interface WebhookResult {
@@ -8,9 +8,9 @@ export interface WebhookResult {
   error?: string;
 }
 
-function formatPayload(webhookUrl: string, record: CommercialInquiryRecord): { body: string; headers: Record<string, string> } {
-  const isDiscord = webhookUrl.includes("discord.com/api/webhooks/");
-  const isSlack = webhookUrl.includes("hooks.slack.com/");
+function formatPayload(webhookUrl: URL, record: CommercialInquiryRecord): { body: string; headers: Record<string, string> } {
+  const isDiscord = webhookUrl.hostname === "discord.com" && webhookUrl.pathname.startsWith("/api/webhooks/");
+  const isSlack = webhookUrl.hostname === "hooks.slack.com";
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -20,6 +20,7 @@ function formatPayload(webhookUrl: string, record: CommercialInquiryRecord): { b
   if (isDiscord) {
     const discordPayload = {
       username: "Nuuvixx Commercial Desk",
+      allowed_mentions: { parse: [] },
       embeds: [
         {
           title: `New Commercial Brief: ${record.service}`,
@@ -43,7 +44,9 @@ function formatPayload(webhookUrl: string, record: CommercialInquiryRecord): { b
 
   if (isSlack) {
     const slackPayload = {
-      text: `🚨 New Nuuvixx Commercial Brief: ${record.service} from ${record.name} (${record.companyOrWebsite})`,
+      text: `New Nuuvixx commercial brief: ${record.service}`,
+      unfurl_links: false,
+      unfurl_media: false,
       blocks: [
         {
           type: "header",
@@ -56,19 +59,19 @@ function formatPayload(webhookUrl: string, record: CommercialInquiryRecord): { b
         {
           type: "section",
           fields: [
-            { type: "mrkdwn", text: `*Client:*\n${record.name}` },
-            { type: "mrkdwn", text: `*Company:*\n${record.companyOrWebsite}` },
-            { type: "mrkdwn", text: `*Email:*\n${record.email}` },
-            { type: "mrkdwn", text: `*Budget:*\n${record.budget}` },
-            { type: "mrkdwn", text: `*Ref ID:*\n\`${record.inquiryRef}\`` },
-            { type: "mrkdwn", text: `*Timeline:*\n${record.timeline}` },
+            { type: "plain_text", text: `Client:\n${record.name}` },
+            { type: "plain_text", text: `Company:\n${record.companyOrWebsite}` },
+            { type: "plain_text", text: `Email:\n${record.email}` },
+            { type: "plain_text", text: `Budget:\n${record.budget}` },
+            { type: "plain_text", text: `Ref ID:\n\`${record.inquiryRef}\`` },
+            { type: "plain_text", text: `Timeline:\n${record.timeline}` },
           ],
         },
         {
           type: "section",
           text: {
-            type: "mrkdwn",
-            text: `*Scope Description:*\n>${record.problem.slice(0, 400)}`,
+            type: "plain_text",
+            text: `Scope Description:\n${record.problem.slice(0, 400)}`,
           },
         },
       ],
@@ -116,7 +119,18 @@ export async function dispatchLeadNotification(
     return { delivered: false, attempts: 0 };
   }
 
-  const { body, headers } = formatPayload(webhookUrl, record);
+  let destination: URL;
+  try {
+    destination = new URL(webhookUrl);
+    if (destination.protocol !== "https:" || destination.username || destination.password) {
+      throw new Error("Invalid webhook destination");
+    }
+  } catch {
+    console.warn("[Webhook] Expected an HTTPS destination without embedded credentials.");
+    return { delivered: false, attempts: 0 };
+  }
+
+  const { body, headers } = formatPayload(destination, record);
 
   const secret = process.env.LEADS_WEBHOOK_SECRET;
   if (secret) {
@@ -130,17 +144,14 @@ export async function dispatchLeadNotification(
   while (attempts < maxAttempts) {
     attempts++;
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-      const response = await fetch(webhookUrl, {
+      const response = await fetch(destination, {
         method: "POST",
         headers,
         body,
-        signal: controller.signal,
+        signal: AbortSignal.timeout(4000),
+        redirect: "error",
       });
-
-      clearTimeout(timeoutId);
+      await response.body?.cancel();
 
       if (response.ok) {
         return { delivered: true, attempts, statusCode: response.status };
@@ -151,8 +162,8 @@ export async function dispatchLeadNotification(
         console.warn(`[Webhook Notification] Remote rejected with status ${response.status} (no retry). Ref: ${record.inquiryRef}`);
         return { delivered: false, attempts, statusCode: response.status };
       }
-    } catch (err: unknown) {
-      console.warn(`[Webhook Notification] Attempt ${attempts} error for ref ${record.inquiryRef}:`, (err as Error).message);
+    } catch {
+      console.warn(`[Webhook Notification] Attempt ${attempts} could not reach provider. Ref: ${record.inquiryRef}`);
     }
 
     if (attempts < maxAttempts) {

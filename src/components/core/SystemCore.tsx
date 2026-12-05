@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import type { CoreEngine } from "./core-engine";
-import { kick as kickClock, smoothScrollActive, subscribe } from "@/components/motion/conductor";
+import { kick as kickClock, smoothScrollActive, subscribe, type Frame } from "@/components/motion/conductor";
 import { CHAPTERS, LAYERS, chapterPosition, coreState, layerStatus } from "./core-timeline";
 import styles from "./system-core.module.css";
 
@@ -12,7 +12,7 @@ const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: strin
   gap: {
     title: "Most software stalls between the demo and delivery.",
     body: "A prototype can look finished and still fail at the seams: an integration that was never connected, a workflow that stops halfway, a check nobody ran.",
-    model: "Five layers, misaligned, with two connections that never reach the next layer.",
+    model: "This walkthrough follows a sample system with five misaligned layers and two incomplete connections.",
   },
   assess: {
     title: "Take it apart before changing anything.",
@@ -90,8 +90,8 @@ export default function SystemCore() {
       dirty = true;
     }
 
-    function readTarget() {
-      const stageCentre = window.scrollY + navHeight + (window.innerHeight - navHeight) / 2;
+    function readTarget(scrollY = window.scrollY, height = window.innerHeight) {
+      const stageCentre = scrollY + navHeight + (height - navHeight) / 2;
       target = chapterPosition(stageCentre, centres);
     }
 
@@ -113,6 +113,10 @@ export default function SystemCore() {
     }
 
     function paintLabels(frame: ReturnType<CoreEngine["update"]>) {
+      const progress = frame.signal.progress.toFixed(3);
+      if (root!.dataset.coreSignal !== progress) root!.dataset.coreSignal = progress;
+      const signalLayer = LAYERS[frame.signal.layer]?.id ?? "floor";
+      if (root!.dataset.signalLayer !== signalLayer) root!.dataset.signalLayer = signalLayer;
       const narrow = narrowQuery.matches;
       const stageWidth = stage.clientWidth;
       frame.anchors.forEach((anchor, i) => {
@@ -133,19 +137,23 @@ export default function SystemCore() {
 
     // Runs inside the shared conductor frame, after Lenis has moved the page, so the scene and the DOM
     // always describe the same scroll position. Returns true while the scene is still settling.
-    function tick(now: number): boolean {
+    function tick({ time: now, scrollY, viewportHeight }: Frame): boolean {
       if (!inView || document.hidden) { last = 0; return false; }
-      const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+      const dt = last ? Math.min(.3, (now - last) / 1000) : 1 / 60;
       if (last && engine) {
         sampledFrames++;
         if (dt > .026) slowFrames++;
-        if (sampledFrames >= 40) {
-          if (slowFrames > 16 && engine.pixelRatio > 1) { engine.setPixelRatio(Math.max(1, engine.pixelRatio - .25)); dirty = true; }
+        if (sampledFrames >= 12) {
+          // Reduce fill cost earlier on devices that miss most frames, including software WebGL.
+          if (slowFrames >= 8 && engine.pixelRatio > .75) {
+            engine.setPixelRatio(Math.max(.75, engine.pixelRatio - .25));
+            dirty = true;
+          }
           sampledFrames = slowFrames = 0;
         }
       }
       last = now;
-      readTarget();
+      readTarget(scrollY, viewportHeight);
       const settleProgress = reduced.matches;
       if (settleProgress) shown = Math.round(target);
       // Lenis already eases wheel input, so the scene follows it more tightly to avoid double smoothing.
@@ -170,9 +178,16 @@ export default function SystemCore() {
 
     function resize() {
       measure();
-      if (engine) engine.resize(stage.clientWidth, stage.clientHeight, narrowQuery.matches ? "narrow" : "wide");
+      fitEngine();
       dirty = true;
       kick();
+    }
+
+    function fitEngine() {
+      if (!engine) return;
+      engine.resize(stage.clientWidth, stage.clientHeight, narrowQuery.matches ? "narrow" : "wide");
+      const output = engine.signalOutputX.toFixed(4);
+      if (root!.dataset.signalExit !== output) root!.dataset.signalExit = output;
     }
 
     function pointer(event: PointerEvent) {
@@ -201,7 +216,7 @@ export default function SystemCore() {
         });
         if (disposed) { created.dispose(); return; }
         engine = created;
-        engine.resize(stage.clientWidth, stage.clientHeight, narrow ? "narrow" : "wide");
+        fitEngine();
         dirty = true;
         readTarget();
         shown = reduced.matches ? Math.round(target) : target;
@@ -228,7 +243,7 @@ export default function SystemCore() {
     readTarget();
     shown = target;
     paintDom(shown);
-    const unsubscribe = subscribe(frame => tick(frame.time));
+    const unsubscribe = subscribe(tick);
 
     const visibility = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -288,17 +303,20 @@ export default function SystemCore() {
   const initial = coreState(0);
 
   return (
-    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle" data-thread="0.5,0" data-thread-narrow="0.5,0">
+    <section ref={rootRef} className={styles.core} id="system" aria-labelledby="core-gap-title" data-chapter="gap" data-engine="idle">
       <a className={styles.skip} href="#studio-labs">Skip the walkthrough <ArrowDown size={14} aria-hidden /></a>
       <div className={styles.stage} data-core-stage>
         {/* Stills rendered from the scene, one per chapter: shown without WebGL, with Save-Data, or until the
             scene loads. Only the current chapter's still is displayed, so lazy loading fetches just that one. */}
-        {CHAPTERS.map(chapter => (
-          <picture key={chapter.id} className={styles.poster} data-poster={chapter.id}>
-            <source media="(max-width: 730px)" srcSet={`/cinema/core-${chapter.id}-mobile.webp`} width="780" height="1558" />
-            <img src={`/cinema/core-${chapter.id}-wide.webp`} width="1600" height="900" alt="" loading="lazy" decoding="async" />
-          </picture>
-        ))}
+        {CHAPTERS.map(chapter => {
+          const release = chapter.id === "release";
+          return (
+            <picture key={chapter.id} className={styles.poster} data-poster={chapter.id}>
+              <source media="(max-width: 730px)" srcSet={`/cinema/core-${chapter.id}-mobile.webp`} width={release ? 500 : 780} height={release ? 998 : 1558} />
+              <img src={`/cinema/core-${chapter.id}-wide.webp`} width={release ? 1280 : 1600} height={release ? 720 : 900} alt="" loading="lazy" decoding="async" />
+            </picture>
+          );
+        })}
         <canvas className={styles.canvas} aria-hidden="true" />
         <ul className={styles.labels} aria-hidden="true">
           {LAYERS.map((layer, i) => (
@@ -310,10 +328,8 @@ export default function SystemCore() {
         </ul>
       </div>
 
-      {/* The disclosure stays on screen. Chapter navigation is kept for keyboard and screen-reader users
-          (it marks the current chapter and jumps between them) but appears only when it receives focus. */}
+      {/* Chapter shortcuts remain available to keyboard and screen-reader users. */}
       <div className={styles.hud}>
-        <p className={styles.caption}>Illustrative model · not a client system</p>
         <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
           <ol>
             {CHAPTERS.map(chapter => (
@@ -335,7 +351,7 @@ export default function SystemCore() {
                 <p className={styles.step}><span aria-hidden>{String(i + 1).padStart(2, "0")}</span> {chapter.label}</p>
                 <Heading id={`core-${chapter.id}-title`}>{copy.title}</Heading>
                 <p>{copy.body}</p>
-                <p className={styles.model}><span>Model</span> {copy.model}</p>
+                <p className={styles.model}>{copy.model}</p>
                 {chapter.id === "assess" && (
                   <ul className={styles.layerList} aria-label="Layers reviewed in this model">
                     {LAYERS.map(layer => <li key={layer.id}><b>{layer.name}</b> {layer.role}</li>)}

@@ -5,7 +5,7 @@ import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/comp
 import styles from "@/components/public-info/public-page.module.css";
 
 export const metadata: Metadata = pageMetadata("/roadmap", {
-  title: "Roadmap — Nuuvixx Labs",
+  title: "Roadmap | Nuuvixx Labs",
   description: "Public Nuuvixx Labs work in progress and the open questions guiding future research into reliable AI agent infrastructure.",
 });
 

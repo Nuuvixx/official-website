@@ -4,7 +4,7 @@ import Link from "next/link";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
 export const metadata: Metadata = pageMetadata("/open-source", {
-  title: "Open Source — Nuuvixx",
+  title: "Open Source | Nuuvixx",
   description: "Explore public Nuuvixx repositories for agent reliability, bug triage, and developer tools.",
 });
 

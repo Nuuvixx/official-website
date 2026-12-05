@@ -8,7 +8,7 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 const service = STUDIO_SERVICES.find(s => s.slug === "trade")!;
 
 export const metadata: Metadata = pageMetadata("/studio/trade", {
-  title: "Nuuvixx Trade Intelligence — Cross-Border Shipping Document Reconciliation",
+  title: "Nuuvixx Trade Intelligence | Cross-Border Shipping Document Reconciliation",
   description: "Cross-check commercial invoices, packing lists and purchase orders to find discrepancies before customs filing.",
 });
 

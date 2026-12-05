@@ -6,7 +6,7 @@ import system from "../systems.module.css";
 import styles from "./labs.module.css";
 
 export const metadata: Metadata = pageMetadata("/labs", {
-  title: "Nuuvixx Labs — Open-Source Agent Infrastructure",
+  title: "Nuuvixx Labs | Open-Source Agent Infrastructure",
   description: "Explore Nuuvixx projects for agent execution, tool discovery, and telemetry, alongside research into agent reliability.",
 });
 

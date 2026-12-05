@@ -153,7 +153,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
     faqs: [
       {
         question: "How long does a Commerce Rescue diagnostic and fix take?",
-        answer: "Standard catalog audits and fixes are typically completed within 24 to 48 business hours once read-only access to feed URLs or storefront exports is provided."
+        answer: "We agree on timing after reviewing the catalog size, the feed issues and the access you can provide. An audit can identify the fixes and dependencies before remediation begins."
       },
       {
         question: "Do you need full store admin credentials?",
@@ -488,7 +488,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
     faqs: [
       {
         question: "Can Nuuvixx guarantee that we will win the contract?",
-        answer: "No. Winning bids depend on your pricing, past performance, and agency evaluation. Nuuvixx Bid Intelligence ensures you never miss a mandatory clause, never bid on contracts you are ineligible for, and arrive prepared with a flawless compliance matrix."
+        answer: "Awards depend on your pricing, past performance and the agency’s evaluation. We map requirements to the source documents and flag gaps and uncertainties for your team to verify before it decides whether to bid."
       },
       {
         question: "How fast can you process a tender?",

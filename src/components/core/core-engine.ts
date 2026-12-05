@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { coreState, LAYERS, seg, type CoreState } from "./core-timeline";
+import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_OUTPUT, frameCoreCamera, projectSignalOutput, setCoreViewport, type Layout } from "./core-camera";
 
 type Module = {
   x: number; z: number; sx: number; sy: number; sz: number;
@@ -15,7 +16,6 @@ const SLAB = { w: 3.6, h: .2, d: 2.4 };
 // Assembled gap (.44) clears the tallest module (.42), so nothing passes through the slab above.
 const SPACING_ASSEMBLED = .64;
 const SPACING_EXPLODED = .98;
-const FOV = 30;
 
 // Illustrative architecture. Faults are intentionally few and ordinary: a misplaced screen,
 // a missing integration, a failing service, a data job and a broken delivery path.
@@ -105,10 +105,9 @@ function glowMaterial(params: THREE.MeshStandardMaterialParameters) {
   return material;
 }
 
-export type Layout = "wide" | "narrow" | "centered";
-
 export interface CoreFrame {
   state: CoreState;
+  signal: { progress: number; layer: number; cooling: number };
   /** Per layer, in CSS pixels relative to the canvas: label anchor point (right edge, centre height). */
   anchors: { x: number; y: number; visible: boolean }[];
 }
@@ -117,6 +116,7 @@ export interface CoreEngine {
   update(f: number, pointerX?: number, pointerY?: number): CoreFrame;
   resize(width: number, height: number, layout: Layout): void;
   setPixelRatio(ratio: number): void;
+  readonly signalOutputX: number;
   readonly pixelRatio: number;
   dispose(): void;
 }
@@ -138,7 +138,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   // Direct lighting only: a PMREM environment cost ~550 ms of blocking shader work on first load.
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(FOV, 1, .1, 120);
+  const camera = new THREE.PerspectiveCamera(CORE_FOV, 1, .1, 120);
   scene.add(new THREE.HemisphereLight(0xeee8e6, 0x221e2a, 1.7));
   const key = new THREE.DirectionalLight(0xffcfa6, 1.9);
   key.position.set(5, 6, 4);
@@ -151,11 +151,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(item: T) => { disposables.push(item); return item; };
 
-  // Ground: one large plane that reaches past every edge of the stage. A shader draws a measurement
-  // grid and a few polar rings around the system, all fading with distance into transparency, so the
-  // floor dissolves into the page's own background instead of ending at a disc or the canvas edge.
+  // Keep the concentric platform local to the model. The surrounding grid runs beyond it and
+  // gradually dissolves into the shared page surface.
   const floor = new THREE.Group();
-  floor.position.y = -3.15;
+  floor.position.y = FLOOR_Y;
   const groundUniforms = { uPool: { value: .55 }, uVerify: { value: 0 } };
   const groundMaterial = track(new THREE.ShaderMaterial({
     uniforms: groundUniforms,
@@ -181,9 +180,9 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
         float r = length(vXZ);
         // Square grid, 0.9 units, fading out between r = 5 and r = 30.
         float grid = lineAt(vXZ / 0.9) * (1.0 - smoothstep(5.0, 30.0, r)) * 0.2;
-        // Polar rings close to the system only.
+        // The two engraved rings stay inside the camera's platform framing.
         float rc = r / 1.35;
-        float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(3.0, 8.5, r)) * 0.16;
+        float ring = (1.0 - min(abs(fract(rc - 0.5) - 0.5) / max(fwidth(rc), 1e-4), 1.0)) * (1.0 - smoothstep(2.75, 3.0, r)) * 0.16;
         // Warm pool of light under the system; brightens toward the handover.
         float pool = exp(-r * r / 15.0) * uPool * 0.55;
         vec3 lineColor = mix(vec3(0.62, 0.45, 0.38), vec3(0.74, 0.66, 0.92), uVerify);
@@ -201,7 +200,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = .01;  // Release ring: echoes the amber ring on the hero robot and lights only when the system is handed over.
   const ringMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffb56b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }));
-  const ring = new THREE.Mesh(track(new THREE.RingGeometry(1.94, 2, 128)), ringMaterial);
+  const ring = new THREE.Mesh(track(new THREE.RingGeometry(RELEASE_RING_RADIUS - .06, RELEASE_RING_RADIUS, 128)), ringMaterial);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = .02;
   floor.add(ground, shadow, ring);
@@ -261,6 +260,20 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   conduits.frustumCulled = false;
   root.add(conduits);
 
+  // The travelling light follows ports on the real moving layers. Two inexpensive draw calls
+  // reuse the same short trail and emitter for the entire scroll-through.
+  const signalPoints = Array.from({ length: 14 }, () => new THREE.Vector3());
+  const signalLayers = [-1, -1, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, -1, -1];
+  const trailGeometry = track(new THREE.BufferGeometry());
+  const trailPosition = new THREE.BufferAttribute(new Float32Array(9), 3).setUsage(THREE.DynamicDrawUsage);
+  trailGeometry.setAttribute("position", trailPosition);
+  const trailMaterial = track(new THREE.LineBasicMaterial({ color: 0xffaf6b, transparent: true, opacity: .66, depthWrite: false, toneMapped: false }));
+  const trail = new THREE.Line(trailGeometry, trailMaterial);
+  trail.frustumCulled = false;
+  const emitterMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffd49a, toneMapped: false }));
+  const emitter = new THREE.Mesh(track(new THREE.SphereGeometry(.055, 10, 8)), emitterMaterial);
+  scene.add(trail, emitter);
+
   // Scanner: a world-fixed sheet the system rotates through.
   const scanMaterial = track(new THREE.MeshBasicMaterial({
     color: 0xffffff, alphaMap: track(scanTexture()), transparent: true, opacity: 0,
@@ -276,6 +289,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   let width = 1;
   let height = 1;
   let layout: Layout = "wide";
+  let outputX = .65;
   const projected = new THREE.Vector3();
   const corner = new THREE.Vector3();
 
@@ -283,6 +297,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
 
   function update(f: number, pointerX = 0, pointerY = 0): CoreFrame {
     const state = coreState(f);
+    const cursor = seg(f, 0, 1.65) * 5 + seg(f, 2.1, 2.95) * 4 + seg(f, 2.95, 4.05) * 2 + seg(f, 4.05, 5) * 2;
+    const at = Math.min(12, Math.floor(cursor));
+    const blend = cursor - at;
+    const cooling = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
+    const signalLayer = signalLayers[Math.round(cursor)];
     const spacing = SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * state.explode;
     root.rotation.y = state.yaw + pointerX * .08;
 
@@ -339,6 +358,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       layer.glow.needsUpdate = true;
 
       color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, verified).lerp(EDGE_RELEASE, state.release);
+      if (signalLayer === i) color.lerp(tint.copy(AMBER).lerp(LAVENDER, cooling), .48);
       layer.edgeMaterial.color.copy(color);
       layer.edgeMaterial.opacity = .45 + .35 * Math.max(flash, state.release);
     });
@@ -389,7 +409,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     }
     groundUniforms.uPool.value = .55 + .45 * state.release;
     // Light follows the story: the rim cools to lavender while verifying, the key warms at handover.
-    const verifyLight = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
+    const verifyLight = cooling;
     groundUniforms.uVerify.value = verifyLight * .6;
     rim.intensity = 2.1 + .9 * verifyLight;
     key.intensity = 1.9 + .45 * state.release;
@@ -397,14 +417,25 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
 
-    // Camera: orbit elevation and distance from the timeline, fitted to narrow viewports.
-    const aspect = width / height;
-    const halfFov = THREE.MathUtils.degToRad(FOV / 2);
-    const neededWidth = layout === "wide" ? 5 : layout === "narrow" ? 8.2 : 5.4;
-    const distance = Math.max(state.distance, neededWidth / (2 * Math.tan(halfFov) * aspect));
-    const elevation = state.elevation + pointerY * .05;
-    camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance);
-    camera.lookAt(0, -.42, 0);
+    signalPoints[0].set(-1.66, FLOOR_Y + .025, .98);
+    for (let i = 2; i < 12; i++) {
+      const socket = i <= 6 ? 1 : -1;
+      signalPoints[i].set(socket * 1.55, .04, socket * -1.02).applyMatrix4(layers[signalLayers[i]].group.matrixWorld);
+    }
+    signalPoints[1].copy(signalPoints[2]).setY(FLOOR_Y + .025);
+    signalPoints[12].copy(signalPoints[11]).setY(FLOOR_Y + .025);
+    signalPoints[13].set(...SIGNAL_OUTPUT);
+    emitter.position.lerpVectors(signalPoints[at], signalPoints[at + 1], blend);
+    const from = signalPoints[Math.max(0, at - 1)];
+    const through = signalPoints[at];
+    trailPosition.setXYZ(0, from.x, from.y, from.z);
+    trailPosition.setXYZ(1, through.x, through.y, through.z);
+    trailPosition.setXYZ(2, emitter.position.x, emitter.position.y, emitter.position.z);
+    trailPosition.needsUpdate = true;
+    trailMaterial.color.copy(AMBER).lerp(LAVENDER, cooling);
+    emitterMaterial.color.copy(IVORY).lerp(LAVENDER, cooling);
+
+    frameCoreCamera(camera, state, layout, pointerY);
     renderer.render(scene, camera);
 
     // Label anchors: the right-most projected corner of each layer, at the layer's centre height.
@@ -417,7 +448,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       projected.set(0, 0, 0).applyMatrix4(layer.group.matrixWorld).project(camera);
       return { x: (maxX + 1) / 2 * width, y: (1 - projected.y) / 2 * height, visible: projected.z < 1 };
     });
-    return { state, anchors };
+    return { state, anchors, signal: { progress: cursor / 13, layer: signalLayer, cooling } };
   }
 
   function resize(w: number, h: number, nextLayout: Layout) {
@@ -425,12 +456,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     height = Math.max(1, h);
     layout = nextLayout;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    // Shift the optical centre so the object sits beside (wide) or above (narrow) the chapter text.
-    if (layout === "wide") camera.setViewOffset(width, height, -width * .15, 0, width, height);
-    else if (layout === "narrow") camera.setViewOffset(width, height, width * .07, height * .25, width, height);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    setCoreViewport(camera, width, height, layout);
+    frameCoreCamera(camera, coreState(5), layout, 0);
+    camera.updateMatrixWorld();
+    outputX = (projectSignalOutput(camera).x + 1) / 2;
   }
 
   // Compile shaders without blocking where KHR_parallel_shader_compile is available.
@@ -442,6 +471,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   return {
     update,
     resize,
+    get signalOutputX() { return outputX; },
     get pixelRatio() { return pixelRatio; },
     setPixelRatio(ratio: number) {
       pixelRatio = ratio;

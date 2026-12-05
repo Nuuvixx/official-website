@@ -7,7 +7,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const origin = process.env.NUUVIXX_TEST_ORIGIN || "http://127.0.0.1:3002";
-const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+const gpu = process.platform === "linux" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist"];
+const browser = await chromium.launch({ executablePath, args: gpu });
 const report = {};
 const settle = page => page.evaluate(() => new Promise(resolve => {
   // Wait until the conductor has gone quiet (no scroll change for 6 frames).
@@ -15,26 +17,33 @@ const settle = page => page.evaluate(() => new Promise(resolve => {
   const step = () => { if (scrollY === last && !document.documentElement.hasAttribute("data-scrolling")) still++; else { still = 0; last = scrollY; } if (still > 6) resolve(); else requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }));
-const closingAt = (page, fraction) => page.evaluate(async progress => {
-  const section = document.querySelector("section[aria-labelledby='closing-heading']");
-  const top = section.getBoundingClientRect().top + scrollY;
-  // p = (scrollY + innerHeight - top) / height
-  window.scrollTo(0, top - innerHeight + section.offsetHeight * progress);
-  await new Promise(resolve => setTimeout(resolve, 1700)); // state transitions are 1.1–1.6s
-  const plate = section.querySelector("[data-closing-scene] > div");
-  // E7.1: the gate light is a set of registered windows onto the artwork: ring arcs, then the path.
-  const path = section.querySelector("[data-path='2']");
-  const ring = section.querySelector("[data-arc='0']");
-  const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
-  return {
-    p: Number(getComputedStyle(section).getPropertyValue("--p")),
-    state: section.dataset.state,
-    plate: getComputedStyle(plate).transform,
-    beam: Number(getComputedStyle(path).opacity),
-    ring: Number(getComputedStyle(ring).opacity),
-    inquiryInView: inquiry.top >= 0 && inquiry.bottom <= innerHeight,
-  };
-}, fraction);
+const closingAt = async (page, fraction) => {
+  await page.evaluate(progress => {
+    const section = document.querySelector("section[aria-labelledby='closing-heading']");
+    const top = section.getBoundingClientRect().top + scrollY;
+    // p = (scrollY + innerHeight - top) / height
+    window.scrollTo(0, top - innerHeight + section.offsetHeight * progress);
+  }, fraction);
+  await page.waitForFunction(progress => {
+    const section = document.querySelector("[aria-labelledby=closing-heading]");
+    return Math.abs(Number(getComputedStyle(section).getPropertyValue("--p")) - progress) < .003;
+  }, fraction);
+  return page.evaluate(() => {
+    const section = document.querySelector("[aria-labelledby=closing-heading]");
+    const plate = section.querySelector("[data-closing-scene] > div");
+    const path = section.querySelector("[data-portal-road]");
+    const ring = section.querySelector("[data-portal-rim]");
+    const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
+    return {
+      p: Number(getComputedStyle(section).getPropertyValue("--p")),
+      state: section.dataset.state,
+      plate: getComputedStyle(plate).transform,
+      road: 1 - parseFloat(getComputedStyle(path).strokeDashoffset.replace(/^calc\(/, "")),
+      ring: Number(getComputedStyle(ring).opacity),
+      inquiryInView: inquiry.top >= 0 && inquiry.bottom <= innerHeight,
+    };
+  });
+};
 
 try {
   // 1. Desktop, motion allowed.
@@ -44,10 +53,10 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForFunction(() => document.documentElement.dataset.smoothScroll === "on" && document.querySelector("[data-thread-svg][data-ready]"));
-    const thread = page.locator("[data-thread-svg]");
-    const strands = await thread.locator("path").count();
-    assert.ok(strands >= 4, `thread has ${strands} paths`);
+    await page.waitForFunction(() => document.documentElement.dataset.smoothScroll === "on" && document.querySelector("[data-signal-clock][data-ready]"));
+    const thread = page.locator("[data-signal-clock]");
+    const strands = await page.locator("[data-signal-run]").count();
+    assert.equal(strands, 3, "Studio, Labs and Workbench have separate registered runs");
     const progress = async () => Number(await thread.getAttribute("data-progress"));
     const lit = () => page.locator("[data-thread-node][data-lit]").count();
 
@@ -90,13 +99,13 @@ try {
 
     // Closing scene: distinct states forward, the same states in reverse, inquiry always readable.
     const forward = [];
-    for (const fraction of [.12, .45, .75, .95]) forward.push(await closingAt(page, fraction));
-    assert.deepEqual(forward.map(s => s.state), ["emerging", "igniting", "lit", "settled"]);
-    assert.ok(forward[0].ring < forward[1].ring && forward[2].beam < forward[3].beam && forward[0].beam === 0, "the ring lights, then the light reaches down the path");
+    for (const fraction of [.12, .60, .78, .95]) forward.push(await closingAt(page, fraction));
+    assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "settled"]);
+    assert.ok(forward[0].road < forward[1].road && forward[1].road < 1 && forward[1].ring === 0 && forward[2].road === 1 && forward[2].ring > 0, "the road reaches the portal before the rim illuminates");
     assert.equal(new Set(forward.map(s => s.plate)).size, 4, "the camera position differs in every state");
     const reverse = [];
-    for (const fraction of [.75, .45, .12]) reverse.push(await closingAt(page, fraction));
-    assert.deepEqual(reverse.map(s => s.state), ["lit", "igniting", "emerging"]);
+    for (const fraction of [.78, .60, .12]) reverse.push(await closingAt(page, fraction));
+    assert.deepEqual(reverse.map(s => s.state), ["igniting", "arriving", "emerging"]);
     assert.deepEqual(reverse.map(s => s.plate), [forward[2].plate, forward[1].plate, forward[0].plate], "reverse scrolling replays the same camera");
     assert.ok([...forward, ...reverse].filter(s => s.p > .5).every(s => s.inquiryInView), "the project inquiry stays on screen once the scene is pinned");
 
@@ -141,16 +150,16 @@ try {
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForSelector("[data-thread-svg][data-ready]");
+    await page.waitForSelector("[data-signal-clock][data-ready]", { state: "attached" });
     const state = await page.evaluate(() => {
       const section = document.querySelector("section[aria-labelledby='closing-heading']");
       return {
         smooth: document.documentElement.dataset.smoothScroll,
-        progress: Number(document.querySelector("[data-thread-svg]").dataset.progress),
+        progress: Number(document.querySelector("[data-signal-clock]").dataset.progress),
         lit: document.querySelectorAll("[data-thread-node][data-lit]").length,
         nodes: document.querySelectorAll("[data-thread-node]").length,
         stage: getComputedStyle(section.firstElementChild).position,
-        beam: Number(getComputedStyle(section.querySelector("[data-path='2']")).opacity),
+        rim: Number(getComputedStyle(section.querySelector("[data-portal-rim]")).opacity),
         plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
         animations: document.getAnimations().filter(a => a.playState === "running").length,
       };
@@ -159,7 +168,7 @@ try {
     assert.equal(state.progress, 1);
     assert.equal(state.lit, state.nodes);
     assert.equal(state.stage, "relative");
-    assert.equal(state.beam, .85);
+    assert.equal(state.rim, .92);
     assert.equal(state.plate, "none");
     assert.equal(state.animations, 0);
     report.reducedMotion = state;
@@ -172,15 +181,15 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    await page.waitForSelector("[data-thread-svg][data-ready]");
+    await page.waitForSelector("[data-signal-clock][data-ready]", { state: "attached" });
     const state = await page.evaluate(() => ({
       smooth: document.documentElement.dataset.smoothScroll,
       overflow: document.documentElement.scrollWidth > innerWidth,
-      strands: document.querySelectorAll("[data-thread-svg] path").length,
+      strands: document.querySelectorAll("[data-signal-run]").length,
     }));
     assert.equal(state.smooth, "off");
     assert.equal(state.overflow, false);
-    assert.ok(state.strands >= 4);
+    assert.equal(state.strands, 3);
     const closing = await closingAt(page, .95);
     assert.equal(closing.state, "settled");
     assert.ok(closing.inquiryInView);

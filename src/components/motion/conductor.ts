@@ -116,6 +116,7 @@ function paintScenes(scrollY: number, viewport: number) {
 
 function loop(time: number) {
   raf = 0;
+  if (document.hidden) { last = 0; return; }
   const dt = last ? Math.min(.1, (time - last) / 1000) : 1 / 60;
   last = time;
   lenis?.raf(time);
@@ -139,7 +140,7 @@ function loop(time: number) {
 }
 
 export function kick() {
-  if (!raf && typeof window !== "undefined") raf = requestAnimationFrame(loop);
+  if (!raf && typeof window !== "undefined" && !document.hidden) raf = requestAnimationFrame(loop);
 }
 
 export function subscribe(subscriber: Subscriber) {

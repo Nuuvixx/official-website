@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import NavigationBar from "@/components/layout/NavigationBar";
@@ -12,11 +12,11 @@ import HashHistory from "@/components/layout/HashHistory";
 import { siteOrigin } from "@/lib/site-origin";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
-// Accent italic for a few words per page. Self-hosted by next/font at build time (SIL OFL 1.1).
-const accent = Instrument_Serif({
+// Keep the approved accent typeface available to offline and production builds (SIL OFL 1.1).
+const accent = localFont({
+  src: "./fonts/instrument-serif.woff2",
   weight: "400",
   style: "italic",
-  subsets: ["latin"],
   display: "swap",
   variable: "--font-instrument-serif",
 });
@@ -26,8 +26,8 @@ const description = "Nuuvixx Studio rescues, secures and launches unfinished or 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: {
-    default: "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
-    template: "%s — Nuuvixx",
+    default: "Nuuvixx | Intelligent software that ships",
+    template: "%s | Nuuvixx",
   },
   description,
   applicationName: "Nuuvixx",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Nuuvixx",
     locale: "en_US",
-    title: "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
+    title: "Nuuvixx | Software Engineering Studio & Open Agent Infrastructure",
     description,
     images: [{ url: "/api/og", width: 1200, height: 630, alt: "Nuuvixx" }],
   },

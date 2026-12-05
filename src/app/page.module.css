@@ -102,7 +102,6 @@
 .scene,
 .scene picture,
 .scene img,
-.sceneLight,
 .hero::before {
   position: absolute;
   inset: 0;
@@ -111,23 +110,29 @@
 }
 
 .scene { z-index: -2; overflow: hidden; }
-.scene img { object-fit: cover; object-position: 55% 42%; }
-.sceneLight {
-  inset: auto;
-  left: 67.2%;
-  top: 53%;
-  width: 1px;
-  height: 1px;
-}
-.sceneLight::after {
-  content: "";
+.scene { --hero-x: .55; --hero-y: .42; --hero-ratio: 1.5; container-type: size; }
+.scene img { object-fit: cover; object-position: calc(var(--hero-x) * 100%) calc(var(--hero-y) * 100%); }
+.heroArtwork {
+  --art-width: max(100cqw, calc(100cqh * var(--hero-ratio)));
+  --art-height: calc(var(--art-width) / var(--hero-ratio));
   position: absolute;
-  left: -18rem;
-  top: -14rem;
-  width: 36rem;
-  height: 28rem;
-  background: radial-gradient(closest-side, #ffc08b40, transparent);
-  mix-blend-mode: screen;
+  left: calc((100cqw - var(--art-width)) * var(--hero-x));
+  top: calc((100cqh - var(--art-height)) * var(--hero-y));
+  width: var(--art-width);
+  height: var(--art-height);
+  pointer-events: none;
+}
+.heroArtwork svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.heroArtwork .heroSignalNarrow { display: none; }
+.antennaBeacon { fill: #ffe2a7; filter: drop-shadow(0 0 5px #ff9b52); }
+.antennaRoute {
+  fill: none;
+  stroke: #ffbb83;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: .72;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - clamp(0, var(--p, 0) * 2.6, 1));
 }
 
 .hero::before {
@@ -187,7 +192,6 @@
       scale(calc(1.04 + var(--p, 0) * .06));
     opacity: calc(1 - var(--p, 0) * .6);
   }
-  .sceneLight::after { transform: translate3d(calc(var(--pointer-x, 0) * 26px), calc(var(--pointer-y, 0) * 16px), 0); }
 
   /* One authored entrance: each headline line rises out of its own mask. */
   .line > span { animation: line-rise 1s var(--brand-ease) both; }
@@ -203,10 +207,16 @@
 
 /* ---------- Acts IV and V: Studio and Labs ---------- */
 
+.studioGround {
+  background:
+    radial-gradient(ellipse 86% 34% at 62% 58%, #2b2028c2, transparent 76%),
+    linear-gradient(#13151d, #18161e 28%, #1a1820 57%, var(--surface-1) 82%, transparent);
+}
+
 .divisions {
   position: relative;
   isolation: isolate;
-  padding-top: clamp(5rem, 10vw, 9rem);
+  padding-top: clamp(3.5rem, 7vw, 6rem);
 }
 
 .divisions::before {
@@ -240,9 +250,9 @@
 .index li::before {
   content: "";
   position: absolute;
-  left: -1.8%;
+  left: calc(var(--signal-reach, 13px) * -1);
   top: 50%;
-  width: 1.8%;
+  width: var(--signal-reach, 13px);
   height: 1px;
   background: var(--brand-signal);
   transform: scaleX(0);
@@ -388,7 +398,7 @@
   border-radius: 50%;
   transition: background-color var(--dur-slow) ease, box-shadow var(--dur-slow) ease;
 }
-.specimens li[data-lit] .specimenStatus::before { background: var(--brand-lavender); box-shadow: 0 0 .6rem #c5b1e9aa; }
+.specimens li[data-lit] .specimenStatus::before { background: var(--brand-lavender); }
 
 /* ---------- Act VI: evidence ---------- */
 
@@ -506,6 +516,7 @@
  * state at p = .9, before the pin releases, then scrolls into the footer as ordinary content.
  */
 .closing {
+  --road-entry: .55;
   position: relative;
   height: 150vh;
   min-height: 56rem;
@@ -539,7 +550,7 @@
   pointer-events: none;
 }
 .closingStage::before { top: 0; height: 18%; background: linear-gradient(#121016, transparent); }
-.closingStage::after { bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, #0e0e13cc 62%, #0e0e13); }
+.closingStage::after { bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-footer) 80%, transparent) 62%, var(--surface-footer)); }
 
 /* Camera plate. --ox/--oy is the artwork's crop focus; the gate box below uses the same numbers to
    reproduce object-fit: cover exactly, so registered light stays on the painted portal at any size. */
@@ -572,102 +583,40 @@
   pointer-events: none;
 }
 
-/* A window onto the same artwork, brightened. --l/--t/--w/--h are percentages of the artwork, measured
-   from its pixels: ring centre (57.75%, 55%), base light (58.5%, 62.5%), path down to (61%, 76%). */
-.lit {
-  position: absolute;
-  left: calc(var(--l) * 1%);
-  top: calc(var(--t) * 1%);
-  width: calc(var(--w) * 1%);
-  height: calc(var(--h) * 1%);
-  background-repeat: no-repeat;
-  background-size: calc(10000% / var(--w)) calc(10000% / var(--h));
-  background-position: calc(var(--l) / (100 - var(--w)) * 100%) calc(var(--t) / (100 - var(--h)) * 100%);
-  filter: brightness(1.9) saturate(1.3);
-  opacity: 0;
-  will-change: opacity;
-  mask-composite: intersect;
+/* Art-relative registration. Light reaches the landing before the structural rim responds. */
+.gate {
+  --road: clamp(0, (var(--p, 1) - var(--road-entry)) / (.68 - var(--road-entry)), 1);
+  --feed: clamp(0, (var(--p, 1) - .68) / .05, 1);
+  --rim: clamp(0, (var(--p, 1) - .73) / .16, 1);
 }
-/* The artwork is requested for these windows only once the visitor reaches the section. */
-.closing[data-entered] .lit { background-image: url("/cinema/horizon-wide.webp"); }
-
-.aperture {
-  --l: 50.5; --t: 46.5; --w: 14.5; --h: 17.5;
-  mask-image: radial-gradient(closest-side, #000 0 52%, transparent 80%);
-  opacity: calc(clamp(0, (var(--p, 0) - .6) * 5, 1) * .8);
+.portalRoad, .portalFeed, .portalRim { stroke-dasharray: 1 1; }
+.portalRoad {
+  stroke: #ffb77f;
+  stroke-width: 2.1;
+  stroke-dashoffset: calc(1 - var(--road));
+  opacity: calc(var(--road) * (.82 - var(--rim) * .49));
 }
-
-/* Six pairs of arcs around the painted ring, climbing both sides from its lit base to the top. */
-.arc {
-  --l: 49.5; --t: 44.5; --w: 16.5; --h: 21;
-  --a: calc(var(--k) * 30deg);
-  --b: calc(var(--k) * 30deg + 30deg);
-  mask-image:
-    radial-gradient(closest-side, transparent 71%, #000 80%, #000 90%, transparent 99%),
-    conic-gradient(transparent 0deg,
-      transparent calc(180deg - var(--b) - 6deg), #000 calc(180deg - var(--b) + 4deg),
-      #000 calc(180deg - var(--a) - 4deg), transparent calc(180deg - var(--a) + 6deg),
-      transparent calc(180deg + var(--a) - 6deg), #000 calc(180deg + var(--a) + 4deg),
-      #000 calc(180deg + var(--b) - 4deg), transparent calc(180deg + var(--b) + 6deg));
-  opacity: calc(clamp(0, (var(--p, 0) - (.4 + var(--k) * .045)) * 9, 1) * .95);
+.portalFeed {
+  stroke: #ffbc80;
+  stroke-width: 2.4;
+  stroke-dashoffset: calc(1 - var(--feed));
+  opacity: calc(var(--feed) * .78);
 }
-.arc[data-arc="0"] {
-  --k: 0;
-  mask-image:
-    radial-gradient(closest-side, transparent 71%, #000 80%, #000 90%, transparent 99%),
-    conic-gradient(transparent 0 146deg, #000 154deg 206deg, transparent 214deg);
+.portalRim {
+  stroke: #ffca93;
+  stroke-width: 2.6;
+  stroke-dashoffset: calc(1 - var(--rim));
+  opacity: calc(var(--rim) * .92);
 }
-.arc[data-arc="1"] { --k: 1; }
-.arc[data-arc="2"] { --k: 2; }
-.arc[data-arc="3"] { --k: 3; }
-.arc[data-arc="4"] { --k: 4; }
-.arc[data-arc="5"] { --k: 5; }
-
-/* Then the light runs down the painted path toward the visitor, in three steps. */
-.path {
-  --l: 55.5; --t: 60.5; --w: 9.5; --h: 17.5;
-  opacity: calc(clamp(0, (var(--p, 0) - (.7 + var(--k) * .05)) * 10, 1) * .85);
-}
-.path[data-path="0"] { --k: 0; mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 32%, transparent 42%), linear-gradient(90deg, transparent, #000 30%, #000 75%, transparent); }
-.path[data-path="1"] { --k: 1; mask-image: linear-gradient(180deg, transparent 26%, #000 36%, #000 64%, transparent 74%), linear-gradient(90deg, transparent, #000 30%, #000 75%, transparent); }
-.path[data-path="2"] { --k: 2; mask-image: linear-gradient(180deg, transparent 58%, #000 68%, #000 94%, transparent 100%), linear-gradient(90deg, transparent, #000 30%, #000 75%, transparent); }
-
-/* The horizon answers the gate: a warm band along the painted horizon line, never a disc. */
 .horizonLight {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 40%, #ffb77326 52%, #ed906d14 60%, transparent 70%);
-  opacity: calc(clamp(0, (var(--p, 1) - .55) * 3, 1));
-  will-change: opacity;
+  opacity: clamp(0, (var(--rim) - .24) / .76, 1);
 }
 
-.haze {
-  position: absolute;
-  left: -6%;
-  width: 112%;
-  pointer-events: none;
-  will-change: transform;
-}
-.hazeFar { top: 44%; height: 22%; background: radial-gradient(ellipse 50% 50% at 50% 50%, #e8c3b01f, transparent 70%); }
-.hazeNear { top: 62%; height: 26%; background: radial-gradient(ellipse 45% 50% at 40% 50%, #f1d3c21a, transparent 70%); }
-
-.ridge {
-  position: absolute;
-  left: -3%;
-  bottom: -1px;
-  width: 106%;
-  height: 28%;
-  fill: #0e0e13;
-  will-change: transform;
-}
-
-/* Emergence: the landscape rises out of the dark page as the section arrives. */
 .veil {
   position: absolute;
   inset: 0;
   background: #121016;
   opacity: clamp(0, .72 - var(--p, 1) * 2.4, .72);
-  will-change: opacity;
 }
 
 .closingFrame {
@@ -693,9 +642,6 @@
 }
 .devPath:hover { color: #efe4fb; text-decoration: underline; }
 
-/* The scene ends in the footer's colour, so the footer needs no rule of its own on the homepage. */
-:global(body:has([data-closing-scene]) > footer) { border-top-color: transparent; }
-
 @media (prefers-reduced-motion: no-preference) {
   /* Camera: a slight settle toward the gate that completes at p = .9 and then holds still. */
   .plate {
@@ -703,20 +649,21 @@
       translate3d(0, calc((1 - min(var(--p, 1) / .9, 1)) * 2%), 0)
       scale(calc(1 + (1 - min(var(--p, 1) / .9, 1)) * .045));
   }
-  .ridge { transform: translate3d(0, calc((1 - min(var(--p, 1) / .9, 1)) * 26%), 0); }
-  .hazeFar { transform: translate3d(calc(min(var(--p, 1) / .9, 1) * -2%), calc((1 - min(var(--p, 1) / .9, 1)) * 20%), 0); }
-  .hazeNear { transform: translate3d(calc(min(var(--p, 1) / .9, 1) * 2.5%), calc((1 - min(var(--p, 1) / .9, 1)) * 40%), 0); }
+}
+
+/* Keep the ground-level route in the crop when the landscape is much wider than the viewport. */
+@media (min-aspect-ratio: 23 / 10) {
+  .closing { --road-entry: .60; }
+  .plate { --oy: .64; }
 }
 
 /* Reduced motion: no pinning and no scroll-linked camera; the scene is shown in its settled state. */
 @media (prefers-reduced-motion: reduce) {
   .closing { height: auto; min-height: 0; }
   .closingStage { position: relative; top: 0; height: auto; min-height: 40rem; }
-  .closing .aperture { opacity: .8; }
-  .closing .arc { opacity: .95; }
-  .closing .path { opacity: .85; }
-  .closing .horizonLight { opacity: 1; }
   .closing .veil { opacity: 0; }
+  .closing .gate { --road: 1; --feed: 1; --rim: 1; }
+  .antennaRoute { display: none; }
 }
 /* ---------- Responsive ---------- */
 
@@ -755,9 +702,9 @@
     bottom: 2.5rem;
     mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 88%, transparent 100%);
   }
-  .scene img { object-position: 64% 49%; }
-  .sceneLight { left: 70%; top: 47%; }
-  .sceneLight::after { display: none; }
+  .scene { --hero-x: .64; --hero-y: .49; --hero-ratio: calc(640 / 784); }
+  .heroArtwork .heroSignalWide { display: none; }
+  .heroArtwork .heroSignalNarrow { display: block; }
   .hero::before {
     background:
       linear-gradient(0deg, #13151d 0%, #13141ae0 8%, transparent 30%),
@@ -765,7 +712,6 @@
   }
   .lede { max-width: 34ch; }
   .cue { justify-content: center; grid-row: 3; }
-  .index li::before { left: -3%; width: 3%; }
   .index a { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; padding-block: 1.15rem; }
   .indexNumber { display: none; }
   .indexName { grid-column: 1; grid-row: 1; }
@@ -785,5 +731,4 @@
   .closingStage { min-height: 38rem; }
   /* Portrait crop: keep the painted portal centred. */
   .plate { --ox: .616; --oy: .6; }
-  .ridge { height: 20%; }
 }

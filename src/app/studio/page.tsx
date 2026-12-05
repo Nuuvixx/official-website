@@ -8,7 +8,7 @@ import system from "../systems.module.css";
 import styles from "./studio-index.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio", {
-  title: "Nuuvixx Studio — Software Rescue, Security Reviews & Launch Engineering",
+  title: "Nuuvixx Studio | Software Rescue, Security Reviews & Launch Engineering",
   description: "Scoped engineering for launch blockers, application security, commerce systems, trade and tender workflows, and creative production.",
 });
 

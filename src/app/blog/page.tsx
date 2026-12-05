@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
 export const metadata: Metadata = pageMetadata("/blog", {
-  title: "Blog & Dispatch — Nuuvixx",
+  title: "Blog & Dispatch | Nuuvixx",
   description: "Engineering writing, project documentation and research notes from Nuuvixx Studio and Nuuvixx Labs.",
 });
 

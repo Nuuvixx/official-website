@@ -8,7 +8,7 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 const service = STUDIO_SERVICES.find(s => s.slug === "bids")!;
 
 export const metadata: Metadata = pageMetadata("/studio/bids", {
-  title: "Nuuvixx Bid Intelligence — Tender Parsing & Qualification Briefs for Suppliers",
+  title: "Nuuvixx Bid Intelligence | Tender Parsing & Qualification Briefs for Suppliers",
   description: "Extract mandatory qualification clauses, submission deadlines and compliance matrices from long tender documents.",
 });
 

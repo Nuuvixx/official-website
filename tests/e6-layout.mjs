@@ -75,15 +75,15 @@ try {
     const camera = element.firstElementChild;
     const matrix = new DOMMatrix(getComputedStyle(camera).transform);
     // Illumination: total opacity of the registered gate light (ring arcs, aperture, path, horizon).
-    const dawn = [...element.querySelectorAll("[data-closing-gate] > *")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
+    const dawn = [...element.querySelectorAll("[data-portal-road], [data-portal-rim], [data-portal-reflection]")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
     const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
     return { scale: +matrix.a.toFixed(4), dawn: +dawn.toFixed(3), inquiryVisible: inquiry.top >= 0 && inquiry.bottom <= innerHeight };
   }, fraction);
 
   const start = await measureApproach(.05);
-  const approach = await measureApproach(.66);
+  const approach = await measureApproach(.76);
   const settled = await measureApproach(1);
-  const reverse = await measureApproach(.66);
+  const reverse = await measureApproach(.76);
   // The camera settles (pulls back toward the gate) while the horizon brightens, and it is reversible.
   assert.ok(start.scale > approach.scale && approach.scale > settled.scale && settled.scale >= 1);
   assert.ok(start.dawn < approach.dawn && approach.dawn < settled.dawn);

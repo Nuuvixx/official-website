@@ -12,7 +12,7 @@ import styles from "@/components/studio/service-page.module.css";
 import work from "./work.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio/work", {
-  title: "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
+  title: "Proof of Work & Interactive Engineering Demos | Nuuvixx Studio",
   description: "Try sample engineering workflows for product feeds, application security, creative production, trade reconciliation and tender review, and open the full Commerce Rescue workbench.",
 });
 

@@ -177,7 +177,7 @@ export default function NavigationBar() {
         <div className={styles.end}>
           <button type="button" className={styles.search} onClick={openSearch} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K">
             <MagnifyingGlass size={17} aria-hidden />
-            <kbd aria-hidden>Ctrl K</kbd>
+            <span className={styles.searchLabel}>Search</span>
           </button>
           <Link href={INQUIRY.href} className={styles.inquiry} aria-current={current(INQUIRY.href)}>
             {INQUIRY.label} <ArrowUpRight size={15} aria-hidden />

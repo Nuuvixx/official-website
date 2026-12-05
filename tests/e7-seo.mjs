@@ -29,6 +29,8 @@ for (const route of routes) {
   results.push({ route, status: response.status, title, description, canonical, ogImage, robots, h1, types: jsonLd.map(item => item["@type"]) });
 
   assert.equal(response.status, 200, route);
+  assert.doesNotMatch(title, /—/, `${route} title has an em dash`);
+  assert.doesNotMatch(description, /—/, `${route} description has an em dash`);
   assert.equal(h1, 1, `${route} has ${h1} h1 elements in server HTML`);
   assert.ok(title && title.length >= 15 && title.length <= 90, `${route} title length ${title?.length}`);
   assert.ok(description && description.length >= 70 && description.length <= 200, `${route} description length ${description?.length}`);
