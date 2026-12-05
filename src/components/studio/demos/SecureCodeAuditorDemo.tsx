@@ -134,7 +134,7 @@ const { error } = await supabase.from("projects").delete().eq("id", projectId).e
               <div className={`${styles.issueCard} ${styles.issueCardPass}`}>
                 <div className={styles.issueHeader}>
                   <span className={`${styles.issueTag} ${styles.tagPass}`}>Remediation Blueprint Delivered</span>
-                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "#00e676" }}>Nuuvixx Secure Report</span>
+                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--brand-success)" }}>Nuuvixx Secure Report</span>
                 </div>
                 <div className={styles.issueTitle}>Ready-to-Merge PR and Action Checklist Generated</div>
                 <div className={styles.issueDetails}>

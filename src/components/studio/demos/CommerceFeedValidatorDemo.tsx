@@ -139,7 +139,7 @@ export default function CommerceFeedValidatorDemo() {
               <div className={`${styles.issueCard} ${styles.issueCardPass}`}>
                 <div className={styles.issueHeader}>
                   <span className={`${styles.issueTag} ${styles.tagPass}`}>Nuuvixx Remediation Solution</span>
-                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "#00e676" }}>1-Click Remediation</span>
+                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--brand-success)" }}>1-Click Remediation</span>
                 </div>
                 <div className={styles.issueTitle}>Automated Endpoint Normalizer Available</div>
                 <div className={styles.issueDetails}>
