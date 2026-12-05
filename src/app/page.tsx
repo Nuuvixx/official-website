@@ -5,8 +5,8 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/
 import HeroMotion from "./cinematic-motion";
 import FeaturedWorkbench from "./featured-workbench";
 import SystemCore from "@/components/core/SystemCore";
-import Thread, { SignalRun } from "@/components/motion/Thread";
-import { HeroSignal, PortalSignal } from "./signal-art";
+import Thread from "@/components/motion/Thread";
+import { HeroSignal, PortalSignal, SkySignal } from "./signal-art";
 import { LAUNCH_RESCUE, STUDIO_SERVICES } from "@/data/studioServices";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/structured-data";
 import styles from "./page.module.css";
@@ -51,7 +51,7 @@ export default function Home() {
       <HeroMotion />
       <Thread />
 
-      {/* Act I: what Nuuvixx is. The thread starts at the robot's light. */}
+      {/* Act I: what Nuuvixx is. The signal leaves from the tower in the artwork. */}
       <header className={styles.hero} data-scene="exit">
         <div className={styles.scene} data-hero-scene aria-hidden="true">
           <picture>
@@ -59,14 +59,14 @@ export default function Home() {
             {/* Local art variants have explicit crops and are optimized offline. */}
             <img src="/cinema/robot-wide.webp" width="1536" height="1024" alt="" fetchPriority="high" />
           </picture>
-          <HeroSignal />
         </div>
+        <HeroSignal />
         <div className={`${styles.frame} ${styles.heroFrame}`}>
           <h1>
             <span className={styles.line}><span>Intelligent software.</span></span>{" "}
             <span className={styles.line}><span><em>That ships.</em></span></span>
           </h1>
-          <p className={styles.lede}>We take broken, unfinished, or AI-generated software and turn it into reliable, secure systems. In Labs, we build the open infrastructure for what comes next.</p>
+          <p className={styles.lede} data-signal-gap>We take broken, unfinished, or AI-generated software and turn it into reliable, secure systems. In Labs, we build the open infrastructure for what comes next.</p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/studio" prefetch={false}>Explore Studio <ArrowRight size={17} aria-hidden /></Link>
             <Link className={styles.secondary} href="/labs" prefetch={false}>Visit Labs <ArrowUpRight size={16} aria-hidden /></Link>
@@ -74,7 +74,7 @@ export default function Home() {
           <Link className={styles.heroInquiry} href="/studio/contact" prefetch={false}>Project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
         </div>
         <a className={`${styles.frame} ${styles.cue}`} href="#system">
-          <span>From prototype to production</span> <ArrowDown size={14} aria-hidden />
+          <span data-signal-avoid>From prototype to production</span> <ArrowDown size={14} aria-hidden />
         </a>
       </header>
 
@@ -83,13 +83,12 @@ export default function Home() {
         <SystemCore />
 
         <section className={styles.divisions} id="studio-labs" aria-label="Studio and Labs">
-          <SignalRun name="studio" />
           {/* Act IV: the commercial work, set as an index rather than a card grid. */}
-          <div className={`${styles.frame} ${styles.studio}`}>
-            <h2 className={styles.statement}>
+          <div className={`${styles.frame} ${styles.studio}`} data-signal-frame>
+            <h2 className={styles.statement} data-signal-statement>
               Studio fixes what stands between your software and <em>your customers.</em>
             </h2>
-            <ol className={styles.index}>
+            <ol className={styles.index} data-signal-anchor="studio-rule">
               {services.map((service, index) => (
                 <li key={service.href} data-thread-node>
                   <Link href={service.href}>
@@ -105,14 +104,13 @@ export default function Home() {
             <Link className={styles.textLink} href="/studio">How Studio engagements work <ArrowRight size={16} aria-hidden /></Link>
           </div>
 
-          {/* Act V: Labs. The thread changes temperature and the composition opens horizontally. */}
+          {/* Act V: Labs. The composition opens horizontally; the signal runs along its rule. */}
           <div className={styles.labs}>
-            <SignalRun name="labs" />
             <div className={styles.frame}>
               <h2 className={styles.statement}>
                 Labs builds the open infrastructure <em>intelligent systems run on.</em>
               </h2>
-              <ul className={styles.specimens}>
+              <ul className={styles.specimens} data-signal-anchor="labs-rule">
                 {projects.map(project => (
                   <li key={project.href} data-thread-node>
                     <a href={project.href}>
@@ -133,7 +131,6 @@ export default function Home() {
 
       {/* Act VI: proof that runs in the browser. */}
       <section className={styles.evidence} aria-labelledby="evidence-heading">
-        <SignalRun name="workbench" />
         <div className={styles.frame}>
           <div className={styles.evidenceHead}>
             <h2 id="evidence-heading">See the system <em>in action.</em></h2>
@@ -144,12 +141,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The closing cue follows the painted approach into the physical gate. */}
+      {/* Act VII: the signal lands on the painted ring and lights it. */}
       <section
         className={styles.closing}
         aria-labelledby="closing-heading"
         data-scene="cover"
-        data-scene-states="emerging:0,arriving:0.55,igniting:0.68,lit:0.8,settled:0.9"
         data-state="settled"
       >
         <div className={styles.closingStage}>
@@ -161,6 +157,7 @@ export default function Home() {
             </div>
             <div className={styles.veil} />
             <div className={styles.atmosphere} />
+            <SkySignal />
           </div>
           <div className={`${styles.frame} ${styles.closingFrame}`}>
             <h2 id="closing-heading">Reliable software today. Intelligent systems <em>tomorrow.</em></h2>

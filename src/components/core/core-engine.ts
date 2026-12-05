@@ -2,8 +2,12 @@
 // Renders only when asked (update()), owns no animation loop, and releases every GPU resource in dispose().
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { coreState, LAYERS, seg, type CoreState } from "./core-timeline";
-import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_OUTPUT, frameCoreCamera, projectSignalOutput, setCoreViewport, type Layout } from "./core-camera";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { coreState, LAYERS, seg, signalPhase, SIGNAL_PHASES, SIGNAL_ROUTE_END, type CoreState } from "./core-timeline";
+import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_ENTRY_RISE, SIGNAL_OUTPUT, frameCoreCamera, projectFraction, setCoreViewport, type Layout } from "./core-camera";
+import { SIGNAL_STROKE } from "../motion/signal";
 
 type Module = {
   x: number; z: number; sx: number; sy: number; sz: number;
@@ -105,18 +109,27 @@ function glowMaterial(params: THREE.MeshStandardMaterialParameters) {
   return material;
 }
 
+export interface ScreenPoint { x: number; y: number }
+
 export interface CoreFrame {
   state: CoreState;
-  signal: { progress: number; layer: number; cooling: number };
+  /**
+   * The homepage signal inside the model. `cursor` is the head's position along the route (0 = above
+   * the stack, SIGNAL_ROUTE_END = on the release ring); `entry` and `exit` are where it enters and
+   * leaves, in CSS pixels relative to the canvas, so the page can join its own line to them exactly.
+   */
+  signal: { progress: number; cursor: number; layer: number; cooling: number; entry: ScreenPoint; exit: ScreenPoint };
   /** Per layer, in CSS pixels relative to the canvas: label anchor point (right edge, centre height). */
   anchors: { x: number; y: number; visible: boolean }[];
 }
 
 export interface CoreEngine {
-  update(f: number, pointerX?: number, pointerY?: number): CoreFrame;
+  /** `signalF` positions the signal independently of the scene (reduced motion shows the full route). */
+  update(f: number, pointerX?: number, pointerY?: number, signalF?: number): CoreFrame;
   resize(width: number, height: number, layout: Layout): void;
   setPixelRatio(ratio: number): void;
-  readonly signalOutputX: number;
+  /** Where the signal enters (opening framing) and leaves (handover framing), as canvas fractions. */
+  readonly signalPorts: { entry: ScreenPoint; exit: ScreenPoint };
   readonly pixelRatio: number;
   dispose(): void;
 }
@@ -250,7 +263,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     });
     group.add(slab, edges, mesh);
     root.add(group);
-    return { group, items, mesh, glow, edgeMaterial, brackets };
+    return { group, items, mesh, glow, edgeMaterial, brackets, flash: 0 };
   });
 
   const conduitGeometry = track(new THREE.CylinderGeometry(.028, .028, 1, 10));
@@ -260,19 +273,36 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   conduits.frustumCulled = false;
   root.add(conduits);
 
-  // The travelling light follows ports on the real moving layers. Two inexpensive draw calls
-  // reuse the same short trail and emitter for the entire scroll-through.
-  const signalPoints = Array.from({ length: 14 }, () => new THREE.Vector3());
-  const signalLayers = [-1, -1, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, -1, -1];
-  const trailGeometry = track(new THREE.BufferGeometry());
-  const trailPosition = new THREE.BufferAttribute(new Float32Array(9), 3).setUsage(THREE.DynamicDrawUsage);
-  trailGeometry.setAttribute("position", trailPosition);
-  const trailMaterial = track(new THREE.LineBasicMaterial({ color: 0xffaf6b, transparent: true, opacity: .66, depthWrite: false, toneMapped: false }));
-  const trail = new THREE.Line(trailGeometry, trailMaterial);
-  trail.frustumCulled = false;
-  const emitterMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffd49a, toneMapped: false }));
-  const emitter = new THREE.Mesh(track(new THREE.SphereGeometry(.055, 10, 8)), emitterMaterial);
-  scene.add(trail, emitter);
+  // The homepage signal. It runs along the model's own conduit columns, so it is occluded by the
+  // slabs it passes behind and follows every layer as it separates, misaligns and reassembles.
+  // Screen-space fat lines keep the same apparent thickness as the page's line (2px core, soft halo).
+  // Buffers are allocated once and rewritten in place; three draw calls for the whole walkthrough.
+  const route = Array.from({ length: SIGNAL_ROUTE_END + 1 }, () => new THREE.Vector3());
+  const routeLength = new Float32Array(SIGNAL_ROUTE_END + 1);
+  const head = new THREE.Vector3();
+  const signalGeometry = track(new LineGeometry());
+  signalGeometry.setPositions(new Float32Array(SIGNAL_ROUTE_END * 6));
+  const signalHaloGeometry = track(new LineGeometry());
+  signalHaloGeometry.setPositions(new Float32Array(SIGNAL_ROUTE_END * 6));
+  const signalCore = track(new LineMaterial({ color: 0xffc47e, linewidth: SIGNAL_STROKE.core, transparent: true, depthWrite: false, toneMapped: false }));
+  const signalHalo = track(new LineMaterial({ color: 0xff9a50, linewidth: SIGNAL_STROKE.halo, transparent: true, opacity: .2, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  const signalLine = new Line2(signalGeometry, signalCore);
+  const signalGlow = new Line2(signalHaloGeometry, signalHalo);
+  signalLine.frustumCulled = signalGlow.frustumCulled = false;
+  signalLine.renderOrder = signalGlow.renderOrder = 2;
+  const emitterMaterial = track(new THREE.SpriteMaterial({
+    map: track(gradientTexture([[0, "rgba(255,244,222,1)"], [.16, "rgba(255,214,150,.9)"], [.42, "rgba(255,160,80,.28)"], [1, "rgba(255,140,60,0)"]], 128)),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }));
+  const emitter = new THREE.Sprite(emitterMaterial);
+  emitter.scale.setScalar(.42);
+  emitter.renderOrder = 3;
+  scene.add(signalGlow, signalLine, emitter);
+  const segmentBuffers = [signalGeometry, signalHaloGeometry].map(geometry => geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute);
+  // Conduit columns (layer-local x, z): A runs down the front-left, B up the back-right.
+  const COLUMN_A = [-1.55, 1.02] as const;
+  const COLUMN_B = [1.55, -1.02] as const;
+  const BROKEN_GAP_A = 3;
 
   // Scanner: a world-fixed sheet the system rotates through.
   const scanMaterial = track(new THREE.MeshBasicMaterial({
@@ -289,19 +319,80 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   let width = 1;
   let height = 1;
   let layout: Layout = "wide";
-  let outputX = .65;
+  let ports = { entry: { x: .65, y: .08 }, exit: { x: .8, y: .77 } };
   const projected = new THREE.Vector3();
   const corner = new THREE.Vector3();
+  const signalColor = new THREE.Color();
+  const presence = new Float32Array(LAYERS.length);
 
   function layerY(index: number, spacing: number) { return (LAYERS.length - 1) / 2 * spacing - index * spacing; }
 
-  function update(f: number, pointerX = 0, pointerY = 0): CoreFrame {
+  /** Route points in world space for the current layer transforms (see SIGNAL_PHASES). */
+  function buildRoute(reachA: number) {
+    const top = SLAB.h / 2 + .012, bottom = -SLAB.h / 2 - .012;
+    const at = (layer: number, x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(layers[layer].group.matrixWorld);
+    const [ax, az] = COLUMN_A, [bx, bz] = COLUMN_B;
+    at(0, 0, top, 0, route[1]);
+    route[0].copy(route[1]).setY(route[1].y + SIGNAL_ENTRY_RISE);
+    at(0, ax, top, az, route[2]);
+    for (let layer = 0; layer < BROKEN_GAP_A + 1; layer++) {
+      at(layer, ax, bottom, az, route[3 + layer * 2]);
+      if (layer < BROKEN_GAP_A) at(layer + 1, ax, top, az, route[4 + layer * 2]);
+    }
+    // 10: the end of the column-A conduit under Data. It dangles until the repair reconnects it, and the
+    // signal waits there: the assessment's finding, then rides the conduit down as it is restored.
+    at(BROKEN_GAP_A + 1, ax, top, az, route[11]);
+    route[10].lerpVectors(route[9], route[11], reachA);
+    at(4, ax, bottom, az, route[12]);
+    route[13].set(route[12].x, FLOOR_Y + .03, route[12].z);
+    at(4, bx, bottom, bz, route[15]);
+    route[14].set(route[15].x, FLOOR_Y + .03, route[15].z);
+    for (let layer = 4; layer >= 0; layer--) {
+      at(layer, bx, top, bz, route[16 + (4 - layer) * 2]);
+      if (layer > 0) at(layer - 1, bx, bottom, bz, route[17 + (4 - layer) * 2]);
+    }
+    at(0, 0, top, 0, route[25]);
+    route[26].set(0, FLOOR_Y + .03, 0);
+    route[27].set(...SIGNAL_OUTPUT);
+  }
+
+  /** Head position for chapter position f; returns the route cursor and writes the drawn segments. */
+  function placeSignal(f: number) {
+    const { phase, u } = signalPhase(f);
+    const [first, last] = SIGNAL_PHASES[phase];
+    let total = 0;
+    routeLength[first] = 0;
+    for (let i = first + 1; i <= last; i++) { total += route[i].distanceTo(route[i - 1]); routeLength[i] = total; }
+    const target = u * total;
+    let k = first;
+    while (k < last - 1 && routeLength[k + 1] < target) k++;
+    const span = routeLength[k + 1] - routeLength[k];
+    const fraction = span > 1e-6 ? Math.min(1, Math.max(0, (target - routeLength[k]) / span)) : 1;
+    const cursor = u >= 1 ? last : k + fraction;
+    head.lerpVectors(route[k], route[k + 1], u >= 1 ? 1 : fraction);
+    const whole = Math.floor(cursor);
+    const count = Math.ceil(cursor);
+    for (const attribute of segmentBuffers) {
+      const array = attribute.data.array as Float32Array;
+      for (let s = 0; s < count; s++) {
+        const from = route[s], to = s < whole ? route[s + 1] : head;
+        array.set([from.x, from.y, from.z, to.x, to.y, to.z], s * 6);
+      }
+      attribute.data.needsUpdate = true;
+    }
+    signalGeometry.instanceCount = signalHaloGeometry.instanceCount = count;
+    signalLine.visible = signalGlow.visible = count > 0;
+    return cursor;
+  }
+
+  function toScreen(point: THREE.Vector3): ScreenPoint {
+    projected.copy(point).project(camera);
+    return { x: (projected.x + 1) / 2 * width, y: (1 - projected.y) / 2 * height };
+  }
+
+  function update(f: number, pointerX = 0, pointerY = 0, signalF = f): CoreFrame {
     const state = coreState(f);
-    const cursor = seg(f, 0, 1.65) * 5 + seg(f, 2.1, 2.95) * 4 + seg(f, 2.95, 4.05) * 2 + seg(f, 4.05, 5) * 2;
-    const at = Math.min(12, Math.floor(cursor));
-    const blend = cursor - at;
     const cooling = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
-    const signalLayer = signalLayers[Math.round(cursor)];
     const spacing = SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * state.explode;
     root.rotation.y = state.yaw + pointerX * .08;
 
@@ -356,11 +447,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       layer.mesh.instanceMatrix.needsUpdate = true;
       if (layer.mesh.instanceColor) layer.mesh.instanceColor.needsUpdate = true;
       layer.glow.needsUpdate = true;
-
-      color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, verified).lerp(EDGE_RELEASE, state.release);
-      if (signalLayer === i) color.lerp(tint.copy(AMBER).lerp(LAVENDER, cooling), .48);
-      layer.edgeMaterial.color.copy(color);
-      layer.edgeMaterial.opacity = .45 + .35 * Math.max(flash, state.release);
+      layer.flash = flash;
     });
     // Scope brackets close in around each finding, then fade once repair begins.
     bracketMaterial.opacity = state.scope * (1 - state.repair) * .95;
@@ -374,6 +461,29 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
 
     // Conduits follow the layers they connect; broken ones dangle until repaired.
     root.updateMatrixWorld(true);
+    const reachA = .32 + .68 * seg(state.repair, .1, .8);
+    buildRoute(reachA);
+    const cursor = placeSignal(signalF);
+    const signalActive = cursor > 0 && cursor < SIGNAL_ROUTE_END;
+    signalColor.copy(AMBER).lerp(IVORY, .35).lerp(LAVENDER, cooling * .35);
+    signalCore.color.copy(signalColor);
+    signalHalo.color.copy(AMBER).lerp(LAVENDER, cooling * .35);
+    emitter.visible = signalActive;
+    emitter.position.copy(head);
+    emitterMaterial.color.copy(signalColor);
+    // Layers light up their outline as the signal passes through them.
+    const inStack = signalActive && Math.hypot(head.x, head.z) < 2.6 && head.y > layerY(LAYERS.length - 1, spacing) - .5 && head.y < layerY(0, spacing) + .5;
+    let signalLayer = -1, strongest = .5;
+    layers.forEach((layer, i) => {
+      presence[i] = inStack ? Math.max(0, 1 - Math.abs(head.y - layerY(i, spacing)) / (spacing * .6)) : 0;
+      if (presence[i] > strongest) { strongest = presence[i]; signalLayer = i; }
+      color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, state.verified[i]).lerp(EDGE_RELEASE, state.release);
+      color.lerp(signalColor, presence[i] * .7);
+      layer.edgeMaterial.color.copy(color);
+      layer.edgeMaterial.opacity = .45 + .35 * Math.max(layer.flash, state.release) + .2 * presence[i];
+    });
+    // Route index range carried by each conduit, so a conduit glows once the signal has passed along it.
+    const conduitRoute = (gap: number, columnA: boolean) => columnA ? 3 + gap * 2 : 22 - gap * 2;
     CONDUITS.forEach(([gap, cx, cz, broken], i) => {
       const a = va.set(cx, -SLAB.h / 2, cz).applyMatrix4(layers[gap].group.matrix);
       const b = vb.set(cx, SLAB.h / 2, cz).applyMatrix4(layers[gap + 1].group.matrix);
@@ -387,6 +497,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       const energy = broken ? seg(state.repair, .5, 1) : 1;
       color.setRGB(.42, .24, .18).lerp(AMBER, .25 * energy + .6 * state.release);
       if (broken) color.lerp(COPPER, state.revealed[gap] * (1 - energy) * .8);
+      const carried = Math.min(1, Math.max(0, cursor - conduitRoute(gap, cx < 0)));
+      color.lerp(signalColor, carried * .75);
       conduits.setColorAt(i, color);
     });
     conduits.instanceMatrix.needsUpdate = true;
@@ -417,25 +529,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
 
-    signalPoints[0].set(-1.66, FLOOR_Y + .025, .98);
-    for (let i = 2; i < 12; i++) {
-      const socket = i <= 6 ? 1 : -1;
-      signalPoints[i].set(socket * 1.55, .04, socket * -1.02).applyMatrix4(layers[signalLayers[i]].group.matrixWorld);
-    }
-    signalPoints[1].copy(signalPoints[2]).setY(FLOOR_Y + .025);
-    signalPoints[12].copy(signalPoints[11]).setY(FLOOR_Y + .025);
-    signalPoints[13].set(...SIGNAL_OUTPUT);
-    emitter.position.lerpVectors(signalPoints[at], signalPoints[at + 1], blend);
-    const from = signalPoints[Math.max(0, at - 1)];
-    const through = signalPoints[at];
-    trailPosition.setXYZ(0, from.x, from.y, from.z);
-    trailPosition.setXYZ(1, through.x, through.y, through.z);
-    trailPosition.setXYZ(2, emitter.position.x, emitter.position.y, emitter.position.z);
-    trailPosition.needsUpdate = true;
-    trailMaterial.color.copy(AMBER).lerp(LAVENDER, cooling);
-    emitterMaterial.color.copy(IVORY).lerp(LAVENDER, cooling);
-
     frameCoreCamera(camera, state, layout, pointerY);
+    camera.updateMatrixWorld();
     renderer.render(scene, camera);
 
     // Label anchors: the right-most projected corner of each layer, at the layer's centre height.
@@ -448,7 +543,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       projected.set(0, 0, 0).applyMatrix4(layer.group.matrixWorld).project(camera);
       return { x: (maxX + 1) / 2 * width, y: (1 - projected.y) / 2 * height, visible: projected.z < 1 };
     });
-    return { state, anchors, signal: { progress: cursor / 13, layer: signalLayer, cooling } };
+    return {
+      state,
+      anchors,
+      signal: { progress: cursor / SIGNAL_ROUTE_END, cursor, layer: signalLayer, cooling, entry: toScreen(route[0]), exit: toScreen(route[SIGNAL_ROUTE_END]) },
+    };
   }
 
   function resize(w: number, h: number, nextLayout: Layout) {
@@ -456,10 +555,16 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     height = Math.max(1, h);
     layout = nextLayout;
     renderer.setSize(width, height, false);
+    for (const material of [signalCore, signalHalo]) material.resolution.set(width, height);
     setCoreViewport(camera, width, height, layout);
+    // Ports in the framings where the page line meets them: the opening view and the handover view.
+    const opening = coreState(0);
+    frameCoreCamera(camera, opening, layout, 0);
+    camera.updateMatrixWorld();
+    const entry = projectFraction(camera, [0, layerY(0, SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * opening.explode) + SLAB.h / 2 + SIGNAL_ENTRY_RISE, 0]);
     frameCoreCamera(camera, coreState(5), layout, 0);
     camera.updateMatrixWorld();
-    outputX = (projectSignalOutput(camera).x + 1) / 2;
+    ports = { entry, exit: projectFraction(camera, SIGNAL_OUTPUT) };
   }
 
   // Compile shaders without blocking where KHR_parallel_shader_compile is available.
@@ -471,7 +576,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   return {
     update,
     resize,
-    get signalOutputX() { return outputX; },
+    get signalPorts() { return ports; },
     get pixelRatio() { return pixelRatio; },
     setPixelRatio(ratio: number) {
       pixelRatio = ratio;

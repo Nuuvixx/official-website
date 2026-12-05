@@ -6,10 +6,15 @@ export type Layout = "wide" | "narrow" | "centered";
 export const CORE_FOV = 30;
 export const FLOOR_Y = -3.15;
 export const RELEASE_RING_RADIUS = 2;
-export const SIGNAL_OUTPUT = [1.64, FLOOR_Y + .025, 1.12] as const;
+/** The signal leaves through the release ring (radius 2) at its front-right. */
+export const SIGNAL_OUTPUT = [1.6, FLOOR_Y + .03, 1.2] as const;
+/** Height above the assembled stack's top surface where the signal enters, on the rotation axis. */
+export const SIGNAL_ENTRY_RISE = .5;
 
-export function projectSignalOutput(camera: PerspectiveCamera) {
-  return new Vector3(...SIGNAL_OUTPUT).project(camera);
+/** Projected position, as fractions of the canvas (0..1, y downward). */
+export function projectFraction(camera: PerspectiveCamera, point: readonly [number, number, number]) {
+  const v = new Vector3(...point).project(camera);
+  return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
 }
 
 export function setCoreViewport(camera: PerspectiveCamera, width: number, height: number, layout: Layout) {

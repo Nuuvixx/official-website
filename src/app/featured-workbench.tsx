@@ -60,7 +60,7 @@ function DiagnosticSummary() {
 
 export default function FeaturedWorkbench() {
   return (
-    <fieldset className={styles.workbench}>
+    <fieldset className={styles.workbench} data-thread-node>
       <legend className={styles.srOnly}>Explore the workbench</legend>
       <div className={styles.workbenchControls}>
         {views.map(({ id, name, Icon }) => (

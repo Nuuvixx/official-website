@@ -97,6 +97,18 @@
 .label[data-state="verified"]::before { border-color: #c5b1e9aa; }
 .core:not([data-engine="ready"]) .labels { display: none; }
 
+/* The signal's stage layer: pinned with the stage and unmasked (the stage's edge fade would dim the line
+   where it meets the page), above the scene and beneath the chapter copy. */
+.signal {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: var(--navigation-height);
+  z-index: 1;
+  height: var(--stage-h);
+  pointer-events: none;
+}
+
 /* HUD: above the scrolling copy, with a band that the copy slides beneath. */
 .hud {
   grid-area: 1 / 1;
