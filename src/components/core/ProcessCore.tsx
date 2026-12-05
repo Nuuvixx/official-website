@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CoreEngine } from "./core-engine";
+import { CHAPTERS } from "./core-timeline";
 import styles from "./process-core.module.css";
 
 type Step = { step: string; title: string; description: string };
@@ -40,17 +41,23 @@ export default function ProcessCore({ steps, states, className }: {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let engine: CoreEngine | null = null;
     let shown = targetRef.current;
-    let raf = 0, last = 0, disposed = false, inView = false;
+    let raf = 0, last = 0, idle = 0, disposed = false, inView = false;
 
     function tick(now: number) {
       raf = 0;
+      if (!inView || document.hidden) { last = 0; return; }
       const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
       last = now;
       const target = targetRef.current;
       shown = reduced.matches ? target : shown + (target - shown) * (1 - Math.exp(-dt / .38));
       const moving = Math.abs(target - shown) > 1e-3;
       if (!moving) shown = target;
-      engine?.update(shown);
+      if (engine) {
+        const frame = engine.update(shown);
+        if (root!.dataset.engine !== "ready") root!.dataset.engine = "ready";
+        const progress = frame.signal.progress.toFixed(3);
+        if (root!.dataset.coreSignal !== progress) root!.dataset.coreSignal = progress;
+      }
       if (moving) raf = requestAnimationFrame(tick);
       else last = 0;
     }
@@ -61,6 +68,7 @@ export default function ProcessCore({ steps, states, className }: {
       const probe = document.createElement("canvas");
       const gl = probe.getContext("webgl2") || probe.getContext("webgl");
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
       if (!gl || saveData) { root!.dataset.engine = "poster"; return; }
       try {
         const { createCoreEngine } = await import("./core-engine");
@@ -68,8 +76,7 @@ export default function ProcessCore({ steps, states, className }: {
         if (disposed) { created.dispose(); return; }
         engine = created;
         engine.resize(stage.clientWidth, stage.clientHeight, "centered");
-        engine.update(shown);
-        root!.dataset.engine = "ready";
+        kick();
       } catch (error) {
         console.warn("Process model unavailable; showing the still image.", error);
         root!.dataset.engine = "poster";
@@ -83,25 +90,35 @@ export default function ProcessCore({ steps, states, className }: {
       requested = true;
       window.removeEventListener("scroll", onScroll);
       const start = () => { void load(); };
-      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 600 });
-      else setTimeout(start, 120);
+      idle = typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(start, { timeout: 600 })
+        : window.setTimeout(start, 120);
     };
     const onScroll = () => { scrolled = true; maybeLoad(); };
-    const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; near = near || entry.isIntersecting; maybeLoad(); kick(); }, { rootMargin: "40% 0px" });
-    visibility.observe(root);
+    const preload = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; maybeLoad(); }, { rootMargin: "40% 0px" });
+    const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; kick(); });
+    preload.observe(stage);
+    visibility.observe(stage);
     window.addEventListener("scroll", onScroll, { passive: true });
-    const resize = new ResizeObserver(() => { if (engine) { engine.resize(stage.clientWidth, stage.clientHeight, "centered"); engine.update(shown); } });
+    const resize = new ResizeObserver(() => { if (engine) { engine.resize(stage.clientWidth, stage.clientHeight, "centered"); kick(); } });
     resize.observe(stage);
     const lost = (event: Event) => { event.preventDefault(); engine?.dispose(); engine = null; root.dataset.engine = "poster"; };
     canvas.addEventListener("webglcontextlost", lost);
+    document.addEventListener("visibilitychange", kick);
+    reduced.addEventListener("change", kick);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      clearTimeout(idle);
       visibility.disconnect();
+      preload.disconnect();
       resize.disconnect();
       window.removeEventListener("scroll", onScroll);
       canvas.removeEventListener("webglcontextlost", lost);
+      document.removeEventListener("visibilitychange", kick);
+      reduced.removeEventListener("change", kick);
       engine?.dispose();
       engine = null;
     };
@@ -122,6 +139,9 @@ export default function ProcessCore({ steps, states, className }: {
     event.preventDefault();
     choose(next < 0 ? last : next > last ? 0 : next, true);
   }
+
+  const chapter = CHAPTERS[states[active]].id;
+  const release = chapter === "release";
 
   return (
     <div ref={rootRef} className={`${styles.process} ${className ?? ""}`} data-engine="idle">
@@ -144,14 +164,14 @@ export default function ProcessCore({ steps, states, className }: {
           </li>
         ))}
       </ol>
-      <figure className={styles.stage} data-process-stage>
-        {/* Pre-encoded local still of the Assess state (~16 KB WebP) that the canvas replaces; no optimizer round trip needed. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/cinema/core-assess-wide.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
-        <canvas aria-hidden="true" />
+      <figure className={styles.figure}>
+        <div className={styles.stage} data-process-stage data-process-chapter={chapter}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local renders match the selected scene state */}
+          <img src={`/cinema/core-${chapter}-wide.webp`} width={release ? 1280 : 1600} height={release ? 720 : 900} alt="" loading="lazy" decoding="async" />
+          <canvas aria-hidden="true" />
+        </div>
         <figcaption>
-          <span>Illustrative model · not a client system</span>
-          <span aria-live="polite">{LEGEND[states[active]]}</span>
+          <span aria-live="polite">Example walkthrough. {LEGEND[states[active]]}</span>
         </figcaption>
       </figure>
     </div>

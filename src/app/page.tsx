@@ -5,13 +5,14 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/
 import HeroMotion from "./cinematic-motion";
 import FeaturedWorkbench from "./featured-workbench";
 import SystemCore from "@/components/core/SystemCore";
-import Thread from "@/components/motion/Thread";
+import Thread, { SignalRun } from "@/components/motion/Thread";
+import { HeroSignal, PortalSignal } from "./signal-art";
 import { LAUNCH_RESCUE, STUDIO_SERVICES } from "@/data/studioServices";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/structured-data";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = pageMetadata("/", {
-  title: "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
+  title: "Nuuvixx | Intelligent software that ships",
   description: "Nuuvixx Studio rescues, secures and launches unfinished or AI-built software with fixed, written scopes. Nuuvixx Labs builds open infrastructure for AI agents.",
 });
 
@@ -58,7 +59,7 @@ export default function Home() {
             {/* Local art variants have explicit crops and are optimized offline. */}
             <img src="/cinema/robot-wide.webp" width="1536" height="1024" alt="" fetchPriority="high" />
           </picture>
-          <div className={styles.sceneLight} data-thread="0.672,0.53" data-thread-narrow="0.7,0.47" />
+          <HeroSignal />
         </div>
         <div className={`${styles.frame} ${styles.heroFrame}`}>
           <h1>
@@ -72,7 +73,7 @@ export default function Home() {
           </div>
           <Link className={styles.heroInquiry} href="/studio/contact" prefetch={false}>Project inquiry <ArrowUpRight size={15} aria-hidden /></Link>
         </div>
-        <a className={`${styles.frame} ${styles.cue}`} href="#system" data-thread="0.86,1" data-thread-narrow="0.5,1">
+        <a className={`${styles.frame} ${styles.cue}`} href="#system">
           <span>From prototype to production</span> <ArrowDown size={14} aria-hidden />
         </a>
       </header>
@@ -82,9 +83,10 @@ export default function Home() {
         <SystemCore />
 
         <section className={styles.divisions} id="studio-labs" aria-label="Studio and Labs">
+          <SignalRun name="studio" />
           {/* Act IV: the commercial work, set as an index rather than a card grid. */}
-          <div className={`${styles.frame} ${styles.studio}`} data-thread="0.5,0" data-thread-narrow="0.5,0" data-thread-break>
-            <h2 className={styles.statement} data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">
+          <div className={`${styles.frame} ${styles.studio}`}>
+            <h2 className={styles.statement}>
               Studio fixes what stands between your software and <em>your customers.</em>
             </h2>
             <ol className={styles.index}>
@@ -100,13 +102,14 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <Link className={styles.textLink} href="/studio" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">How Studio engagements work <ArrowRight size={16} aria-hidden /></Link>
+            <Link className={styles.textLink} href="/studio">How Studio engagements work <ArrowRight size={16} aria-hidden /></Link>
           </div>
 
           {/* Act V: Labs. The thread changes temperature and the composition opens horizontally. */}
-          <div className={styles.labs} data-thread-tone="labs">
+          <div className={styles.labs}>
+            <SignalRun name="labs" />
             <div className={styles.frame}>
-              <h2 className={styles.statement} data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">
+              <h2 className={styles.statement}>
                 Labs builds the open infrastructure <em>intelligent systems run on.</em>
               </h2>
               <ul className={styles.specimens}>
@@ -122,7 +125,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <Link className={styles.textLink} href="/labs" data-thread="-0.018,0.5" data-thread-narrow="-0.03,0.5">Inside Nuuvixx Labs <ArrowRight size={16} aria-hidden /></Link>
+              <Link className={styles.textLink} href="/labs">Inside Nuuvixx Labs <ArrowRight size={16} aria-hidden /></Link>
             </div>
           </div>
         </section>
@@ -130,8 +133,9 @@ export default function Home() {
 
       {/* Act VI: proof that runs in the browser. */}
       <section className={styles.evidence} aria-labelledby="evidence-heading">
+        <SignalRun name="workbench" />
         <div className={styles.frame}>
-          <div className={styles.evidenceHead} data-thread="-0.018,0.4" data-thread-narrow="-0.03,0.4">
+          <div className={styles.evidenceHead}>
             <h2 id="evidence-heading">See the system <em>in action.</em></h2>
             <p>Inspect a sample diagnostic, explore technical demos, or run the full workbench with your own feed.</p>
             <Link href="/studio/commerce" className={styles.textLink}>Open the workbench <ArrowRight size={16} aria-hidden /></Link>
@@ -140,39 +144,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Act VII: the horizon. The thread reaches the painted gate, and the gate wakes with scroll: light
-          climbs both sides of the portal's own ring from its lit base, the aperture warms, and the light
-          runs down the painted path toward the visitor. Every light layer is a window onto the artwork
-          itself, registered to it, so nothing floats on top of the painting. */}
+      {/* The closing cue follows the painted approach into the physical gate. */}
       <section
         className={styles.closing}
         aria-labelledby="closing-heading"
         data-scene="cover"
         data-scene-states="emerging:0,igniting:0.38,lit:0.66,settled:0.9"
         data-state="settled"
-        data-thread="0.585,0" data-thread-narrow="0.56,0"
       >
         <div className={styles.closingStage}>
           <div className={styles.closingScene} data-closing-scene aria-hidden="true">
             <div className={styles.plate}>
               {/* eslint-disable-next-line @next/next/no-img-element -- optimized offline; the light layers are registered to this exact file and crop */}
               <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" />
-              <div className={styles.gate} data-closing-gate>
-                <div className={styles.horizonLight} />
-                <div className={`${styles.lit} ${styles.aperture}`} />
-                {[0, 1, 2, 3, 4, 5].map(k => (
-                  <div key={k} className={`${styles.lit} ${styles.arc}`} data-arc={k} />
-                ))}
-                {[0, 1, 2].map(k => (
-                  <div key={k} className={`${styles.lit} ${styles.path}`} data-path={k} />
-                ))}
-              </div>
+              <PortalSignal />
             </div>
-            <div className={`${styles.haze} ${styles.hazeFar}`} />
-            <div className={`${styles.haze} ${styles.hazeNear}`} />
-            <svg className={styles.ridge} viewBox="0 0 1600 260" preserveAspectRatio="none" focusable="false">
-              <path d="M0 260V172L58 151 104 160 151 126 214 138 262 103 318 121 371 92 437 116 492 98 551 131 604 119 655 142 713 128 760 151 812 139 868 163 921 141 978 116 1031 128 1092 98 1149 117 1203 91 1261 112 1318 101 1377 129 1436 116 1489 142 1546 133 1600 150V260Z" />
-            </svg>
             <div className={styles.veil} />
           </div>
           <div className={`${styles.frame} ${styles.closingFrame}`}>
@@ -181,9 +167,9 @@ export default function Home() {
               <p>Put dependable software to work now. Build with us on the open infrastructure that comes next.</p>
               <div className={styles.actions}>
                 <Link className={styles.primary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={16} aria-hidden /></Link>
-                <Link className={styles.secondary} href="/contact">Talk to Nuuvixx <ArrowRight size={16} aria-hidden /></Link>
+                <Link className={styles.secondary} href="/labs">Explore Labs <ArrowRight size={16} aria-hidden /></Link>
               </div>
-              <a className={styles.devPath} href="https://github.com/Nuuvixx">Developers: build with Labs on GitHub <ArrowUpRight size={14} aria-hidden /></a>
+              <a className={styles.devPath} href="https://github.com/Nuuvixx">Build with Labs on GitHub <ArrowUpRight size={14} aria-hidden /></a>
             </div>
           </div>
         </div>

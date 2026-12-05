@@ -108,15 +108,6 @@
   pointer-events: none;
 }
 
-.caption {
-  position: absolute;
-  z-index: 2;
-  right: max(var(--page-gutter), calc((100% - var(--brand-width)) / 2));
-  bottom: 1.5rem;
-  color: #a99faa;
-  font: 500 var(--fs-label)/1.3 var(--font-code);
-}
-
 /* Chapter navigation: no longer drawn under the scene. It stays in the accessibility tree (current
    chapter marked with aria-current) and appears as a compact list only while it holds focus. */
 .rail {
@@ -194,12 +185,6 @@
   font-size: .86rem;
   line-height: 1.45;
 }
-.model span {
-  flex: none;
-  color: var(--brand-lavender);
-  font: 600 var(--fs-label)/1.6 var(--font-code);
-}
-
 .step {
   display: flex;
   align-items: baseline;
@@ -253,7 +238,6 @@
     background: linear-gradient(0deg, var(--atmosphere-core), #13141af0 30%, #13141a80 44%, transparent 58%);
   }
   .poster img { object-position: 50% 0%; }
-  .caption { right: auto; left: var(--page-gutter); top: 1rem; bottom: auto; }
   .label { padding-left: 1.4rem; }
   .label::before { width: 1rem; }
   .label b { font-size: .75rem; letter-spacing: .08em; }

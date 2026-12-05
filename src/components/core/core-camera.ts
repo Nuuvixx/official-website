@@ -1,4 +1,4 @@
-import { MathUtils, PerspectiveCamera } from "three";
+import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import type { CoreState } from "./core-timeline";
 
 export type Layout = "wide" | "narrow" | "centered";
@@ -6,6 +6,11 @@ export type Layout = "wide" | "narrow" | "centered";
 export const CORE_FOV = 30;
 export const FLOOR_Y = -3.15;
 export const RELEASE_RING_RADIUS = 2;
+export const SIGNAL_OUTPUT = [1.64, FLOOR_Y + .025, 1.12] as const;
+
+export function projectSignalOutput(camera: PerspectiveCamera) {
+  return new Vector3(...SIGNAL_OUTPUT).project(camera);
+}
 
 export function setCoreViewport(camera: PerspectiveCamera, width: number, height: number, layout: Layout) {
   camera.aspect = width / height;

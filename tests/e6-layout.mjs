@@ -75,7 +75,7 @@ try {
     const camera = element.firstElementChild;
     const matrix = new DOMMatrix(getComputedStyle(camera).transform);
     // Illumination: total opacity of the registered gate light (ring arcs, aperture, path, horizon).
-    const dawn = [...element.querySelectorAll("[data-closing-gate] > *")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
+    const dawn = [...element.querySelectorAll("[data-portal-road], [data-portal-rim], [data-portal-reflection]")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
     const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
     return { scale: +matrix.a.toFixed(4), dawn: +dawn.toFixed(3), inquiryVisible: inquiry.top >= 0 && inquiry.bottom <= innerHeight };
   }, fraction);
