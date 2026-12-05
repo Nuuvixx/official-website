@@ -123,13 +123,13 @@ try {
     assert.equal(await rail.getByRole("link").count(), 6);
     const hidden = await rail.evaluate(el => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height, meter: document.querySelectorAll("#system [data-core-meter]").length }; });
     assert.ok(hidden.w <= 1 && hidden.h <= 1 && hidden.meter === 0, "no visible rail or progress line");
-    await rail.getByRole("link", { name: "Scope" }).focus();
+    await rail.getByRole("link", { name: "Access" }).focus();
     const shown = await rail.evaluate(el => el.getBoundingClientRect().width);
     assert.ok(shown > 200, "chapter navigation appears when focused");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "scope");
-    assert.equal(await page.evaluate(() => document.querySelector("#system").dataset.chapter), "scope");
-    const caption = await page.locator("#system").getByText(/This walkthrough follows a sample system/).count();
+    await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "access");
+    assert.equal(await page.evaluate(() => document.querySelector("#system").dataset.chapter), "access");
+    const caption = await page.locator("#system").getByText(/In this sample application/).count();
     assert.equal(caption, 1, "the walkthrough still discloses its synthetic example in the chapter copy");
     assert.equal(await page.locator("#system").getByText("Illustrative model · not a client system").count(), 0);
     report.systemCore = { hidden, focusedWidth: shown, caption };

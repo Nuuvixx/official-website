@@ -110,7 +110,7 @@ export default function BidRequirementsDemo() {
               <div className={`${styles.issueCard} ${styles.issueCardPass}`}>
                 <div className={styles.issueHeader}>
                   <span className={`${styles.issueTag} ${styles.tagPass}`}>Nuuvixx Bid Intelligence Deliverable</span>
-                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "#00e676" }}>Full Compliance Matrix</span>
+                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--brand-success)" }}>Full Compliance Matrix</span>
                 </div>
                 <div className={styles.issueTitle}>Clause-by-Clause Response Matrix Ready</div>
                 <div className={styles.issueDetails}>

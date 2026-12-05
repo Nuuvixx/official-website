@@ -37,7 +37,8 @@ export interface ComponentSpec {
 }
 
 const pane = (kind: ComponentSpec["kind"], x: number, z: number, w: number, d: number): ComponentSpec => ({ kind, x, z, w, d });
-const front = .52, back = -.52;
+// The back row stops short of the central axis (the handover signal drops straight down it).
+const front = .52, back = -.54;
 
 /** A sample application, with the original findings and accepted risk preserved. */
 export const LAYER_COMPONENTS: ComponentSpec[][] = [
@@ -117,7 +118,8 @@ class PartsBuilder {
   }
 }
 
-const DISTRIBUTION = { columns: 4, rows: 6, tile: 192 };
+// Inspected panels fill a large part of the stage, so the full atlas uses 320px tiles.
+const DISTRIBUTION = { columns: 4, rows: 6, tile: 320 };
 function screen(w: number, d: number, tile: Tile) {
   const { columns, rows } = DISTRIBUTION;
   const index = TILES.indexOf(tile) + (tile === "external" ? 1 : 0);
@@ -204,7 +206,7 @@ export function buildApplication() {
 
 export function screenAtlas(detail: Detail) {
   const { columns, rows, tile: fullTile } = DISTRIBUTION;
-  const tile = detail === "full" ? fullTile : 128;
+  const tile = detail === "full" ? fullTile : 160;
   const canvas = document.createElement("canvas");
   canvas.width = columns * tile;
   canvas.height = rows * tile;

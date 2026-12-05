@@ -6,16 +6,12 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { coreState, LAYERS, seg, signalPhase, SIGNAL_PHASES, SIGNAL_ROUTE_END, type CoreState } from "./core-timeline";
+import { coreState, INSPECT_SIGNAL_PHASES, LAYERS, layerStatus, seg, signalPhase, SIGNAL_PHASES, SIGNAL_ROUTE_END, type CoreState, type Story } from "./core-timeline";
+import { homePose, layerY, panelPose, rootOffset, stackSpacing, type Pose } from "./core-pose";
 import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_ENTRY_RISE, SIGNAL_OUTPUT, frameCoreCamera, projectFraction, setCoreViewport, type Layout } from "./core-camera";
 import { SIGNAL_STROKE } from "../motion/signal";
 import { buildApplication, buildComponent, buildPlate, buildTraces, COLUMN_A, COLUMN_B, LAYER_COMPONENTS, ROLES, screenAtlas, SLAB, type ComponentSpec, type Detail, type Parts, type Role } from "./core-components";
 
-// Assembled gap (.44) clears the tallest assembly on layers 2-5 (.42), so nothing passes through the slab above.
-const SPACING_ASSEMBLED = .64;
-const SPACING_EXPLODED = .98;
-// Slight misalignment of each layer in the fragmented opening state: [dx, dz, rotY, rotZ].
-const MISALIGN: [number, number, number, number][] = [[.42, .05, .13, .025], [-.55, .28, -.09, -.03], [.18, -.32, .05, .015], [-.3, .12, .11, -.02], [.46, .22, -.07, .02]];
 // Vertical conduits between neighbouring layers: [gap, x, z, broken].
 const CONDUITS: [number, number, number, boolean][] = [
   [0, -1.55, 1.02, false], [0, 1.55, -1.02, true], [1, -1.55, 1.02, false], [1, 1.55, -1.02, false],
@@ -164,8 +160,14 @@ interface ModelInventory {
   layers: { id: string; findings: number; components: ReturnType<typeof describe>["entry"][] }[];
 }
 
-/** `detail`: "lite" uses fewer segments and drops the finest hardware (phones). */
-export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pixelRatio: number; antialias: boolean; detail?: Detail }): Promise<CoreEngine> {
+/**
+ * `detail`: "lite" uses fewer segments and drops the finest hardware (phones).
+ * `story`: "inspect" (homepage) brings each panel out for inspection in turn; "process" (Launch & Rescue)
+ * shows the engagement steps on the stack itself.
+ */
+export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pixelRatio: number; antialias: boolean; detail?: Detail; story?: Story }): Promise<CoreEngine> {
+  const story: Story = options.story ?? "process";
+  const phases = story === "inspect" ? INSPECT_SIGNAL_PHASES : SIGNAL_PHASES;
   performance.mark("core:create");
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: options.antialias, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
@@ -269,6 +271,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const bracketMaterial = track(new THREE.LineBasicMaterial({ color: 0xffb46e, transparent: true, opacity: 0 }));
   const riskMaterial = track(new THREE.LineBasicMaterial({ color: 0xd99a6c, transparent: true, opacity: 0 }));
   const atlas = track(screenAtlas(detail));
+  const homeScratch: Pose = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
   const darkMaterial = track(new THREE.MeshStandardMaterial({ color: 0x151311, metalness: .25, roughness: .62 }));
   const metalMaterial = track(new THREE.MeshStandardMaterial({ color: METAL, metalness: .42, roughness: .31 }));
   type RoleMaterials = {
@@ -338,9 +341,12 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     const slab = new THREE.Mesh(slabGeometry, slabMaterial);
     slab.renderOrder = -1;
     group.add(slab);
-    root.add(group);
+    // The panel's slot in the stack. Conduits and the signal's route run through the slots, so the
+    // stack's columns stay continuous while a panel is out for inspection.
+    const home = new THREE.Object3D();
+    root.add(group, home);
     inventory.layers.push({ id: LAYERS[index].id, findings: faults.length, components });
-    return { group, materials, faults };
+    return { group, home, materials, faults };
   });
   for (const role of ROLES) plate[role]?.dispose();
 
@@ -413,12 +419,23 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const signalColor = new THREE.Color();
   const presence = new Float32Array(LAYERS.length);
 
-  function layerY(index: number, spacing: number) { return (LAYERS.length - 1) / 2 * spacing - index * spacing; }
+  /** Place the stack and every panel for a state: root yaw and offset, each slot, each panel's pose. */
+  function pose(state: CoreState, pointerX: number) {
+    root.rotation.y = state.yaw + pointerX * .055;
+    rootOffset(state, root.position);
+    layers.forEach((layer, i) => {
+      homePose(i, state, homeScratch);
+      layer.home.position.copy(homeScratch.position);
+      layer.home.quaternion.copy(homeScratch.quaternion);
+      panelPose(i, state, root.rotation.y, homeScratch, layer.group);
+    });
+  }
 
   /** Route points in world space for the current layer transforms (see SIGNAL_PHASES). */
   function buildRoute(reachA: number) {
     const top = SLAB.h / 2 + .012, bottom = -SLAB.h / 2 - .012;
-    const at = (layer: number, x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(layers[layer].group.matrixWorld);
+    // The signal enters on the Interface panel itself (wherever it is) and otherwise runs through the slots.
+    const at = (layer: number, x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4((layer === 0 ? layers[0].group : layers[layer].home).matrixWorld);
     const [ax, az] = COLUMN_A, [bx, bz] = COLUMN_B;
     at(0, 0, top, 0, route[1]);
     route[0].copy(route[1]).setY(route[1].y + SIGNAL_ENTRY_RISE);
@@ -446,8 +463,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
 
   /** Head position for chapter position f; returns the route cursor and writes the drawn segments. */
   function placeSignal(f: number) {
-    const { phase, u } = signalPhase(f);
-    const [first, last] = SIGNAL_PHASES[phase];
+    const { phase, u } = signalPhase(f, story);
+    const [first, last] = phases[phase];
     let total = 0;
     routeLength[first] = 0;
     for (let i = first + 1; i <= last; i++) { total += route[i].distanceTo(route[i - 1]); routeLength[i] = total; }
@@ -484,10 +501,12 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
 
   function update(f: number, pointerX = 0, pointerY = 0, signalF = f): CoreFrame {
     chapter = f;
-    const state = coreState(f);
-    const cooling = seg(f, 3.4, 3.94) * (1 - seg(f, 4.2, 4.8));
-    const spacing = SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * state.explode;
-    root.rotation.y = state.yaw + pointerX * .055;
+    const state = coreState(f, story);
+    const cooling = story === "inspect" ? seg(f, 3.58, 4.1) * (1 - seg(f, 4.3, 4.85)) : seg(f, 3.4, 3.94) * (1 - seg(f, 4.2, 4.8));
+    const spacing = stackSpacing(state);
+    pose(state, pointerX);
+    let lead = 0;
+    for (const weight of state.focus) lead = Math.max(lead, weight);
     const reveal = seg(state.release, .30, .98);
     application.visible = reveal > .001;
     application.position.set(0, .86 + reveal * .83, .73 + reveal * .47);
@@ -496,18 +515,14 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     applicationMaterials.glass.emissiveIntensity = GLASS_GLOW * reveal;
 
     layers.forEach((layer, i) => {
-      const [dx, dz, ry, rz] = MISALIGN[i];
-      const m = state.misalign;
       const focus = state.focus[i];
-      layer.group.position.set(dx * m, layerY(i, spacing) + focus * .13, dz * m + focus * .18);
-      layer.group.rotation.set((i === 0 ? .28 : .39) * focus, ry * m, rz * m);
 
       const revealed = state.revealed[i];
       const verified = state.verified[i];
       // Verification flash: brief warm ivory pulse while the scan crosses this layer.
       const flash = Math.max(0, 1 - Math.abs(state.scanVerify - (LAYERS.length - .5 - i) / LAYERS.length) * 5) * (state.scanVerify > 0 && state.scanVerify < 1 ? 1 : 0);
-      // Keep inactive panes legible while the active one receives more light.
-      const lit = .76 + focus * .24 + state.release * .14;
+      // The inspected panel receives the light; the stack behind it stays legible but recedes.
+      const lit = .76 + focus * .3 - (lead - focus) * .2 + state.release * .14;
       const verifiedGlow = flash * .45 + verified * (1 - state.release) * .05;
       const { materials } = layer;
       materials.body.color.copy(BODY).multiplyScalar(lit);
@@ -583,19 +598,23 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     emitter.position.copy(head);
     emitterMaterial.color.copy(signalColor);
     // Layers light up their outline as the signal passes through them.
-    const inStack = signalActive && Math.hypot(head.x, head.z) < 2.6 && head.y > layerY(LAYERS.length - 1, spacing) - .5 && head.y < layerY(0, spacing) + .5;
+    const base = root.position.y;
+    const inStack = signalActive && Math.hypot(head.x, head.z - root.position.z) < 2.6 && head.y > base + layerY(LAYERS.length - 1, spacing) - .5 && head.y < base + layerY(0, spacing) + .5;
     let signalLayer = -1, strongest = .5;
     layers.forEach((layer, i) => {
-      presence[i] = inStack ? Math.max(0, 1 - Math.abs(head.y - layerY(i, spacing)) / (spacing * .6)) : 0;
+      presence[i] = inStack ? Math.max(0, 1 - Math.abs(head.y - base - layerY(i, spacing)) / (spacing * .6)) : 0;
       if (presence[i] > strongest) { strongest = presence[i]; signalLayer = i; }
-      layer.materials.copper.color.copy(COPPER_TONE).lerp(signalColor, presence[i] * .62)
+      // Once the signal has reached a panel (its column-A route point), that panel's traces carry it,
+      // most visibly while the panel is out for inspection.
+      const reached = Math.min(1, Math.max(0, (cursor - (2 * i + 1)) / 2));
+      layer.materials.copper.color.copy(COPPER_TONE).lerp(signalColor, Math.max(presence[i] * .62, reached * (.22 + .4 * state.focus[i])))
         .multiplyScalar(.68 + state.focus[i] * .28 + state.verified[i] * .14 + state.release * .16);
     });
     // Route index range carried by each conduit, so a conduit glows once the signal has passed along it.
     const conduitRoute = (gap: number, columnA: boolean) => columnA ? 3 + gap * 2 : 22 - gap * 2;
     CONDUITS.forEach(([gap, cx, cz, broken], i) => {
-      const a = va.set(cx, -SLAB.h / 2, cz).applyMatrix4(layers[gap].group.matrix);
-      const b = vb.set(cx, SLAB.h / 2, cz).applyMatrix4(layers[gap + 1].group.matrix);
+      const a = va.set(cx, -SLAB.h / 2, cz).applyMatrix4(layers[gap].home.matrix);
+      const b = vb.set(cx, SLAB.h / 2, cz).applyMatrix4(layers[gap + 1].home.matrix);
       const reach = broken ? .32 + .68 * seg(state.repair, .1, .8) : 1;
       b.lerpVectors(a, b, reach);
       pos.copy(a).lerp(b, .5);
@@ -614,8 +633,9 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     if (conduits.instanceColor) conduits.instanceColor.needsUpdate = true;
 
     // Scanner sheet: amber top-to-bottom while assessing, warm ivory bottom-to-top while verifying.
-    const top = layerY(0, spacing) + .55;
-    const bottom = layerY(LAYERS.length - 1, spacing) - .35;
+    const top = base + layerY(0, spacing) + .55;
+    const bottom = base + layerY(LAYERS.length - 1, spacing) - .35;
+    scan.position.z = root.position.z;
     const assessing = state.scanAssess > 0 && state.scanAssess < 1;
     const verifying = state.scanVerify > 0 && state.scanVerify < 1;
     scan.visible = assessing || verifying;
@@ -667,11 +687,14 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     for (const material of [signalCore, signalHalo]) material.resolution.set(width, height);
     setCoreViewport(camera, width, height, layout);
     // Ports in the framings where the page line meets them: the opening view and the handover view.
-    const opening = coreState(0);
+    const opening = coreState(0, story);
+    pose(opening, 0);
+    root.updateMatrixWorld(true);
+    buildRoute(.32);
     frameCoreCamera(camera, opening, layout, 0);
     camera.updateMatrixWorld();
-    const entry = projectFraction(camera, [0, layerY(0, SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * opening.explode) + SLAB.h / 2 + SIGNAL_ENTRY_RISE, 0]);
-    frameCoreCamera(camera, coreState(5), layout, 0);
+    const entry = projectFraction(camera, [route[0].x, route[0].y, route[0].z]);
+    frameCoreCamera(camera, coreState(5, story), layout, 0);
     camera.updateMatrixWorld();
     ports = { entry, exit: projectFraction(camera, SIGNAL_OUTPUT) };
   }
@@ -681,7 +704,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     configurable: true,
     value: () => ({
       chapter,
-      panelFocus: coreState(chapter).focus,
+      story,
+      panelFocus: coreState(chapter, story).focus,
       application: application.visible,
       pixelRatio,
       materials: new Set(disposables.filter(item => item instanceof THREE.Material)).size,
@@ -694,6 +718,31 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   });
 
   Object.defineProperty(canvas, "coreModel", { configurable: true, value: () => inventory });
+  // Each panel in the last frame: inspection weight, projected extent of its plate (CSS px), how directly
+  // its surface faces the camera (1 = head-on), and its world-space bounds for overlap checks. Test-only.
+  Object.defineProperty(canvas, "corePanels", {
+    configurable: true,
+    value: () => {
+      const state = coreState(chapter, story);
+      return layers.map((layer, i) => {
+        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+        for (const [x, y, z] of [[-1, 1, -1], [1, 1, -1], [-1, 1, 1], [1, 1, 1], [-1, -1, -1], [1, -1, -1], [-1, -1, 1], [1, -1, 1]]) {
+          const p = toScreen(corner.set(x * SLAB.w / 2, y * SLAB.h / 2, z * SLAB.d / 2).applyMatrix4(layer.group.matrixWorld));
+          left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
+        }
+        const centre = new THREE.Vector3().setFromMatrixPosition(layer.group.matrixWorld);
+        const normal = new THREE.Vector3(0, 1, 0).transformDirection(layer.group.matrixWorld);
+        const facing = normal.dot(camera.position.clone().sub(centre).normalize());
+        const box = new THREE.Box3().setFromObject(layer.group);
+        return {
+          id: LAYERS[i].id, focus: state.focus[i], facing,
+          screen: { left, right, top, bottom }, width, height,
+          box: { min: box.min.toArray(), max: box.max.toArray() },
+          status: layerStatus(state, i),
+        };
+      });
+    },
+  });
   // The projected extent of the stack in the last frame (CSS pixels relative to the canvas). Test-only.
   Object.defineProperty(canvas, "coreBounds", {
     configurable: true,
@@ -743,6 +792,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     dispose() {
       delete (canvas as HTMLCanvasElement & { coreStats?: unknown }).coreStats;
       delete (canvas as HTMLCanvasElement & { coreModel?: unknown }).coreModel;
+      delete (canvas as HTMLCanvasElement & { corePanels?: unknown }).corePanels;
       delete (canvas as HTMLCanvasElement & { coreBounds?: unknown }).coreBounds;
       for (const item of disposables) item.dispose();
       conduits.dispose();

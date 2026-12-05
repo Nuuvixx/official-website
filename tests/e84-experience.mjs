@@ -85,9 +85,8 @@ try {
       assert.ok(scene.calls <= 69 && scene.triangles < 28038, `Rendering budget at ${width}px, chapter ${i}`);
       forward.push(scene);
     }
-    assert.ok(forward[1].signal > forward[0].signal);
-    assert.equal(forward[1].signal, forward[2].signal, "Signal waits at the assessment finding");
-    assert.ok(forward[3].signal > forward[2].signal && forward[4].signal > forward[3].signal);
+    // The signal descends one panel per chapter (it waits at the broken conduit only until the Data repair).
+    for (let i = 1; i < 5; i++) assert.ok(forward[i].signal > forward[i - 1].signal, `Signal advances into chapter ${i}`);
     assert.equal(forward[5].signal, 1);
     for (const i of [4, 3, 2, 1, 0]) {
       const scene = await chapter(page, i);

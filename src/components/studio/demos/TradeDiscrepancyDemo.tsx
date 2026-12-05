@@ -117,7 +117,7 @@ export default function TradeDiscrepancyDemo() {
               <div className={`${styles.issueCard} ${styles.issueCardPass}`}>
                 <div className={styles.issueHeader}>
                   <span className={`${styles.issueTag} ${styles.tagPass}`}>Nuuvixx Trade Intelligence</span>
-                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "#00e676" }}>Verified Matrix Output</span>
+                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--brand-success)" }}>Verified Matrix Output</span>
                 </div>
                 <div className={styles.issueTitle}>Clean Structured JSON/CSV Export Ready</div>
                 <div className={styles.issueDetails}>

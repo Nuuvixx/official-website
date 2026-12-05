@@ -98,7 +98,7 @@ export default function CreativeWorkflowDemo() {
               <div className={`${styles.issueCard} ${styles.issueCardPass}`}>
                 <div className={styles.issueHeader}>
                   <span className={`${styles.issueTag} ${styles.tagPass}`}>Nuuvixx Creative Deliverable</span>
-                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "#00e676" }}>Production-Ready Package</span>
+                  <span style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--brand-success)" }}>Production-Ready Package</span>
                 </div>
                 <div className={styles.issueTitle}>Full Commercial Variations & Captions Included</div>
                 <div className={styles.issueDetails}>

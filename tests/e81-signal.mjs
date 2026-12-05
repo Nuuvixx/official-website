@@ -53,7 +53,7 @@ try {
   assert.ok(after.error < 1.5 && Math.abs(after.y - before.y) > 30);
   console.log("Tower origin stays registered during pointer movement and hero scroll");
 
-  await sceneAt(page, "assess");
+  await sceneAt(page, "integrations");
   await page.waitForFunction(() => {
     const data = document.querySelector("#system").dataset;
     return data.engine === "ready" && Number(data.coreSignal) > 0;
@@ -73,7 +73,7 @@ try {
   for (let i = 1; i < routes.length; i++) {
     assert.ok(Math.hypot(routes[i].start[0] - routes[i - 1].end[0], routes[i].start[1] - routes[i - 1].end[1]) < 2, "page pieces meet without a jump");
   }
-  await sceneAt(page, "assess");
+  await sceneAt(page, "integrations");
   await page.waitForFunction(() => Number(document.querySelector("#system").dataset.coreSignal) < .45);
   assert.ok(Number(assess.coreSignal) < .5);
   console.log("Signal enters the actual Core, travels through it, exits into Studio, and reverses");

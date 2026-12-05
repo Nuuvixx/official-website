@@ -15,15 +15,21 @@
   height: calc(var(--navigation-height) - .6rem);
   border-radius: .85rem;
   pointer-events: none;
-  background: linear-gradient(135deg, #171514e8, #161516c7);
-  box-shadow: 0 8px 25px -22px #000;
-  transition: inset var(--dur-base) var(--brand-ease), border-radius var(--dur-base) ease, background-color var(--dur-base) ease;
+  /* Floating glass over the hero: the scene stays visible through it, with a soft blur for legibility
+     and a faint inner edge instead of a border. */
+  background-color: #17151466;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px #ffffff0d, 0 10px 30px -24px #000;
+  transition: inset var(--dur-base) var(--brand-ease), border-radius var(--dur-base) ease, background-color var(--dur-base) ease, box-shadow var(--dur-base) ease;
 }
 .navWrapper[data-scrolled], .navWrapper[data-menu-open] { transform: none; }
+/* Settled: the same glass widens into the sticky bar and becomes denser over page content. */
 .navWrapper:is([data-scrolled], [data-menu-open])::before {
   inset-inline: 0;
   border-radius: 0;
-  background-color: var(--brand-ink);
+  background-color: #14141bd9;
+  box-shadow: 0 1px 0 #ffffff0a;
 }
 
 .nav {

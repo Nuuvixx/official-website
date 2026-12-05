@@ -59,11 +59,11 @@
 .poster[data-poster="release"] img { object-fit: contain; }
 .poster { display: none; transition: opacity .8s var(--brand-ease); }
 /* Show only the still for the current chapter (lazy images that are not rendered are not fetched). */
-.core[data-chapter="gap"] [data-poster="gap"],
-.core[data-chapter="assess"] [data-poster="assess"],
-.core[data-chapter="scope"] [data-poster="scope"],
-.core[data-chapter="repair"] [data-poster="repair"],
-.core[data-chapter="verify"] [data-poster="verify"],
+.core[data-chapter="interface"] [data-poster="interface"],
+.core[data-chapter="integrations"] [data-poster="integrations"],
+.core[data-chapter="access"] [data-poster="access"],
+.core[data-chapter="data"] [data-poster="data"],
+.core[data-chapter="delivery"] [data-poster="delivery"],
 .core[data-chapter="release"] [data-poster="release"] { display: block; }
 .core[data-engine="ready"] .canvas { opacity: 1; }
 .core[data-engine="ready"] .poster { opacity: 0; }
@@ -89,7 +89,7 @@
   width: 2.1rem;
   border-top: 1px solid #a6807066;
 }
-.label b { font: 600 var(--fs-label)/1.2 var(--font-code); letter-spacing: .1em; text-transform: uppercase; color: #f4ece6; }
+.label b { font: 600 var(--fs-small)/1.2 var(--font-body); color: #f4ece6; }
 .label span { font: 500 var(--fs-caption)/1.3 var(--font-body); color: #cbbfc4; }
 .label[data-state="finding"] span { color: #ffb184; }
 .label[data-state="finding"]::before { border-color: #ff9a62aa; }
@@ -217,12 +217,9 @@
 .card > p:not(.step, .hint) { max-width: 40ch; color: #e6dbdf; font-size: 1.02rem; line-height: 1.55; }
 .hint { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.6rem; color: #b9adb6; font-size: var(--fs-small); }
 
-.layerList { display: grid; gap: .32rem; margin: 1.2rem 0 0; padding: 0; list-style: none; font-size: .86rem; color: #cfc4c9; }
-.layerList b { display: inline-block; min-width: 7.5rem; color: #f4ece6; font-weight: var(--weight-strong); }
 
 .cardActions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
 .primary { composes: primary from "../../app/actions.module.css"; }
-.secondary { composes: secondary from "../../app/actions.module.css"; }
 .card a:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,7 +235,7 @@
   .poster img { object-position: 50% 0%; }
   .label { padding-left: 1.4rem; }
   .label::before { width: 1rem; }
-  .label b { font-size: .75rem; letter-spacing: .08em; }
+  .label b { font-size: .8rem; }
   .label span { font-size: .75rem; }
   .rail { left: var(--page-gutter); bottom: .75rem; }
   .rail:focus-within { right: var(--page-gutter); }
@@ -247,8 +244,6 @@
   .card { max-width: none; }
   .card :is(h2, h3) { margin-block: .5rem .6rem; }
   .card > p:not(.step, .hint) { font-size: .92rem; line-height: 1.5; }
-  /* The scene labels carry layer names on narrow screens; keep the list for assistive technology. */
-  .layerList { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .model { margin-top: .7rem; padding-top: .6rem; font-size: .8rem; }
   .hint { margin-top: 1rem; }
 }
