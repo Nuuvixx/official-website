@@ -93,10 +93,10 @@ try {
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(origin + "/", { waitUntil: "networkidle" });
-    const fractions = [.10, .25, .40, .55, .75, .92, .97];
+    const fractions = [.10, .60, .70, .79, .86, .92, .97];
     const forward = [];
     for (const f of fractions) forward.push(await atProgress(page, f));
-    assert.deepEqual(forward.map(s => s.state), ["emerging", "emerging", "igniting", "igniting", "lit", "settled", "settled"]);
+    assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "igniting", "lit", "settled", "settled"]);
     assert.ok(forward[1].road > 0 && forward[1].road < 1 && forward[1].feed === 0 && forward[1].rim === 0);
     assert.ok(forward[2].road === 1 && forward[2].feed > 0 && forward[2].feed < 1 && forward[2].rim === 0);
     assert.ok(forward[3].feed === 1 && forward[3].rim > 0 && forward[4].reflection > forward[3].reflection);
@@ -125,7 +125,7 @@ try {
     const shown = await rail.evaluate(el => el.getBoundingClientRect().width);
     assert.ok(shown > 200, "chapter navigation appears when focused");
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "scope");
     assert.equal(await page.evaluate(() => document.querySelector("#system").dataset.chapter), "scope");
     const caption = await page.locator("#system").getByText(/This walkthrough follows a sample system/).count();
     assert.equal(caption, 1, "the walkthrough still discloses its synthetic example in the chapter copy");

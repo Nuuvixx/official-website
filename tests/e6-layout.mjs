@@ -81,9 +81,9 @@ try {
   }, fraction);
 
   const start = await measureApproach(.05);
-  const approach = await measureApproach(.66);
+  const approach = await measureApproach(.76);
   const settled = await measureApproach(1);
-  const reverse = await measureApproach(.66);
+  const reverse = await measureApproach(.76);
   // The camera settles (pulls back toward the gate) while the horizon brightens, and it is reversible.
   assert.ok(start.scale > approach.scale && approach.scale > settled.scale && settled.scale >= 1);
   assert.ok(start.dawn < approach.dawn && approach.dawn < settled.dawn);

@@ -149,7 +149,7 @@ export default function Home() {
         className={styles.closing}
         aria-labelledby="closing-heading"
         data-scene="cover"
-        data-scene-states="emerging:0,igniting:0.38,lit:0.66,settled:0.9"
+        data-scene-states="emerging:0,arriving:0.55,igniting:0.68,lit:0.8,settled:0.9"
         data-state="settled"
       >
         <div className={styles.closingStage}>

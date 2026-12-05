@@ -516,7 +516,7 @@
  * state at p = .9, before the pin releases, then scrolls into the footer as ordinary content.
  */
 .closing {
-  --road-entry: .1;
+  --road-entry: .55;
   position: relative;
   height: 150vh;
   min-height: 56rem;
@@ -585,9 +585,9 @@
 
 /* Art-relative registration. Light reaches the landing before the structural rim responds. */
 .gate {
-  --road: clamp(0, (var(--p, 1) - var(--road-entry)) / (.35 - var(--road-entry)), 1);
-  --feed: clamp(0, (var(--p, 1) - .35) / .09, 1);
-  --rim: clamp(0, (var(--p, 1) - .44) / .36, 1);
+  --road: clamp(0, (var(--p, 1) - var(--road-entry)) / (.68 - var(--road-entry)), 1);
+  --feed: clamp(0, (var(--p, 1) - .68) / .05, 1);
+  --rim: clamp(0, (var(--p, 1) - .73) / .16, 1);
 }
 .portalRoad, .portalFeed, .portalRim { stroke-dasharray: 1 1; }
 .portalRoad {
@@ -649,6 +649,12 @@
       translate3d(0, calc((1 - min(var(--p, 1) / .9, 1)) * 2%), 0)
       scale(calc(1 + (1 - min(var(--p, 1) / .9, 1)) * .045));
   }
+}
+
+/* Keep the ground-level route in the crop when the landscape is much wider than the viewport. */
+@media (min-aspect-ratio: 23 / 10) {
+  .closing { --road-entry: .60; }
+  .plate { --oy: .64; }
 }
 
 /* Reduced motion: no pinning and no scroll-linked camera; the scene is shown in its settled state. */

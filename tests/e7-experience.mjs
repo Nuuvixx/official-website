@@ -99,13 +99,13 @@ try {
 
     // Closing scene: distinct states forward, the same states in reverse, inquiry always readable.
     const forward = [];
-    for (const fraction of [.12, .45, .75, .95]) forward.push(await closingAt(page, fraction));
-    assert.deepEqual(forward.map(s => s.state), ["emerging", "igniting", "lit", "settled"]);
-    assert.ok(forward[0].road < forward[1].road && forward[1].road === 1 && forward[0].ring === 0 && forward[1].ring < forward[2].ring, "the road reaches the portal before the rim illuminates");
+    for (const fraction of [.12, .60, .78, .95]) forward.push(await closingAt(page, fraction));
+    assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "settled"]);
+    assert.ok(forward[0].road < forward[1].road && forward[1].road < 1 && forward[1].ring === 0 && forward[2].road === 1 && forward[2].ring > 0, "the road reaches the portal before the rim illuminates");
     assert.equal(new Set(forward.map(s => s.plate)).size, 4, "the camera position differs in every state");
     const reverse = [];
-    for (const fraction of [.75, .45, .12]) reverse.push(await closingAt(page, fraction));
-    assert.deepEqual(reverse.map(s => s.state), ["lit", "igniting", "emerging"]);
+    for (const fraction of [.78, .60, .12]) reverse.push(await closingAt(page, fraction));
+    assert.deepEqual(reverse.map(s => s.state), ["igniting", "arriving", "emerging"]);
     assert.deepEqual(reverse.map(s => s.plate), [forward[2].plate, forward[1].plate, forward[0].plate], "reverse scrolling replays the same camera");
     assert.ok([...forward, ...reverse].filter(s => s.p > .5).every(s => s.inquiryInView), "the project inquiry stays on screen once the scene is pinned");
 

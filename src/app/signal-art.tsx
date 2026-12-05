@@ -27,7 +27,7 @@ export function PortalSignal() {
       </defs>
       <ellipse className={styles.horizonLight} cx="899" cy="648" rx="210" ry="76" fill="url(#portal-reflection)" data-portal-reflection />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path data-portal-road className={styles.portalRoad} pathLength="1" d="M851 796 C815 782 863 770 903 759 S990 733 987 724 S924 716 913 708 S963 689 943 683 S900 676 899 650" />
+        <path data-portal-road className={styles.portalRoad} pathLength="1" d="M903 759 C934 748 991 733 987 724 S924 716 913 708 S963 689 943 683 S900 676 899 650" />
         <path data-portal-feed className={styles.portalFeed} pathLength="1" d="M899 650 Q864 665 826 662 M899 650 Q934 665 969 662" />
         <path data-portal-rim className={styles.portalRim} pathLength="1" d="M826 662 C803 639 793 600 808 565 C824 527 859 502 899 502 C936 502 972 524 987 562 C1001 598 994 637 969 662" />
       </g>

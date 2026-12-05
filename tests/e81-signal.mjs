@@ -77,14 +77,20 @@ try {
 
   await page.locator("[aria-labelledby=closing-heading]").evaluate(section => {
     const rect = section.getBoundingClientRect();
-    scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .12);
+    scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .58);
   });
-  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) > .115);
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) > .575);
   const arrival = await page.evaluate(() => ({
+    roadStart: (() => {
+      const road = document.querySelector("[data-portal-road]");
+      return road.getPointAtLength(0).matrixTransform(road.getScreenCTM()).y;
+    })(),
+    viewport: innerHeight,
     bench: Number(getComputedStyle(document.querySelector("[data-signal-run=workbench]")).getPropertyValue("--signal")),
     road: 1 - parseFloat(getComputedStyle(document.querySelector("[data-portal-road]")).strokeDashoffset.replace(/^calc\(/, "")),
     rim: 1 - parseFloat(getComputedStyle(document.querySelector("[data-portal-rim]")).strokeDashoffset.replace(/^calc\(/, "")),
   }));
+  assert.ok(arrival.roadStart > 0 && arrival.roadStart < arrival.viewport, "the travelling road light is in view");
   assert.ok(arrival.bench === 1 && arrival.road > 0 && arrival.rim === 0, "the workbench hands off before the road reaches the rim");
   await page.evaluate(() => document.querySelector("footer").scrollIntoView());
   await page.waitForFunction(() => document.querySelector("[aria-labelledby=closing-heading]").dataset.state === "settled");
@@ -100,6 +106,19 @@ try {
     const tower = await originAlignment(page);
     assert.ok(tower.error < 1.5 && tower.x >= 0 && tower.x <= width, `tower registration at ${width}: ${JSON.stringify(tower)}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1920, height: 600 }]) {
+    await page.setViewportSize(viewport);
+    await page.locator("[aria-labelledby=closing-heading]").evaluate(section => {
+      const rect = section.getBoundingClientRect();
+      scrollTo(0, rect.top + scrollY - innerHeight + section.offsetHeight * .63);
+    });
+    await page.waitForFunction(() => Math.abs(Number(getComputedStyle(document.querySelector("[aria-labelledby=closing-heading]")).getPropertyValue("--p")) - .63) < .003);
+    const position = await page.locator("[data-portal-road]").evaluate(road => {
+      const start = road.getPointAtLength(0).matrixTransform(road.getScreenCTM());
+      return [start.x, start.y];
+    });
+    assert.ok(position[0] > 0 && position[0] < viewport.width && position[1] > 0 && position[1] < viewport.height);
   }
 
   await page.goto(url + "/studio/launch-rescue");
