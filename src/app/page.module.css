@@ -84,6 +84,9 @@
 }
 
 .scene { z-index: -2; overflow: hidden; }
+/* The artwork starts below the floating navigation, so the helmet is never behind it. The source crops
+   the top of the helmet; the feathered edge lets that crop fall into the page instead of a hard line. */
+.scene { top: calc(var(--navigation-height) - 1rem); height: auto; mask-image: linear-gradient(180deg, transparent 0, #000 7%); }
 .scene { --hero-x: 1; --hero-y: 0; }
 /* --hero-x/--hero-y are the artwork's crop focus; the signal's tower anchor uses the same numbers. */
 .scene img { object-fit: cover; object-position: calc(var(--hero-x) * 100%) calc(var(--hero-y) * 100%); }
@@ -713,9 +716,9 @@
     top: calc(15.75rem + var(--navigation-height));
     height: auto;
     bottom: 2.5rem;
-    mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, black 7%, black 88%, transparent 100%);
   }
-  .scene { --hero-x: .76; --hero-y: .08; }
+  .scene { --hero-x: .76; --hero-y: 0; }
   .hero::before {
     background:
       linear-gradient(0deg, #13151d 0%, #13141ae0 8%, transparent 30%),
