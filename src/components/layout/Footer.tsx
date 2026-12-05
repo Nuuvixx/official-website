@@ -1,82 +1,95 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { CONTACT_EMAIL } from "@/data/contact";
 import styles from "./footer.module.css";
+
+type FooterLink = { href: string; label: string };
+
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Studio",
+    links: [
+      { href: "/studio/launch-rescue", label: "Launch & Rescue" },
+      { href: "/studio/secure", label: "Nuuvixx Secure" },
+      { href: "/studio/commerce", label: "Commerce Rescue" },
+      { href: "/studio/creative", label: "Nuuvixx Creative" },
+      { href: "/studio/bids", label: "Bid Intelligence" },
+      { href: "/studio/trade", label: "Trade Intelligence" },
+      { href: "/studio/work", label: "Proof of work" },
+    ],
+  },
+  {
+    title: "Labs",
+    links: [
+      { href: "/labs", label: "Labs overview" },
+      { href: "/projects", label: "Products" },
+      { href: "/open-source", label: "Open source" },
+      { href: "/research", label: "Research" },
+      { href: "https://agentverse.nuuvixx.com", label: "AgentVerse" },
+      { href: "https://agentstore.nuuvixx.com", label: "AgentStore" },
+      { href: "https://bugpulse.nuuvixx.com", label: "BugPulse" },
+      { href: "https://github.com/ritinpaul/CareerOS", label: "CareerOS" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/manifesto", label: "Manifesto" },
+      { href: "/about", label: "About" },
+      { href: "/roadmap", label: "Roadmap" },
+      { href: "/careers", label: "Careers" },
+      { href: "/blog", label: "Blog" },
+    ],
+  },
+  {
+    title: "Connect",
+    links: [
+      { href: "/studio/contact", label: "Project inquiry" },
+      { href: "/contact", label: "General contact" },
+      { href: "/community", label: "Community" },
+      { href: "https://github.com/Nuuvixx", label: "GitHub" },
+    ],
+  },
+];
+
+function FooterLinkItem({ href, label }: FooterLink) {
+  const external = href.startsWith("http");
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.link}>
+      {label} <ArrowUpRight size={12} aria-hidden /><span className={styles.srOnly}> (opens in a new tab)</span>
+    </a>
+  ) : (
+    <Link href={href} className={styles.link}>{label}</Link>
+  );
+}
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.brand}>
-          <div className={styles.logo}>
-            <Image
-              src="/logo.png"
-              alt=""
-              width={28}
-              height={28}
-              className={styles.logoImage}
-            />
-            <span className={styles.logoText}>NUUVIXX</span>
-          </div>
-          <p className={styles.tagline}>
-            Commercial engineering and open tooling for reliable, intelligent systems.
-          </p>
+          <Link href="/" className={styles.logo} aria-label="Nuuvixx home">
+            <Image src="/logo.png" alt="" width={26} height={26} className={styles.logoImage} />
+            <span>NUUVIXX</span>
+          </Link>
+          <p className={styles.tagline}>Commercial engineering and open tooling for reliable, intelligent systems.</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>{CONTACT_EMAIL}</a>
         </div>
 
-        {/* Studio Division */}
-        <div className={styles.col}>
-          <h2 className={styles.colTitle}>Nuuvixx Studio</h2>
-          <div className={styles.links}>
-            <Link href="/studio/launch-rescue" className={`${styles.link} ${styles.linkVolt}`}>Launch &amp; Rescue</Link>
-            <Link href="/studio/commerce" className={`${styles.link} ${styles.linkVolt}`}>Commerce Rescue</Link>
-            <Link href="/studio/secure" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Secure</Link>
-            <Link href="/studio/creative" className={`${styles.link} ${styles.linkVolt}`}>Nuuvixx Creative</Link>
-            <Link href="/studio/trade" className={`${styles.link} ${styles.linkVolt}`}>Trade Intelligence</Link>
-            <Link href="/studio/bids" className={`${styles.link} ${styles.linkVolt}`}>Bid Intelligence</Link>
-            <Link href="/studio/work" className={`${styles.link} ${styles.linkVolt}`}>Proof of Work &amp; Tools</Link>
-          </div>
-        </div>
-        
-        {/* Labs Division */}
-        <div className={styles.col}>
-          <h2 className={styles.colTitle}>Nuuvixx Labs</h2>
-          <div className={styles.links}>
-            <Link href="https://agentverse.nuuvixx.com" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>AgentVerse</Link>
-            <Link href="https://agentstore.nuuvixx.com" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>AgentStore</Link>
-            <Link href="https://bugpulse.nuuvixx.com" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>BugPulse</Link>
-            <Link href="https://github.com/ritinpaul/CareerOS" target="_blank" rel="noopener noreferrer" className={`${styles.link} ${styles.linkIce}`}>CareerOS</Link>
-            <Link href="/labs" className={`${styles.link} ${styles.linkIce}`}>Labs Research</Link>
-            <Link href="/open-source" className={`${styles.link} ${styles.linkIce}`}>Open Source</Link>
-          </div>
-        </div>
-
-        {/* Company */}
-        <div className={styles.col}>
-          <h2 className={styles.colTitle}>Company</h2>
-          <div className={styles.links}>
-            <Link href="/manifesto" className={`${styles.link} ${styles.linkIce}`}>Manifesto</Link>
-            <Link href="/about" className={`${styles.link} ${styles.linkIce}`}>About Us</Link>
-            <Link href="/careers" className={`${styles.link} ${styles.linkIce}`}>Careers</Link>
-            <Link href="/roadmap" className={`${styles.link} ${styles.linkIce}`}>Roadmap</Link>
-          </div>
-        </div>
-
-        {/* Connect & Intake */}
-        <div className={styles.col}>
-          <h2 className={styles.colTitle}>Connect</h2>
-          <div className={styles.links}>
-            <Link href="/studio/contact" className={`${styles.link} ${styles.linkEmerald}`}>Commercial Intake</Link>
-            <Link href="https://github.com/Nuuvixx" className={`${styles.link} ${styles.linkEmerald}`} target="_blank" rel="noopener noreferrer">GitHub</Link>
-            <Link href="/community" className={`${styles.link} ${styles.linkEmerald}`}>Community</Link>
-            <Link href="/blog" className={`${styles.link} ${styles.linkEmerald}`}>Blog</Link>
-            <Link href="/contact" className={`${styles.link} ${styles.linkEmerald}`}>Contact Us</Link>
-          </div>
-        </div>
+        {COLUMNS.map(column => (
+          <nav key={column.title} className={styles.col} aria-label={`${column.title} links`}>
+            <h2 className={styles.colTitle}>{column.title}</h2>
+            <ul className={styles.links}>
+              {column.links.map(link => <li key={link.href}><FooterLinkItem {...link} /></li>)}
+            </ul>
+          </nav>
+        ))}
       </div>
 
       <div className={styles.bottomBar}>
-        <div className={styles.copyright}>
-          © {new Date().getFullYear()} Nuuvixx. All rights reserved.
-        </div>
+        <p>© {new Date().getFullYear()} Nuuvixx. All rights reserved.</p>
+        <p>Nuuvixx Studio · Nuuvixx Labs</p>
       </div>
     </footer>
   );
