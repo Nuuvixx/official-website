@@ -41,9 +41,9 @@
   gap: .55rem;
   margin-bottom: 1.25rem;
   color: var(--section-accent);
-  font: 600 .73rem/1.4 var(--font-code, monospace);
+  font: 600 var(--fs-label)/1.4 var(--font-code, monospace);
   text-transform: uppercase;
-  letter-spacing: .13em;
+  letter-spacing: var(--tracking-label);
 }
 
 .group::before {
@@ -52,6 +52,12 @@
   content: "";
   border: 1px solid currentColor;
   transform: rotate(45deg);
+}
+
+.group > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .group > a:hover {
@@ -67,10 +73,10 @@
 }
 
 .introduction h1 {
-  font-size: clamp(3.35rem, 7.1vw, 7.5rem);
-  line-height: .91;
-  font-weight: 580;
-  letter-spacing: -.076em;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
 
@@ -80,9 +86,9 @@
 }
 
 .introduction p {
-  max-width: 36ch;
+  max-width: 40ch;
   color: var(--brand-muted, #c2b9ae);
-  font-size: clamp(1rem, 1.7vw, 1.2rem);
+  font-size: var(--fs-lead);
   line-height: 1.55;
 }
 
@@ -99,8 +105,8 @@
   gap: .55rem;
   min-height: 44px;
   color: var(--section-accent);
-  font-size: .88rem;
-  font-weight: 650;
+  font-size: var(--fs-button);
+  font-weight: var(--weight-strong);
 }
 
 .action:hover {
@@ -123,22 +129,23 @@
 
 .section h2 {
   max-width: 18ch;
-  font-weight: 580;
-  font-size: clamp(1.9rem, 4vw, 3.5rem);
-  line-height: 1;
-  letter-spacing: -.058em;
+  font-weight: var(--weight-heading);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
 .section h3 {
-  font-size: clamp(1.16rem, 2.1vw, 1.5rem);
-  letter-spacing: -.025em;
+  font-size: var(--fs-h3);
 }
 
 .section p,
 .points dd {
-  max-width: 62ch;
+  max-width: var(--measure);
   color: var(--brand-muted, #c2b9ae);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body);
 }
 
 .section p + p,
@@ -159,7 +166,7 @@
 }
 
 .points dt {
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 .points dd {
@@ -200,8 +207,8 @@
   display: inline-block;
   margin-bottom: .4rem;
   color: var(--section-accent);
-  font: .72rem/1 var(--font-code, monospace);
-  letter-spacing: .09em;
+  font: var(--fs-label)/1 var(--font-code, monospace);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -238,7 +245,7 @@
   }
 
   .introduction h1 {
-    font-size: clamp(2.9rem, 11vw, 4.6rem);
+    font-size: clamp(2.75rem, 10.5vw, 3.6rem);
   }
 
   .directoryLink {

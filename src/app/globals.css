@@ -24,6 +24,55 @@
   --brand-warning: #ffcf88;
   --brand-error: #ff9995;
   --brand-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* Type scale (E5). Geist Sans for display, UI and body; Geist Mono only for technical metadata.
+     Fluid sizes interpolate between 375px and 1440px viewports. */
+  --fs-display: clamp(3.25rem, 2.15rem + 4.7vw, 6.25rem);   /* 52 → 100 */
+  --fs-title: clamp(2.6rem, 1.85rem + 3.2vw, 4.6rem);       /* 42 → 74 */
+  --fs-h2: clamp(2rem, 1.5rem + 2.1vw, 3.35rem);            /* 32 → 54 */
+  --fs-h3: clamp(1.25rem, 1.1rem + .6vw, 1.6rem);           /* 20 → 26 */
+  --fs-h4: 1.125rem;                                        /* 18 */
+  --fs-lead: clamp(1.0625rem, 1rem + .3vw, 1.3rem);         /* 17 → 21 */
+  --fs-body: 1rem;                                          /* 16 */
+  --fs-body-lg: 1.0625rem;                                  /* 17 */
+  --fs-small: .875rem;                                      /* 14 */
+  --fs-caption: .8125rem;                                   /* 13 */
+  --fs-label: .75rem;                                       /* 12: the floor for any text */
+  --fs-nav: .9375rem;                                       /* 15 */
+  --fs-button: .9375rem;                                    /* 15 */
+
+  --lh-display: .95;
+  --lh-title: 1;
+  --lh-heading: 1.08;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+
+  --tracking-display: -.052em;
+  --tracking-title: -.045em;
+  --tracking-heading: -.035em;
+  --tracking-snug: -.015em;
+  --tracking-label: .08em;
+
+  --weight-display: 600;
+  --weight-heading: 600;
+  --weight-strong: 600;
+  --weight-ui: 500;
+
+  --measure: 64ch;
+  --measure-lead: 54ch;
+
+  /* Shape, elevation and motion */
+  --radius-control: .5rem;
+  --radius-card: .75rem;
+  --radius-pill: 999px;
+  --surface-1: #17171e;
+  --surface-2: #1c1d26;
+  --surface-3: #24232d;
+  --line-subtle: #2e2a33;
+  --dur-fast: .15s;
+  --dur-base: .25s;
+  --dur-slow: .45s;
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   /* Backgrounds */
   --color-void:        #101116;
   --color-depth-1:     #14141b;
@@ -155,7 +204,9 @@ body {
   background-color: var(--brand-ink);
   color: var(--color-text-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  line-height: var(--leading-relaxed);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -164,11 +215,18 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   margin: 0;
-  font-weight: 600;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tighter);
+  font-weight: var(--weight-heading);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
 }
+h3 { line-height: var(--lh-snug); letter-spacing: var(--tracking-snug); }
+h4, h5, h6 { line-height: var(--lh-snug); letter-spacing: 0; }
 
+p, li, dd { text-wrap: pretty; }
+
+/* Figures that are compared or scanned line up. */
+:where(table, dd, data, time, [data-numeric]) { font-variant-numeric: tabular-nums; }
 a {
   color: inherit;
   text-decoration: none;
