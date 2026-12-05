@@ -5,7 +5,8 @@ This rebuilds the homepage as one continuous story, puts every scroll effect on 
 ## What changes
 - **Homepage: "The Thread".** One line of light runs from the robot's light, through the System Core, past every Studio service and Labs project, and ends at the gate in the closing landscape.
   - Studio is now a typographic index with prices. Labs is a horizontal run of projects showing their real release state.
-  - The closing scene is pinned with independent depth layers, and the gate moves through four states (dormant, aligning, active, open), in both directions.
+  - The closing scene is pinned briefly while its depth layers move. The painted portal is lit from the artwork itself: light climbs the ring, the aperture warms, then the light runs down the path. It moves through four states (emerging, igniting, lit, settled), in both directions, and settles before the footer (E7.1).
+  - The System Core has no visible chapter rail. Its floor now spans the whole section, and its motion is continuous between chapters (E7.1).
   - Without JavaScript or with reduced motion, the closing scene shows its composed final state.
 - **Motion.** One `requestAnimationFrame` loop drives Lenis, the DOM scene progress and the System Core renderer in the same frame.
   - Lenis runs only with a fine pointer and motion allowed. Touch, keyboard and reduced motion stay native.
