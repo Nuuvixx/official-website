@@ -5,6 +5,7 @@ import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/comp
 export const metadata: Metadata = {
   title: "Products & Projects — Nuuvixx",
   description: "Explore Nuuvixx’s work on agent execution, tool discovery, issue triage, and related software projects.",
+  alternates: { canonical: "/projects" },
 };
 
 const projects = [

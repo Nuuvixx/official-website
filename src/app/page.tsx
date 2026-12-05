@@ -14,6 +14,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Nuuvixx — Intelligent Software That Ships",
   description: "Nuuvixx Studio repairs, secures, and launches software. Nuuvixx Labs builds open infrastructure for intelligent systems.",
+  alternates: { canonical: "/" },
 };
 
 const capabilities = [
@@ -160,10 +161,15 @@ export default function Home() {
       </section>
 
       <section className={styles.closing} aria-labelledby="closing-heading">
-        <picture>
-          <source media="(max-width: 730px)" srcSet="/cinema/horizon-mobile.webp" />
-          <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" />
-        </picture>
+        <div className={styles.closingScene} data-closing-scene aria-hidden="true">
+          <div className={styles.closingCamera}>
+            <picture>
+              <source media="(max-width: 730px)" srcSet="/cinema/horizon-mobile.webp" />
+              <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" />
+            </picture>
+            <div className={styles.closingPortal} />
+          </div>
+        </div>
         <div className={`${styles.frame} ${styles.closingFrame}`}>
           <div>
             <p className={styles.eyebrow}>The bigger picture</p>

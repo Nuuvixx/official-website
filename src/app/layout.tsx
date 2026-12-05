@@ -6,8 +6,10 @@ import "./globals.css";
 import NavigationBar from "@/components/layout/NavigationBar";
 import Footer from "@/components/layout/Footer";
 import CommandPalette from "@/components/layout/CommandPalette";
+import { siteOrigin } from "@/lib/site-origin";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   title: "Nuuvixx | AI Infrastructure & Commercial Engineering Studio",
   description: "Nuuvixx builds the layer beneath modern AI systems: open-source agent infrastructure in Nuuvixx Labs, and high-impact commercial engineering divisions in Nuuvixx Studio.",
   icons: {
@@ -35,8 +37,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               "name": "Nuuvixx",
-              "url": "https://nuuvixx.com",
-              "logo": "https://nuuvixx.com/logo.png",
+              "url": siteOrigin,
+              "logo": `${siteOrigin}/logo.png`,
               "description": "Infrastructure for the machines that think. Open-source agent infrastructure (Nuuvixx Labs) and commercial engineering divisions (Nuuvixx Studio).",
               "sameAs": [
                 "https://github.com/Nuuvixx",
