@@ -60,7 +60,8 @@ for (const endpoint of ["/api/inquire", "/api/contact"]) {
   });
   const streamed = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, duplex: "half" });
   assert.equal(streamed.status, 413, endpoint);
-  assert.equal((await submit(JSON.stringify({ [endpoint === "/api/inquire" ? "honeypot" : "honey"]: "test" }))).status, 200);
+  const honeypot = JSON.stringify({ [endpoint === "/api/inquire" ? "honeypot" : "honey"]: "test" });
+  assert.equal((await submit(honeypot, { origin: origin.origin })).status, 200);
   const limited = await submit("{}");
   assert.equal(limited.status, 429, endpoint);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);

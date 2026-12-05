@@ -40,8 +40,14 @@ export function createFormLimiter() {
 export async function readFormRequest(request: Request): Promise<FormRequest> {
   const origin = request.headers.get("origin");
   const previewOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null;
+  const requestUrl = new URL(request.url);
+  // Next can normalize its internal URL to localhost behind a proxy. Browsers set Host from the
+  // actual destination, while an HTTPS preview may be forwarded to Next over HTTP.
+  const host = request.headers.get("host");
+  const allowedOrigins = [requestUrl.origin, siteOrigin, previewOrigin];
+  if (host) allowedOrigins.push(`${requestUrl.protocol}//${host}`, `https://${host}`);
   if (request.headers.get("sec-fetch-site") === "cross-site" ||
-      (origin && ![new URL(request.url).origin, siteOrigin, previewOrigin].includes(origin))) {
+      (origin && !allowedOrigins.includes(origin))) {
     return { status: 403, error: "Submit the form from the Nuuvixx website." };
   }
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
