@@ -30,6 +30,7 @@ interface Scene {
   height: number;
   last: number;
   state: string;
+  entered: boolean;
 }
 
 const subscribers = new Set<Subscriber>();
@@ -60,6 +61,7 @@ export function collectScenes(root: ParentNode = document) {
     height: 0,
     last: -1,
     state: "",
+    entered: element.hasAttribute("data-entered"),
   }));
   measure();
 }
@@ -96,6 +98,11 @@ function paintScenes(scrollY: number, viewport: number) {
     if (Math.abs(p - scene.last) < 1e-4) continue;
     scene.last = p;
     scene.element.style.setProperty("--p", p.toFixed(4));
+    // Marks the first arrival, so a scene can defer loading what it only needs once seen.
+    if (p > 0 && !scene.entered) {
+      scene.entered = true;
+      scene.element.setAttribute("data-entered", "");
+    }
     if (scene.states.length) {
       let state = scene.states[0][0];
       for (const [name, at] of scene.states) if (p >= at) state = name;

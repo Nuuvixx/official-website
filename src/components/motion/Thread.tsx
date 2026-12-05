@@ -161,7 +161,8 @@ export default function Thread() {
           node.element.toggleAttribute("data-lit", lit);
         }
       }
-      svg!.dataset.progress = strands.length ? (strands.reduce((sum, s) => sum + s.drawn, 0) / strands.reduce((sum, s) => sum + s.total, 0)).toFixed(3) : "0";
+      const progress = strands.length ? (strands.reduce((sum, s) => sum + s.drawn, 0) / strands.reduce((sum, s) => sum + s.total, 0)).toFixed(3) : "0";
+      if (svg!.dataset.progress !== progress) svg!.dataset.progress = progress;
     }
 
     const unsubscribe = subscribe(frame => {
@@ -213,8 +214,8 @@ export default function Thread() {
       </defs>
       <g data-strands />
       <g data-head className={styles.head} style={{ opacity: 0 }}>
-        <circle r="22" fill="url(#thread-glow)" />
-        <circle r="2.6" fill="#fff4dd" />
+        <circle r="9" fill="url(#thread-glow)" opacity=".7" />
+        <circle r="2" fill="#fff4dd" />
       </g>
     </svg>
   );

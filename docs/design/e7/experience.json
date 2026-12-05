@@ -67,69 +67,69 @@
       }
     ],
     "frames": {
-      "count": 808,
+      "count": 807,
       "p50": 16.7,
-      "p95": 16.7,
+      "p95": 16.8,
       "p99": 16.8,
-      "longTasks": 3
+      "longTasks": 2
     },
     "forward": [
       {
-        "p": 0.12,
-        "state": "dormant",
-        "plate": "matrix(1.108, 0, 0, 1.108, 0, 45.3568)",
+        "p": 0.1197,
+        "state": "emerging",
+        "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
         "beam": 0,
-        "ring": 0.15,
+        "ring": 0,
         "inquiryInView": false
       },
       {
-        "p": 0.3998,
-        "state": "aligning",
-        "plate": "matrix(1.08002, 0, 0, 1.08002, 0, 30.9354)",
+        "p": 0.4501,
+        "state": "igniting",
+        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
         "beam": 0,
-        "ring": 0.85,
+        "ring": 0.428355,
         "inquiryInView": false
       },
       {
-        "p": 0.6501,
-        "state": "active",
-        "plate": "matrix(1.05499, 0, 0, 1.05499, 0, 18.0345)",
-        "beam": 0.5,
-        "ring": 0.85,
+        "p": 0.7501,
+        "state": "lit",
+        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
+        "beam": 0,
+        "ring": 0.95,
         "inquiryInView": true
       },
       {
         "p": 0.9501,
-        "state": "open",
-        "plate": "matrix(1.02499, 0, 0, 1.02499, 0, 2.57194)",
-        "beam": 1,
-        "ring": 0.85,
+        "state": "settled",
+        "plate": "matrix(1, 0, 0, 1, 0, 0)",
+        "beam": 0.85,
+        "ring": 0.95,
         "inquiryInView": true
       }
     ],
     "reverse": [
       {
-        "p": 0.6501,
-        "state": "active",
-        "plate": "matrix(1.05499, 0, 0, 1.05499, 0, 18.0345)",
-        "beam": 0.5,
-        "ring": 0.85,
+        "p": 0.7501,
+        "state": "lit",
+        "plate": "matrix(1.0075, 0, 0, 1.0075, 0, 2.7515)",
+        "beam": 0,
+        "ring": 0.95,
         "inquiryInView": true
       },
       {
-        "p": 0.3998,
-        "state": "aligning",
-        "plate": "matrix(1.08002, 0, 0, 1.08002, 0, 30.9354)",
+        "p": 0.4501,
+        "state": "igniting",
+        "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
         "beam": 0,
-        "ring": 0.85,
+        "ring": 0.428355,
         "inquiryInView": false
       },
       {
-        "p": 0.12,
-        "state": "dormant",
-        "plate": "matrix(1.108, 0, 0, 1.108, 0, 45.3568)",
+        "p": 0.1197,
+        "state": "emerging",
+        "plate": "matrix(1.03902, 0, 0, 1.03902, 0, 14.3228)",
         "beam": 0,
-        "ring": 0.15,
+        "ring": 0,
         "inquiryInView": false
       }
     ],
@@ -146,7 +146,7 @@
     "lit": 10,
     "nodes": 10,
     "stage": "relative",
-    "beam": 1,
+    "beam": 0.85,
     "plate": "none",
     "animations": 0
   },
@@ -155,16 +155,16 @@
     "overflow": false,
     "strands": 4,
     "closing": {
-      "p": 0.9503,
-      "state": "open",
-      "plate": "matrix(1.02497, 0, 0, 1.02497, 0, 2.41589)",
-      "beam": 1,
-      "ring": 0.85,
+      "p": 0.9505,
+      "state": "settled",
+      "plate": "matrix(1, 0, 0, 1, 0, 0)",
+      "beam": 0.85,
+      "ring": 0.95,
       "inquiryInView": true
     }
   },
   "noJavaScript": {
-    "closing": "open",
+    "closing": "settled",
     "services": 6,
     "projects": 4,
     "h1": "Intelligent software. That ships."

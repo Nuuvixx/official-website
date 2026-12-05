@@ -138,38 +138,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Act VII: the horizon. The thread reaches the gate and the scene comes alive with scroll. */}
+      {/* Act VII: the horizon. The thread reaches the painted gate, and the gate wakes with scroll: light
+          climbs both sides of the portal's own ring from its lit base, the aperture warms, and the light
+          runs down the painted path toward the visitor. Every light layer is a window onto the artwork
+          itself, registered to it, so nothing floats on top of the painting. */}
       <section
         className={styles.closing}
         aria-labelledby="closing-heading"
         data-scene="cover"
-        data-scene-states="dormant:0,aligning:0.3,active:0.55,open:0.8"
-        data-state="open"
+        data-scene-states="emerging:0,igniting:0.38,lit:0.66,settled:0.9"
+        data-state="settled"
         data-thread="0.585,0" data-thread-narrow="0.56,0"
       >
         <div className={styles.closingStage}>
           <div className={styles.closingScene} data-closing-scene aria-hidden="true">
             <div className={styles.plate}>
-              <picture>
-                <source media="(max-width: 730px)" srcSet="/cinema/horizon-mobile.webp" />
-                <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" />
-              </picture>
-            </div>
-            <div className={styles.dawn} />
-            <div className={styles.gate}>
-              <svg viewBox="-100 -100 200 200" focusable="false">
-                <circle className={styles.ringOuter} r="92" pathLength={1} />
-                <circle className={styles.ringMiddle} r="70" pathLength={1} />
-                <circle className={styles.ringInner} r="48" pathLength={1} />
-                <circle className={styles.core} r="30" />
-              </svg>
-              <i className={styles.beam} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- optimized offline; the light layers are registered to this exact file and crop */}
+              <img src="/cinema/horizon-wide.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" />
+              <div className={styles.gate} data-closing-gate>
+                <div className={styles.horizonLight} />
+                <div className={`${styles.lit} ${styles.aperture}`} />
+                {[0, 1, 2, 3, 4, 5].map(k => (
+                  <div key={k} className={`${styles.lit} ${styles.arc}`} data-arc={k} />
+                ))}
+                {[0, 1, 2].map(k => (
+                  <div key={k} className={`${styles.lit} ${styles.path}`} data-path={k} />
+                ))}
+              </div>
             </div>
             <div className={`${styles.haze} ${styles.hazeFar}`} />
             <div className={`${styles.haze} ${styles.hazeNear}`} />
             <svg className={styles.ridge} viewBox="0 0 1600 260" preserveAspectRatio="none" focusable="false">
               <path d="M0 260V172L58 151 104 160 151 126 214 138 262 103 318 121 371 92 437 116 492 98 551 131 604 119 655 142 713 128 760 151 812 139 868 163 921 141 978 116 1031 128 1092 98 1149 117 1203 91 1261 112 1318 101 1377 129 1436 116 1489 142 1546 133 1600 150V260Z" />
             </svg>
+            <div className={styles.veil} />
           </div>
           <div className={`${styles.frame} ${styles.closingFrame}`}>
             <h2 id="closing-heading">Reliable software today. Intelligent systems <em>tomorrow.</em></h2>

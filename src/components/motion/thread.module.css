@@ -34,7 +34,6 @@
 
 @media (max-width: 730px) {
   .lit { stroke-width: 1.25; }
-  .head circle:first-child { r: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

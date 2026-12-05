@@ -22,14 +22,15 @@ const closingAt = (page, fraction) => page.evaluate(async progress => {
   window.scrollTo(0, top - innerHeight + section.offsetHeight * progress);
   await new Promise(resolve => setTimeout(resolve, 1700)); // state transitions are 1.1–1.6s
   const plate = section.querySelector("[data-closing-scene] > div");
-  const beam = section.querySelector("[data-closing-scene] i");
-  const ring = section.querySelector("[data-closing-scene] svg circle");
+  // E7.1: the gate light is a set of registered windows onto the artwork: ring arcs, then the path.
+  const path = section.querySelector("[data-path='2']");
+  const ring = section.querySelector("[data-arc='0']");
   const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
   return {
     p: Number(getComputedStyle(section).getPropertyValue("--p")),
     state: section.dataset.state,
     plate: getComputedStyle(plate).transform,
-    beam: Number(getComputedStyle(beam).opacity),
+    beam: Number(getComputedStyle(path).opacity),
     ring: Number(getComputedStyle(ring).opacity),
     inquiryInView: inquiry.top >= 0 && inquiry.bottom <= innerHeight,
   };
@@ -89,13 +90,13 @@ try {
 
     // Closing scene: distinct states forward, the same states in reverse, inquiry always readable.
     const forward = [];
-    for (const fraction of [.12, .4, .65, .95]) forward.push(await closingAt(page, fraction));
-    assert.deepEqual(forward.map(s => s.state), ["dormant", "aligning", "active", "open"]);
-    assert.ok(forward[0].ring < forward[1].ring && forward[2].beam < forward[3].beam && forward[0].beam === 0, "rings light, then the beam rises");
+    for (const fraction of [.12, .45, .75, .95]) forward.push(await closingAt(page, fraction));
+    assert.deepEqual(forward.map(s => s.state), ["emerging", "igniting", "lit", "settled"]);
+    assert.ok(forward[0].ring < forward[1].ring && forward[2].beam < forward[3].beam && forward[0].beam === 0, "the ring lights, then the light reaches down the path");
     assert.equal(new Set(forward.map(s => s.plate)).size, 4, "the camera position differs in every state");
     const reverse = [];
-    for (const fraction of [.65, .4, .12]) reverse.push(await closingAt(page, fraction));
-    assert.deepEqual(reverse.map(s => s.state), ["active", "aligning", "dormant"]);
+    for (const fraction of [.75, .45, .12]) reverse.push(await closingAt(page, fraction));
+    assert.deepEqual(reverse.map(s => s.state), ["lit", "igniting", "emerging"]);
     assert.deepEqual(reverse.map(s => s.plate), [forward[2].plate, forward[1].plate, forward[0].plate], "reverse scrolling replays the same camera");
     assert.ok([...forward, ...reverse].filter(s => s.p > .5).every(s => s.inquiryInView), "the project inquiry stays on screen once the scene is pinned");
 
@@ -149,7 +150,7 @@ try {
         lit: document.querySelectorAll("[data-thread-node][data-lit]").length,
         nodes: document.querySelectorAll("[data-thread-node]").length,
         stage: getComputedStyle(section.firstElementChild).position,
-        beam: Number(getComputedStyle(section.querySelector("[data-closing-scene] i")).opacity),
+        beam: Number(getComputedStyle(section.querySelector("[data-path='2']")).opacity),
         plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
         animations: document.getAnimations().filter(a => a.playState === "running").length,
       };
@@ -158,7 +159,7 @@ try {
     assert.equal(state.progress, 1);
     assert.equal(state.lit, state.nodes);
     assert.equal(state.stage, "relative");
-    assert.equal(state.beam, 1);
+    assert.equal(state.beam, .85);
     assert.equal(state.plate, "none");
     assert.equal(state.animations, 0);
     report.reducedMotion = state;
@@ -181,7 +182,7 @@ try {
     assert.equal(state.overflow, false);
     assert.ok(state.strands >= 4);
     const closing = await closingAt(page, .95);
-    assert.equal(closing.state, "open");
+    assert.equal(closing.state, "settled");
     assert.ok(closing.inquiryInView);
     report.touch = { ...state, closing };
     console.log("Touch 390px: native scrolling, narrow thread route, closing scene opens, inquiry readable");
@@ -198,7 +199,7 @@ try {
       projects: document.querySelectorAll("#studio-labs ul a").length,
       h1: document.querySelector("h1").textContent.replace(/\s+/g, " ").trim(),
     }));
-    assert.equal(state.closing, "open");
+    assert.equal(state.closing, "settled");
     assert.equal(state.services, 6);
     assert.equal(state.projects, 4);
     report.noJavaScript = state;
