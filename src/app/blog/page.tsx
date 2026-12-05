@@ -4,7 +4,7 @@ import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/comp
 
 export const metadata: Metadata = pageMetadata("/blog", {
   title: "Blog & Dispatch — Nuuvixx",
-  description: "Engineering writing, project documentation, and research from Nuuvixx.",
+  description: "Engineering writing, project documentation and research notes from Nuuvixx Studio and Nuuvixx Labs.",
 });
 
 export default function BlogPage() {

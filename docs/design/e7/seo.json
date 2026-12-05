@@ -1,0 +1,299 @@
+[
+  {
+    "route": "/",
+    "status": 200,
+    "title": "Nuuvixx — Software Engineering Studio & Open Agent Infrastructure",
+    "description": "Nuuvixx Studio rescues, secures and launches unfinished or AI-built software with fixed, written scopes. Nuuvixx Labs builds open infrastructure for AI agents.",
+    "canonical": "https://www.nuuvixx.com",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList"
+    ]
+  },
+  {
+    "route": "/studio",
+    "status": 200,
+    "title": "Nuuvixx Studio — Software Rescue, Security Reviews & Launch Engineering",
+    "description": "Scoped engineering for launch blockers, application security, commerce systems, trade and tender workflows, and creative production.",
+    "canonical": "https://www.nuuvixx.com/studio",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Studio",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/studio/launch-rescue",
+    "status": 200,
+    "title": "Launch & Rescue — Fix and Ship Unfinished or AI-Built Apps | Nuuvixx Studio",
+    "description": "Find and resolve launch blockers in unfinished, unreliable, and AI-built applications. Get a readiness assessment, a focused rescue sprint, or scoped production engineering.",
+    "canonical": "https://www.nuuvixx.com/studio/launch-rescue",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Launch%20%26%20Rescue",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/studio/secure",
+    "status": 200,
+    "title": "Nuuvixx Secure — Security Reviews for AI-Built and Vibe-Coded Apps",
+    "description": "Scoped access-control and code security reviews for applications built with Cursor, Bolt and Supabase: row-level security, exposed keys and unprotected server actions.",
+    "canonical": "https://www.nuuvixx.com/studio/secure",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Secure",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "Service"
+    ]
+  },
+  {
+    "route": "/studio/commerce",
+    "status": 200,
+    "title": "Commerce Rescue — Google Merchant Center Feed Diagnostics & Repair | Nuuvixx",
+    "description": "Diagnose broken product feeds, variant mismatches, and Google Merchant Center disapprovals. Fixed-scope audit and remediation for Shopify stores.",
+    "canonical": "https://www.nuuvixx.com/studio/commerce",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Commerce%20Rescue",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "Service"
+    ]
+  },
+  {
+    "route": "/studio/creative",
+    "status": 200,
+    "title": "Nuuvixx Creative — Commercial Video Production & Campaign Variations",
+    "description": "Commercial video ads, product demonstrations and campaign variations for ecommerce and SaaS brands.",
+    "canonical": "https://www.nuuvixx.com/studio/creative",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Creative",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "Service"
+    ]
+  },
+  {
+    "route": "/studio/trade",
+    "status": 200,
+    "title": "Nuuvixx Trade Intelligence — Cross-Border Shipping Document Reconciliation",
+    "description": "Cross-check commercial invoices, packing lists and purchase orders to find discrepancies before customs filing.",
+    "canonical": "https://www.nuuvixx.com/studio/trade",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Trade%20Intelligence",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "Service"
+    ]
+  },
+  {
+    "route": "/studio/bids",
+    "status": 200,
+    "title": "Nuuvixx Bid Intelligence — Tender Parsing & Qualification Briefs for Suppliers",
+    "description": "Extract mandatory qualification clauses, submission deadlines and compliance matrices from long tender documents.",
+    "canonical": "https://www.nuuvixx.com/studio/bids",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Bid%20Intelligence",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite",
+      "BreadcrumbList",
+      "Service"
+    ]
+  },
+  {
+    "route": "/studio/work",
+    "status": 200,
+    "title": "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
+    "description": "Try sample engineering workflows for product feeds, application security, creative production, trade reconciliation and tender review, and open the full Commerce Rescue workbench.",
+    "canonical": "https://www.nuuvixx.com/studio/work",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Proof%20of%20Work%20%26%20Interactive%20Engineering%20Demos",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/studio/contact",
+    "status": 200,
+    "title": "Project Inquiry — Nuuvixx Studio",
+    "description": "Tell Nuuvixx Studio what you need to launch, fix, or build. Get a scoped proposal before work begins.",
+    "canonical": "https://www.nuuvixx.com/studio/contact",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Project%20Inquiry",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/labs",
+    "status": 200,
+    "title": "Nuuvixx Labs — Open-Source Agent Infrastructure",
+    "description": "Explore Nuuvixx projects for agent execution, tool discovery, and telemetry, alongside research into agent reliability.",
+    "canonical": "https://www.nuuvixx.com/labs",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Nuuvixx%20Labs",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/projects",
+    "status": 200,
+    "title": "Products & Projects — Nuuvixx",
+    "description": "Explore Nuuvixx’s work on agent execution, tool discovery, issue triage, and related software projects.",
+    "canonical": "https://www.nuuvixx.com/projects",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Products%20%26%20Projects",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/open-source",
+    "status": 200,
+    "title": "Open Source — Nuuvixx",
+    "description": "Explore public Nuuvixx repositories for agent reliability, bug triage, and developer tools.",
+    "canonical": "https://www.nuuvixx.com/open-source",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Open%20Source",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/research",
+    "status": 200,
+    "title": "Research — Nuuvixx Labs",
+    "description": "Nuuvixx Labs research into agent reliability, state recovery, and failure diagnosis.",
+    "canonical": "https://www.nuuvixx.com/research",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Research",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/about",
+    "status": 200,
+    "title": "About Nuuvixx — Engineering Studio and Open Infrastructure Lab",
+    "description": "Learn how Nuuvixx Studio and Labs approach commercial engineering and agent infrastructure.",
+    "canonical": "https://www.nuuvixx.com/about",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=About%20Nuuvixx",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/manifesto",
+    "status": 200,
+    "title": "Manifesto — Nuuvixx",
+    "description": "Nuuvixx’s principles for building observable, verifiable, and open infrastructure.",
+    "canonical": "https://www.nuuvixx.com/manifesto",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Manifesto",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/roadmap",
+    "status": 200,
+    "title": "Roadmap — Nuuvixx Labs",
+    "description": "Public Nuuvixx Labs work in progress and the open questions guiding future research into reliable AI agent infrastructure.",
+    "canonical": "https://www.nuuvixx.com/roadmap",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Roadmap",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/contact",
+    "status": 200,
+    "title": "Contact & Project Intake — Nuuvixx",
+    "description": "Contact Nuuvixx Studio about commercial engineering work or discuss open source and collaboration with Nuuvixx Labs.",
+    "canonical": "https://www.nuuvixx.com/contact",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Contact%20%26%20Project%20Intake",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/blog",
+    "status": 200,
+    "title": "Blog & Dispatch — Nuuvixx",
+    "description": "Engineering writing, project documentation and research notes from Nuuvixx Studio and Nuuvixx Labs.",
+    "canonical": "https://www.nuuvixx.com/blog",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Blog%20%26%20Dispatch",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/careers",
+    "status": 200,
+    "title": "Careers — Nuuvixx",
+    "description": "Hiring information at Nuuvixx and practical ways to contribute to Nuuvixx projects, from code and documentation to issue reports.",
+    "canonical": "https://www.nuuvixx.com/careers",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Careers",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/community",
+    "status": 200,
+    "title": "Community — Nuuvixx",
+    "description": "Find public Nuuvixx repositories, report issues, and collaborate on open-source work.",
+    "canonical": "https://www.nuuvixx.com/community",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Community",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  },
+  {
+    "route": "/contributors",
+    "status": 200,
+    "title": "Contributors — Nuuvixx",
+    "description": "Ways to contribute code, documentation, and issue reports to Nuuvixx projects.",
+    "canonical": "https://www.nuuvixx.com/contributors",
+    "ogImage": "https://www.nuuvixx.com/api/og?title=Contributors",
+    "h1": 1,
+    "types": [
+      "Organization",
+      "WebSite"
+    ]
+  }
+]

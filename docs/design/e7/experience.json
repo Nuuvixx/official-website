@@ -67,11 +67,11 @@
       }
     ],
     "frames": {
-      "count": 805,
+      "count": 808,
       "p50": 16.7,
-      "p95": 16.8,
+      "p95": 16.7,
       "p99": 16.8,
-      "longTasks": 4
+      "longTasks": 3
     },
     "forward": [
       {

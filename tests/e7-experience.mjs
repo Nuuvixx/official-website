@@ -12,7 +12,7 @@ const report = {};
 const settle = page => page.evaluate(() => new Promise(resolve => {
   // Wait until the conductor has gone quiet (no scroll change for 6 frames).
   let last = -1, still = 0;
-  const step = () => { if (scrollY === last && !document.documentElement.hasAttribute("data-scrolling")) still++; else { still = 0; last = scrollY; } still > 6 ? resolve() : requestAnimationFrame(step); };
+  const step = () => { if (scrollY === last && !document.documentElement.hasAttribute("data-scrolling")) still++; else { still = 0; last = scrollY; } if (still > 6) resolve(); else requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }));
 const closingAt = (page, fraction) => page.evaluate(async progress => {
