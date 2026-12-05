@@ -69,7 +69,7 @@ try {
   await page.getByRole("checkbox").check();
   await submit.click();
   await page.getByRole("alert").getByText("Inquiry service is unavailable.").waitFor();
-  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), "mailto:hello@nuuvixx.com");
+  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), `mailto:${process.env.NUUVIXX_EXPECTED_EMAIL || "hello@nuuvixx.com"}`);
   await submit.click();
   const confirmation = page.getByRole("heading", { name: "Inquiry confirmed" });
   await confirmation.waitFor();
@@ -96,12 +96,15 @@ try {
   await visit(basic, "/");
   await basic.getByRole("heading", { name: /intelligent software\. that ships/i }).waitFor();
   await basic.getByRole("link", { name: "Explore Studio" }).first().waitFor();
-  const release = basic.getByRole("group", { name: "Explore the release stages" });
-  const assess = release.getByRole("radio", { name: /Assess/ });
-  assert.equal(await release.getByRole("radio", { name: /Release/ }).isChecked(), true);
-  await assess.focus();
-  await basic.keyboard.press("ArrowRight");
-  assert.equal(await release.getByRole("radio", { name: /Repair/ }).isChecked(), true);
+  // System Core walkthrough: every chapter is readable and reachable without JavaScript or WebGL.
+  await basic.getByRole("heading", { name: /Most software stalls between the demo and delivery/ }).waitFor();
+  const chapters = basic.getByRole("navigation", { name: "System walkthrough chapters" });
+  assert.equal(await chapters.getByRole("link").count(), 6);
+  for (const name of ["Take it apart before changing anything.", "Agree on what gets fixed.", "Reconnect what was left unfinished.", "Check every layer again.", "Hand over a system your team can ship."]) {
+    assert.equal(await basic.getByRole("heading", { name }).isVisible(), true, name);
+  }
+  assert.equal(await basic.getByRole("link", { name: "See Launch & Rescue" }).getAttribute("href"), "/studio/launch-rescue");
+  assert.equal(await basic.locator("#system").getAttribute("data-engine"), "idle");
 
   const workbench = basic.getByRole("group", { name: "Explore the workbench" });
   const diagnostics = workbench.getByRole("radio", { name: "Diagnostics" });
@@ -112,7 +115,7 @@ try {
   assert.equal(await workbench.getByRole("radio", { name: "Release check" }).isChecked(), true);
   await workbench.getByRole("link", { name: "Launch & Rescue" }).waitFor();
   assert.equal(await basic.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  console.log("Homepage, release stages, and sample workbench work without JavaScript");
+  console.log("Homepage, System Core walkthrough, and sample workbench work without JavaScript");
 } finally {
   await browser.close();
 }

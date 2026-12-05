@@ -55,7 +55,7 @@ export default function BidRequirementsDemo() {
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
           Sample Public Sector Tender: <code>CityTransit_RFP_2026_Excerpt.txt</code> (Demonstrating mandatory qualification extraction)
         </p>
-        <div className={styles.codeArea}>{SYNTHETIC_TENDER_EXCERPT}</div>
+        <div className={styles.codeArea} tabIndex={0} role="region" aria-label="Synthetic tender excerpt">{SYNTHETIC_TENDER_EXCERPT}</div>
 
         {analyzed && (
           <div className={styles.resultsPanel}>

@@ -68,7 +68,7 @@ export default function SecureCodeAuditorDemo() {
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
           Target Codebase Sample: <code>AI-SaaS-Vulnerable-App/actions/workspace.ts</code> (Simulating common vibe-coding auth oversights)
         </p>
-        <div className={styles.codeArea}>{VULNERABLE_CODE_SAMPLE}</div>
+        <div className={styles.codeArea} tabIndex={0} role="region" aria-label="Sample code under review">{VULNERABLE_CODE_SAMPLE}</div>
 
         {analyzed && (
           <div className={styles.resultsPanel}>

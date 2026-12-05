@@ -1,0 +1,58 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Ti Laptop GPU (0x000025A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "engine": "ready",
+  "reduced": true,
+  "noWebgl": false,
+  "report": [
+    {
+      "f": 0,
+      "name": "000",
+      "chapter": "gap"
+    },
+    {
+      "f": 1.25,
+      "name": "025",
+      "chapter": "assess"
+    },
+    {
+      "f": 2.5,
+      "name": "050",
+      "chapter": "scope"
+    },
+    {
+      "f": 3.75,
+      "name": "075",
+      "chapter": "verify"
+    },
+    {
+      "f": 5,
+      "name": "100",
+      "chapter": "release"
+    },
+    {
+      "f": 3.75,
+      "name": "075-reverse",
+      "chapter": "verify"
+    },
+    {
+      "f": 2.5,
+      "name": "050-reverse",
+      "chapter": "scope"
+    },
+    {
+      "f": 1.25,
+      "name": "025-reverse",
+      "chapter": "assess"
+    },
+    {
+      "f": 0,
+      "name": "000-reverse",
+      "chapter": "gap"
+    }
+  ],
+  "errors": [
+    "warning: The resource http://127.0.0.1:3002/_next/static/chunks/07d5yin5lnori.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+    "warning: The resource http://127.0.0.1:3002/_next/static/chunks/2fqt471lh7_7o.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+    "warning: The resource http://127.0.0.1:3002/_next/static/chunks/1oy7lfow3a-y6.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+  ]
+}

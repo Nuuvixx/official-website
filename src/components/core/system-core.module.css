@@ -1,0 +1,309 @@
+/* System Core: a sticky stage under scrolling chapters. Native scroll only; no pinning library. */
+.core {
+  --stage-h: calc(100svh - var(--navigation-height));
+  position: relative;
+  display: grid;
+  color: var(--brand-text);
+  background:
+    radial-gradient(ellipse 60% 70% at 66% 52%, #2d2129 0%, #19171f 55%, #13141a 100%);
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.skip {
+  position: absolute;
+  z-index: 5;
+  top: .75rem;
+  left: max(3rem, calc((100% - var(--brand-width)) / 2));
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  padding: .55rem .8rem;
+  border-radius: .4rem;
+  background: #fff6e9;
+  color: #211e1a;
+  font-size: .85rem;
+  font-weight: 650;
+  transform: translateY(-160%);
+  opacity: 0;
+}
+.skip:focus-visible { transform: none; opacity: 1; outline: 2px solid var(--brand-focus); outline-offset: 3px; }
+
+.stage {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: var(--navigation-height);
+  height: var(--stage-h);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Text-side shading keeps chapter copy readable over the scene. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #14141bf2 0%, #14141bc4 24%, #14141b30 44%, transparent 58%),
+    linear-gradient(0deg, #13141a 0%, transparent 16%);
+}
+
+.canvas,
+.poster,
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.canvas { opacity: 0; transition: opacity .8s var(--brand-ease); }
+.poster img { object-fit: cover; object-position: 50% 50%; }
+.poster { display: none; transition: opacity .8s var(--brand-ease); }
+/* Show only the still for the current chapter (lazy images that are not rendered are not fetched). */
+.core[data-chapter="gap"] [data-poster="gap"],
+.core[data-chapter="assess"] [data-poster="assess"],
+.core[data-chapter="scope"] [data-poster="scope"],
+.core[data-chapter="repair"] [data-poster="repair"],
+.core[data-chapter="verify"] [data-poster="verify"],
+.core[data-chapter="release"] [data-poster="release"] { display: block; }
+.core[data-engine="ready"] .canvas { opacity: 1; }
+.core[data-engine="ready"] .poster { opacity: 0; }
+
+.labels { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: .1rem;
+  padding-left: 2.6rem;
+  opacity: 0;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: opacity .25s ease;
+}
+.label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62rem;
+  width: 2.1rem;
+  border-top: 1px solid #a6807066;
+}
+.label b { font: 600 var(--fs-label)/1.2 var(--font-code); letter-spacing: .1em; text-transform: uppercase; color: #f4ece6; }
+.label span { font: 500 var(--fs-caption)/1.3 var(--font-body); color: #cbbfc4; }
+.label[data-state="finding"] span { color: #ffb184; }
+.label[data-state="finding"]::before { border-color: #ff9a62aa; }
+.label[data-state="verified"] span { color: var(--brand-lavender); }
+.label[data-state="verified"]::before { border-color: #c5b1e9aa; }
+.core:not([data-engine="ready"]) .labels { display: none; }
+
+/* HUD: above the scrolling copy, with a band that the copy slides beneath. */
+.hud {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: var(--navigation-height);
+  z-index: 3;
+  height: var(--stage-h);
+  pointer-events: none;
+}
+.hud::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 7.2rem;
+  background: linear-gradient(0deg, #13141a 0%, #13141a 58%, #13141a00 100%);
+}
+
+.caption {
+  position: absolute;
+  z-index: 2;
+  right: max(3rem, calc((100% - var(--brand-width)) / 2));
+  bottom: 5.6rem;
+  color: #a99faa;
+  font: 500 var(--fs-label)/1.3 var(--font-code);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* Chapter rail: direct navigation, current-chapter state and continuous progress. */
+.rail {
+  position: absolute;
+  z-index: 3;
+  left: max(3rem, calc((100% - var(--brand-width)) / 2));
+  right: max(3rem, calc((100% - var(--brand-width)) / 2));
+  bottom: 1.6rem;
+  pointer-events: auto;
+}
+.rail ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0 0 .7rem;
+  list-style: none;
+}
+.rail a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  color: #a99faa;
+  font-size: .8rem;
+  font-weight: 560;
+  transition: color .3s ease;
+}
+.rail a span { font: 600 var(--fs-label)/1 var(--font-code); color: #8d7f86; transition: color .3s ease; }
+.rail a b { font-weight: inherit; }
+.rail a:hover { color: #f4ece6; }
+.rail a[aria-current] { color: #f8efe6; }
+.rail a[aria-current] span { color: var(--brand-signal); }
+.rail a:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 3px; border-radius: .2rem; }
+.meter { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #3e3640; }
+.meter b {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ed906d, #ffbe73 70%, #c5b1e9);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Chapters scroll over the stage. Each one is a full stage tall so it can hold a still state. */
+.chapters {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+/* Half-gap padding centres the first chapter exactly when the stage pins, and the last before it unpins. */
+.chapters { padding-block: calc(var(--stage-h) * .09); }
+.chapter {
+  --focus: 1;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--stage-h) * .82);
+  padding: 2rem 0 7rem;
+  padding-left: max(3rem, calc((100% - var(--brand-width)) / 2));
+}
+.card {
+  max-width: 29rem;
+  pointer-events: auto;
+  opacity: var(--focus);
+  transform: translate3d(0, calc((1 - var(--focus)) * 10px), 0);
+}
+
+.card:focus-within { opacity: 1; transform: none; }
+
+.model {
+  display: flex;
+  gap: .6rem;
+  align-items: baseline;
+  max-width: 44ch;
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid #3e3640;
+  color: #d8ccd2;
+  font-size: .86rem;
+  line-height: 1.45;
+}
+.model span {
+  flex: none;
+  color: var(--brand-lavender);
+  font: 600 var(--fs-label)/1.6 var(--font-code);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  color: var(--brand-signal);
+  font: 600 var(--fs-label)/1.4 var(--font-code);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.card :is(h2, h3) {
+  margin-block: .8rem 1rem;
+  font-size: clamp(2.1rem, 3.5vw, 3.7rem);
+  font-weight: 620;
+  letter-spacing: -.055em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.card h2 { font-size: clamp(2.3rem, 4vw, 4.3rem); }
+.card > p:not(.eyebrow, .hint) { max-width: 40ch; color: #e6dbdf; font-size: 1.02rem; line-height: 1.55; }
+.hint { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.6rem; color: #b9adb6; font: 500 var(--fs-label)/1 var(--font-code); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+
+.layerList { display: grid; gap: .32rem; margin: 1.2rem 0 0; padding: 0; list-style: none; font-size: .86rem; color: #cfc4c9; }
+.layerList b { display: inline-block; min-width: 7.5rem; color: #f4ece6; font: 600 var(--fs-label)/1.4 var(--font-code); letter-spacing: .12em; text-transform: uppercase; }
+
+.cardActions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .58rem 1rem;
+  border: 1px solid var(--brand-signal);
+  border-radius: 2rem;
+  font-size: .9rem;
+  font-weight: 650;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.primary { background: #ffbd73; color: #21140f; }
+.primary:hover { background: #ffd69f; }
+.secondary { background: #201b20bb; color: #faf2e9; border-color: #d7a280; }
+.secondary:hover { background: #402c26; border-color: #ffcf98; }
+.card a:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none; opacity: 1; }
+  .canvas, .poster { transition: none; }
+}
+
+@media (max-width: 1150px) {
+  .rail a { font-size: var(--fs-label); }
+}
+
+/* Narrow: the scene sits in the upper half, chapter cards rise from the bottom. */
+@media (max-width: 730px) {
+  .stage::after {
+    background: linear-gradient(0deg, #13141a 0%, #13141af0 30%, #13141a80 44%, transparent 58%);
+  }
+  .poster img { object-position: 50% 0%; }
+  .caption { right: auto; left: 1.2rem; top: 1rem; bottom: auto; }
+  .label { padding-left: 1.4rem; }
+  .label::before { width: 1rem; }
+  .label b { font-size: .75rem; letter-spacing: .08em; }
+  .label span { font-size: .75rem; }
+  .rail { left: 1.2rem; right: 1.2rem; bottom: .4rem; }
+  .rail ol { padding-bottom: .25rem; }
+  .rail ol { display: flex; justify-content: space-between; }
+  .rail a { gap: .35rem; min-width: 28px; justify-content: center; font-size: var(--fs-label); }
+  /* Inactive chapter names stay in the accessibility tree, visually hidden. */
+  .rail a b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-weight: 600; }
+  .rail a[aria-current] b { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .rail a span { font-size: var(--fs-label); }
+  .hud::before { height: 4.6rem; }
+  .chapter { align-items: flex-end; padding: 0 1.2rem 4.4rem; }
+  .card { max-width: none; }
+  .card :is(h2, h3) { font-size: clamp(1.75rem, 7.6vw, 2.4rem); margin-block: .5rem .6rem; }
+  .card > p:not(.eyebrow, .hint) { font-size: .92rem; line-height: 1.5; }
+  /* The scene labels carry layer names on narrow screens; keep the list for assistive technology. */
+  .layerList { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .model { margin-top: .7rem; padding-top: .6rem; font-size: .8rem; }
+  .hint { margin-top: 1rem; }
+  .skip { left: 1.2rem; }
+}
+
+/* Reduced motion keeps every card opaque, so on narrow screens give cards a backing over the model. */
+@media (max-width: 730px) and (prefers-reduced-motion: reduce) {
+  .card { margin-inline: -.6rem; padding: .9rem .6rem 1rem; border-radius: .6rem; background: #14141bf0; }
+}
+
+@media (max-width: 360px) {
+  .card :is(h2, h3) { font-size: 1.6rem; }
+}

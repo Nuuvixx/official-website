@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import CinematicMotion from "./cinematic-motion";
 import FeaturedWorkbench from "./featured-workbench";
+import SystemCore from "@/components/core/SystemCore";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -23,10 +24,11 @@ const capabilities = [
 ];
 
 const stages = [
-  { id: "assess", name: "Assess", text: "Find what’s broken and what’s missing.", Icon: MagnifyingGlass },
-  { id: "repair", name: "Repair", text: "Stabilize critical flows and dependencies.", Icon: Wrench },
-  { id: "verify", name: "Verify", text: "Test the fixes and check boundaries.", Icon: ShieldCheck },
-  { id: "release", name: "Release", text: "Ship with a clear handoff and rollback plan.", Icon: RocketLaunch },
+  { name: "Assess", Icon: MagnifyingGlass },
+  { name: "Scope", Icon: ListChecks },
+  { name: "Repair", Icon: Wrench },
+  { name: "Verify", Icon: ShieldCheck },
+  { name: "Hand over", Icon: RocketLaunch },
 ];
 
 const services = [
@@ -62,50 +64,22 @@ function DivisionalLinks({ items }: { items: typeof services | typeof projects }
   );
 }
 
+/** One strand per Studio service (left) and Labs project (right); hovering a link lights its strand. */
 function EnterpriseFilaments() {
-  const strands = [27, 42, 57, 72, 87, 102, 117, 132, 147, 162, 177];
+  const studio = services.map((_, index) => 24 + index * 31);
+  const labs = projects.map((_, index) => 48 + index * 36);
   return (
     <div className={styles.connection} aria-hidden="true">
       <svg viewBox="0 0 290 204" fill="none" focusable="false">
-        {strands.map((y, index) => (
-          <path key={y} d={`M0 ${y}C72 ${y},81 ${48 + index * 11},124 102`} stroke="#ed906d" strokeOpacity={0.26 + index % 4 * 0.12} />
+        {studio.map((y, index) => (
+          <path key={y} data-strand={`s${index}`} pathLength={1} d={`M0 ${y}C72 ${y},81 ${62 + index * 16},124 102`} stroke="#ed906d" strokeOpacity={0.42 + index % 3 * 0.12} />
         ))}
-        {strands.map((y, index) => (
-          <path key={y} d={`M166 102C214 ${64 + index * 7},226 ${y},290 ${y}`} stroke="#c5b1e9" strokeOpacity={0.22 + index % 4 * 0.12} />
+        {labs.map((y, index) => (
+          <path key={y} data-strand={`l${index}`} pathLength={1} d={`M166 102C214 ${72 + index * 20},226 ${y},290 ${y}`} stroke="#c5b1e9" strokeOpacity={0.38 + index % 2 * 0.14} />
         ))}
       </svg>
       <Image src="/logo.png" width={68} height={68} alt="" />
     </div>
-  );
-}
-
-function ReleaseSystem() {
-  return (
-    <section className={styles.release} aria-labelledby="release-heading">
-      <div className={`${styles.frame} ${styles.releaseLayout}`}>
-        <header className={styles.releaseHeading}>
-          <p className={styles.eyebrow}>The release system</p>
-          <h2 id="release-heading">Build reliability into <em>every release.</em></h2>
-          <div className={styles.assembly} aria-hidden="true">
-            <i /><i /><i />
-          </div>
-        </header>
-        <fieldset className={styles.stages}>
-          <legend className={styles.srOnly}>Explore the release stages</legend>
-          {stages.map(({ id, name, text, Icon }, index) => (
-            <div className={styles.stage} key={id}>
-              <input type="radio" name="release-stage" id={`release-${id}`} value={id} defaultChecked={id === "release"} />
-              <label htmlFor={`release-${id}`}>
-                <Icon size={32} aria-hidden />
-                <strong><span aria-hidden>0{index + 1}</span> {name}</strong>
-                <span className={styles.stageDetail}>{text}</span>
-              </label>
-              {index < stages.length - 1 && <ArrowRight className={styles.stageArrow} aria-hidden size={19} />}
-            </div>
-          ))}
-        </fieldset>
-      </div>
-    </section>
   );
 }
 
@@ -136,7 +110,7 @@ export default function Home() {
           <div className={styles.pipeline} aria-hidden="true">
             <div className={styles.codeMarker}><Code size={25} /></div>
             <p>Release pipeline</p>
-            {stages.map(({ name, Icon }) => <span key={name}><Icon size={14} />{name}</span>)}
+            {stages.map(({ name, Icon }, index) => <span key={name} style={{ "--i": index } as React.CSSProperties}><Icon size={14} />{name}</span>)}
           </div>
           <p className={styles.sceneCaption}>From prototype<br />to production</p>
         </div>
@@ -147,9 +121,9 @@ export default function Home() {
         </ul>
       </header>
 
-      <ReleaseSystem />
+      <SystemCore />
 
-      <section className={styles.ecosystem} aria-label="Studio and Labs">
+      <section className={styles.ecosystem} id="studio-labs" aria-label="Studio and Labs">
         <div className={`${styles.frame} ${styles.ecosystemFrame}`}>
           <article className={`${styles.division} ${styles.studio}`}>
             <div>
@@ -201,6 +175,7 @@ export default function Home() {
               <Link className={styles.primary} href="/studio/contact">Start a project inquiry <ArrowUpRight size={16} aria-hidden /></Link>
               <Link className={styles.secondary} href="/contact">Talk to Nuuvixx <ArrowRight size={16} aria-hidden /></Link>
             </div>
+            <a className={styles.devPath} href="https://github.com/Nuuvixx">Developers: build with Labs on GitHub <ArrowUpRight size={14} aria-hidden /></a>
           </div>
         </div>
       </section>

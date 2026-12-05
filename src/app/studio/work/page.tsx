@@ -1,206 +1,114 @@
 import type { Metadata } from "next";
+import type { ComponentType } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkle, Wrench, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-import styles from "../studio.module.css";
-import ServiceFlow from "../service-flow";
+import { ArrowRight, ArrowUpRight, CaretRight, CheckCircle, MinusCircle, Wrench } from "@phosphor-icons/react/dist/ssr";
 import CommerceFeedValidatorDemo from "@/components/studio/demos/CommerceFeedValidatorDemo";
 import SecureCodeAuditorDemo from "@/components/studio/demos/SecureCodeAuditorDemo";
 import CreativeWorkflowDemo from "@/components/studio/demos/CreativeWorkflowDemo";
 import TradeDiscrepancyDemo from "@/components/studio/demos/TradeDiscrepancyDemo";
 import BidRequirementsDemo from "@/components/studio/demos/BidRequirementsDemo";
+import styles from "@/components/studio/service-page.module.css";
+import work from "./work.module.css";
 
 export const metadata: Metadata = {
   title: "Proof of Work & Interactive Engineering Demos — Nuuvixx Studio",
-  description: "Try the Commerce Rescue feed workbench and explore sample engineering workflows for application security, creative production, trade reconciliation, and tender review.",
+  description: "Try sample engineering workflows for product feeds, application security, creative production, trade reconciliation and tender review, and open the full Commerce Rescue workbench.",
 };
+
+const DEMOS: { id: string; name: string; href: string; summary: string; Demo: ComponentType }[] = [
+  { id: "commerce", name: "Commerce Rescue", href: "/studio/commerce", summary: "Product-feed checks for identifiers, availability values and Merchant Center attribute rules.", Demo: CommerceFeedValidatorDemo },
+  { id: "secure", name: "Nuuvixx Secure", href: "/studio/secure", summary: "Row-level security and unprotected server-action checks on a deliberately vulnerable snippet.", Demo: SecureCodeAuditorDemo },
+  { id: "creative", name: "Nuuvixx Creative", href: "/studio/creative", summary: "A product brief turned into hooks, a storyboard outline and audio cues.", Demo: CreativeWorkflowDemo },
+  { id: "trade", name: "Trade Intelligence", href: "/studio/trade", summary: "Cross-checks between an invoice, packing list and shipping record.", Demo: TradeDiscrepancyDemo },
+  { id: "bids", name: "Bid Intelligence", href: "/studio/bids", summary: "Mandatory-requirement extraction and a compliance matrix from a tender excerpt.", Demo: BidRequirementsDemo },
+];
 
 export default function StudioWorkPage() {
   return (
-    <div className={styles.studioMain}>
-      {/* Header */}
+    <article className={styles.page} data-tone="amber">
       <header className={styles.hero}>
         <div className={styles.heroBody}>
-          <div className={styles.eyebrow}>
-            <Wrench size={14} weight="fill" />
-            Nuuvixx Studio Workbenches
-          </div>
-          <h1 className={styles.heroTitle}>
-            Engineering you{" "}
-            <span className={styles.textVolt}>can inspect.</span>
-          </h1>
-          <p className={styles.heroSubtitle}>
-            Try the Commerce Rescue feed workbench or explore sample outputs from our security,
-            creative production, trade reconciliation, and tender review workflows.
-          </p>
-          <div className={styles.heroCtas}>
-            <a href="#workbenches" className={styles.primaryCta}>
-              Explore Interactive Sandboxes <ArrowRight size={16} weight="bold" />
-            </a>
-            <Link href="/studio/contact" className={styles.secondaryCta}>
-              Commission Custom Project
-            </Link>
+          <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+            <ol>
+              <li><Link href="/studio">Studio</Link></li>
+              <li aria-hidden><CaretRight size={11} /></li>
+              <li><span aria-current="page">Proof of work</span></li>
+            </ol>
+          </nav>
+          <p className={styles.kicker}><Wrench size={15} weight="duotone" aria-hidden />Workbenches and demos</p>
+          <h1 className={styles.title}>Engineering you <em>can inspect.</em></h1>
+          <p className={styles.lead}>Run sample versions of the checks behind each Studio service, then open the full Commerce Rescue workbench to test your own product feed.</p>
+          <div className={styles.actions}>
+            <a href="#workbenches" className={styles.primary}>Open the demos <ArrowRight size={16} weight="bold" aria-hidden /></a>
+            <Link href="/studio/commerce#demo" className={styles.secondary}>Full feed workbench <ArrowUpRight size={15} aria-hidden /></Link>
           </div>
         </div>
-        <ServiceFlow label="Workbench method" steps={["Input or fixture", "Diagnostic checks", "Results to inspect"]} />
+        <aside className={styles.heroAside} aria-label="How each demo works">
+          <figure className={styles.flow}>
+            <figcaption>Workbench method</figcaption>
+            <ol><li>Input or sample fixture</li><li>Diagnostic checks</li><li>Results you can inspect</li></ol>
+          </figure>
+        </aside>
       </header>
 
-      {/* Methodology Standards */}
-      <section className={styles.section}>
-        <div className={styles.twoColGrid}>
-          <div className={styles.boxCard}>
-            <h3 className={styles.boxTitle}>
-              <Sparkle size={22} weight="fill" color="var(--color-volt)" />
-              Our Proof of Competence Standard
-            </h3>
-            <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "16px" }}>
-              Every commercial offering at Nuuvixx is rooted in deterministic algorithms, explicit data schemas, and senior engineer review. Before charging for any service, we build reproducible tooling that tests for failure points automatically.
-            </p>
-            <ul className={styles.scopeList}>
-              <li className={styles.scopeIncludedItem}>
-                <span className={styles.featureBullet}>✓</span>
-                <span><strong>Synthetic Test Fixtures:</strong> Realistic edge cases simulating actual production failures.</span>
-              </li>
-              <li className={styles.scopeIncludedItem}>
-                <span className={styles.featureBullet}>✓</span>
-                <span><strong>Transparent Code Patches:</strong> Deliverables you can inspect, diff, and verify before deployment.</span>
-              </li>
-              <li className={styles.scopeIncludedItem}>
-                <span className={styles.featureBullet}>✓</span>
-                <span><strong>No Vendor Lock-In:</strong> Solutions engineered to integrate into your existing Git repos or Shopify stores.</span>
-              </li>
+      <section className={styles.section} aria-labelledby="reading-title">
+        <div className={styles.sectionHead}>
+          <p className={styles.label}>Reading these demos</p>
+          <h2 id="reading-title">What you are looking at.</h2>
+        </div>
+        <div className={styles.pair}>
+          <div className={styles.panel}>
+            <h3><CheckCircle size={20} weight="duotone" aria-hidden className={styles.iconPositive} />What they show</h3>
+            <ul className={styles.list}>
+              <li>The kinds of checks each service runs, on inputs prepared to include common problems.</li>
+              <li>Results you can read line by line, with the reason for each finding.</li>
+              <li>The Commerce Rescue page has the full workbench, which accepts your own feed file.</li>
             </ul>
           </div>
-
-          <div className={styles.boxCard}>
-            <h3 className={styles.boxTitle}>
-              <ShieldCheck size={22} weight="fill" color="var(--brand-verified)" />
-              Ethics &amp; Accuracy Commitment
-            </h3>
-            <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "16px" }}>
-              In an industry plagued by exaggerated AI claims and stock photography, Nuuvixx guarantees complete transparency:
-            </p>
-            <ul className={styles.scopeList}>
-              <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
-                <span>We do not claim automated regulatory compliance certifications (e.g. SOC2, FDA, or legal customs clearance).</span>
-              </li>
-              <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
-                <span>We clearly distinguish implemented tools from future software roadmaps.</span>
-              </li>
-              <li className={styles.scopeIncludedItem}>
-                <span style={{ color: "var(--brand-verified)", fontWeight: 700 }}>—</span>
-                <span>We respect IP boundaries and operate under mutual NDAs for client engagements.</span>
-              </li>
+          <div className={styles.panel}>
+            <h3><MinusCircle size={20} weight="duotone" aria-hidden className={styles.iconNeutral} />What they are not</h3>
+            <ul className={`${styles.list} ${styles.listMuted}`}>
+              <li>Client projects. Every input on this page is a synthetic sample.</li>
+              <li>Predictions of decisions made by Google, customs authorities or procuring bodies.</li>
+              <li>Compliance certifications such as SOC 2.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Five Interactive Workbenches */}
-      <section id="workbenches" className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionEyebrow}>{"// FIVE INTERACTIVE WORKBENCHES"}</div>
-          <h2 className={styles.sectionTitle}>Test Our Engineering Pipelines in Real-Time</h2>
-          <p className={styles.sectionSubtitle}>
-            Click &ldquo;Run&rdquo; on any sandbox below to see how our engines parse raw feeds, vulnerable codebases, video scripts, logistics documents, and public tenders.
-          </p>
+      <section id="workbenches" className={styles.section} aria-labelledby="workbenches-title">
+        <div className={styles.sectionHead}>
+          <p className={styles.label}>Five sample workflows</p>
+          <h2 id="workbenches-title">Run the checks yourself.</h2>
+          <p>Each demo runs on a fixed synthetic input. Choose a run or sample option inside a demo to see its results.</p>
         </div>
-
-        {/* 1. Commerce Rescue Demo */}
-        <div style={{ marginBottom: "60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
-              01. Nuuvixx Commerce Rescue
-            </h3>
-            <Link href="/studio/commerce" style={{ fontSize: "0.85rem", color: "var(--color-volt)" }}>
-              View Division Page →
-            </Link>
-          </div>
-          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", marginBottom: "16px" }}>
-            Automated Google Merchant Center XML feed linter, GTIN identifier validator, and snake_case availability normalizer.
-          </p>
-          <CommerceFeedValidatorDemo />
-        </div>
-
-        {/* 2. Nuuvixx Secure Demo */}
-        <div style={{ marginBottom: "60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
-              02. Nuuvixx Secure
-            </h3>
-            <Link href="/studio/secure" style={{ fontSize: "0.85rem", color: "#E5252A" }}>
-              View Division Page →
-            </Link>
-          </div>
-          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", marginBottom: "16px" }}>
-            Supabase Row Level Security policy auditor and unauthenticated Next.js Server Action analyzer.
-          </p>
-          <SecureCodeAuditorDemo />
-        </div>
-
-        {/* 3. Nuuvixx Creative Demo */}
-        <div style={{ marginBottom: "60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
-              03. Nuuvixx Creative
-            </h3>
-            <Link href="/studio/creative" style={{ fontSize: "0.85rem", color: "#FF6B47" }}>
-              View Division Page →
-            </Link>
-          </div>
-          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", marginBottom: "16px" }}>
-            AI-assisted commercial ad script, visual hook storyboard, and motion sound design pipeline.
-          </p>
-          <CreativeWorkflowDemo />
-        </div>
-
-        {/* 4. Trade Intelligence Demo */}
-        <div style={{ marginBottom: "60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
-              04. Nuuvixx Trade Intelligence
-            </h3>
-            <Link href="/studio/trade" style={{ fontSize: "0.85rem", color: "var(--brand-verified)" }}>
-              View Division Page →
-            </Link>
-          </div>
-          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", marginBottom: "16px" }}>
-            Multi-document cross-reconciliation between Commercial Invoices, Packing Lists, and Bill of Lading records.
-          </p>
-          <TradeDiscrepancyDemo />
-        </div>
-
-        {/* 5. Bid Intelligence Demo */}
-        <div style={{ marginBottom: "60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <h3 style={{ fontSize: "1.4rem", color: "#ffffff" }}>
-              05. Nuuvixx Bid Intelligence
-            </h3>
-            <Link href="/studio/bids" style={{ fontSize: "0.85rem", color: "#CCFF00" }}>
-              View Division Page →
-            </Link>
-          </div>
-          <p style={{ color: "var(--color-text-secondary)", fontSize: "0.9rem", marginBottom: "16px" }}>
-            RFP clause extraction, mandatory pass/fail qualification filtering, and compliance matrix builder.
-          </p>
-          <BidRequirementsDemo />
-        </div>
+        <ol className={work.demos}>
+          {DEMOS.map(({ id, name, href, summary, Demo }, index) => (
+            <li key={id} id={`demo-${id}`} className={work.demo}>
+              <header className={work.demoHead}>
+                <span className={work.index} aria-hidden>0{index + 1}</span>
+                <div>
+                  <h3>{name}</h3>
+                  <p>{summary}</p>
+                </div>
+                <span className={work.badge}>Synthetic sample</span>
+                <Link href={href} className={work.serviceLink}>Service details <ArrowRight size={14} aria-hidden /></Link>
+              </header>
+              <Demo />
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* CTA */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeaderCenter}>
-          <div className={styles.sectionEyebrow}>{"// ENGAGE OUR FOUNDING ENGINEERS"}</div>
-          <h2 className={styles.sectionTitle}>Ready to Deploy These Systems for Your Business?</h2>
-          <p className={styles.sectionSubtitle} style={{ margin: "0 auto 24px" }}>
-            We work with international ecommerce stores, AI startups, exporters, and government contractors on fixed-scope deliverables.
-          </p>
-          <Link href="/studio/contact" className={styles.primaryCta}>
-            Submit Commercial Qualification Brief <ArrowRight size={16} weight="bold" />
-          </Link>
+      <section className={`${styles.section} ${work.cta}`} aria-labelledby="work-cta-title">
+        <p className={styles.label}>Project inquiry</p>
+        <h2 id="work-cta-title">Have a system that needs these checks?</h2>
+        <p>Tell us what is failing and what you need to ship. We reply to agree scope before any work starts.</p>
+        <div className={styles.actions}>
+          <Link href="/studio/contact" className={styles.primary}>Start a project inquiry <ArrowRight size={16} weight="bold" aria-hidden /></Link>
+          <Link href="/studio" className={styles.secondary}>Compare Studio services</Link>
         </div>
       </section>
-    </div>
+    </article>
   );
 }

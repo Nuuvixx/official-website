@@ -195,7 +195,7 @@
 
 .issueTag {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
+  font-size: var(--fs-label);
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 700;
@@ -236,14 +236,14 @@
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
+  font-size: var(--fs-label);
   color: var(--color-volt);
   overflow-x: auto;
 }
 
 .disclaimer {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
+  font-size: var(--fs-label);
   color: var(--brand-muted, #c2bac3);
   margin-top: var(--space-4);
   text-align: right;
@@ -270,3 +270,9 @@
     overflow-wrap: anywhere;
   }
 }
+
+.codeArea:focus-visible {
+  outline: 2px solid var(--brand-focus, #fff2b7);
+  outline-offset: 2px;
+}
+

@@ -70,7 +70,7 @@ export default function CommerceFeedValidatorDemo() {
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)", marginBottom: "12px" }}>
           Synthetic Feed Sample: <code>Apex-Catalog-Feed.xml</code> (Simulating common merchant disapproval triggers)
         </p>
-        <div className={styles.codeArea}>{SYNTHETIC_RAW_FEED}</div>
+        <div className={styles.codeArea} tabIndex={0} role="region" aria-label="Synthetic raw feed">{SYNTHETIC_RAW_FEED}</div>
 
         {analyzed && (
           <div className={styles.resultsPanel}>

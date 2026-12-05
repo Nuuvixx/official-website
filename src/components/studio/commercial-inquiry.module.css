@@ -15,8 +15,8 @@
 }
 
 .formTitle {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
+  font-size: var(--fs-h3);
+  font-weight: var(--weight-heading);
   color: #ffffff;
   margin-bottom: var(--space-2);
   letter-spacing: var(--tracking-tight);
@@ -54,12 +54,9 @@
 }
 
 .label {
-  font-size: var(--font-size-xs);
-  font-family: var(--font-geist-mono), monospace;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--brand-muted, #c2bac3);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-ui);
+  color: #e3d8de;
 }
 
 .required {
@@ -73,11 +70,12 @@
   width: 100%;
   background: var(--brand-ink, #101116);
   border: 1px solid #746576;
-  border-radius: 6px;
-  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  min-height: 48px;
+  padding: 12px 14px;
   color: #ffffff;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: var(--font-size-sm);
+  font-size: 1rem; /* 16px: no zoom-on-focus on iOS */
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   outline: none;
 }
@@ -89,6 +87,15 @@
   box-shadow: 0 0 0 3px #ffbe7326;
 }
 
+.input[aria-invalid="true"],
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--brand-error, #ff9995);
+}
+
+.input::placeholder,
+.textarea::placeholder { color: #8f8590; }
+
 .select option {
   background: #101116;
   color: #ffffff;
@@ -96,7 +103,8 @@
 
 .textarea {
   resize: vertical;
-  min-height: 100px;
+  min-height: 128px;
+  line-height: 1.55;
 }
 
 .honeypot {
@@ -124,7 +132,7 @@
 }
 
 .checkboxLabel {
-  font-size: var(--font-size-xs);
+  font-size: var(--fs-small);
   color: var(--brand-muted, #c2bac3);
   line-height: var(--leading-normal);
   cursor: pointer;
@@ -142,15 +150,18 @@
   gap: var(--space-2);
   background: var(--form-accent);
   color: var(--brand-ink, #101116);
-  font-weight: 700;
-  font-size: var(--font-size-sm);
-  padding: 14px 28px;
-  border-radius: 6px;
+  font-weight: var(--weight-strong);
+  font-size: var(--fs-button);
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-control);
   border: none;
   cursor: pointer;
   transition: background-color 0.2s ease, opacity 0.2s ease;
   margin-top: var(--space-2);
 }
+
+.submitBtn:active:not(:disabled) { transform: translateY(1px); }
 
 .submitBtn:hover:not(:disabled) {
   background: var(--brand-text, #f4f0e8);

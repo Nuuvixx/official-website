@@ -202,6 +202,7 @@ export default function CommerceRescueValidator() {
         <input
           type="file"
           accept=".csv,.tsv,.xml,.txt"
+          aria-label="Upload a product feed file (.xml, .csv, .tsv or .txt)"
           className={styles.fileInput}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -240,7 +241,7 @@ export default function CommerceRescueValidator() {
 
       {/* Error Banner */}
       {errorBanner && (
-        <div style={{ margin: "0 24px 20px 24px", padding: "12px 18px", background: "rgba(255, 77, 79, 0.15)", border: "1px solid #ff4d4f", borderRadius: "8px", color: "#ff8587", fontSize: "0.85rem" }}>
+        <div style={{ margin: "0 24px 20px 24px", padding: "12px 18px", background: "rgba(255, 77, 79, 0.15)", border: "1px solid var(--brand-error)", borderRadius: "8px", color: "var(--brand-error)", fontSize: "0.85rem" }}>
           <strong>Error:</strong> {errorBanner}
         </div>
       )}
@@ -443,7 +444,7 @@ export default function CommerceRescueValidator() {
                     {isExpanded && (
                       <div className={styles.findingBody}>
                         {finding.issues.length === 0 ? (
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#00e676", fontSize: "0.85rem" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--brand-success)", fontSize: "0.85rem" }}>
                             <CheckCircle size={18} weight="fill" />
                             <span>Passed local static checks against tested attributes. Note: Google performs live landing page price/stock crawls upon feed submission.</span>
                           </div>
@@ -472,12 +473,12 @@ export default function CommerceRescueValidator() {
                               </div>
 
                               {issue.specCitation && (
-                                <div style={{ fontSize: "0.74rem", marginTop: "4px" }}>
+                                <div style={{ fontSize: "0.75rem", marginTop: "4px" }}>
                                   <a
                                     href={issue.specCitation}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style={{ color: "#7cb7ff", display: "inline-flex", alignItems: "center", gap: "4px", textDecoration: "none" }}
+                                    style={{ color: "var(--brand-lavender)", display: "inline-flex", alignItems: "center", gap: "4px", minHeight: "32px", textDecoration: "none" }}
                                   >
                                     View Official Google Merchant Center Specification
                                     <ArrowSquareOut size={12} />

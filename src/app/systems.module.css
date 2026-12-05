@@ -38,10 +38,10 @@
 
 .hero h1,
 .display {
-  font-size: clamp(3.4rem, 8.4vw, 8rem);
-  line-height: .92;
-  letter-spacing: -.073em;
-  font-weight: 610;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--weight-display);
   text-wrap: balance;
 }
 
@@ -54,7 +54,7 @@
 .hero p {
   max-width: 55ch;
   color: var(--system-muted);
-  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  font-size: var(--fs-lead);
   line-height: 1.55;
 }
 
@@ -64,8 +64,8 @@
   gap: .55rem;
   align-items: center;
   color: var(--system-accent);
-  font: 600 .75rem/1.5 var(--font-code);
-  letter-spacing: .1em;
+  font: 500 var(--fs-label)/1.5 var(--font-code);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -88,9 +88,9 @@
   justify-content: space-between;
   gap: .6rem;
   width: fit-content;
-  min-height: 2.75rem;
-  font-size: .88rem;
-  font-weight: 650;
+  min-height: 2.875rem;
+  font-size: var(--fs-button);
+  font-weight: var(--weight-strong);
 }
 
 .button,
@@ -105,6 +105,9 @@
   color: var(--system-ink);
   background: var(--system-accent);
 }
+
+.button:active,
+.buttonOutline:active { transform: translateY(1px); }
 
 .button:hover {
   color: var(--system-ink);
@@ -145,17 +148,19 @@
 .section h2,
 .formLayout > div:first-child h2 {
   color: var(--system-text);
-  font-size: clamp(2rem, 5.1vw, 4.75rem);
-  line-height: .99;
-  font-weight: 600;
-  letter-spacing: -.065em;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
 .section p,
 .formLayout > div:first-child p {
+  max-width: var(--measure);
   color: var(--system-muted);
-  line-height: 1.6;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body);
 }
 
 .section h2 + p,
@@ -179,7 +184,7 @@
 .formLayout > div:first-child > p { max-width: 52ch; }
 
 .formLayout .display {
-  font-size: clamp(2.65rem, 5.4vw, 5.6rem);
+  font-size: var(--fs-title);
   overflow-wrap: anywhere;
 }
 
@@ -222,8 +227,8 @@
 
 .rail > li:first-child { padding-inline-start: 0; }
 .rail > li + li { border-inline-start: 1px solid var(--system-line); }
-.rail h3 { font-size: clamp(1rem, 2.2vw, 1.4rem); }
-.rail p { margin-top: .7rem; font-size: .9rem; }
+.rail h3 { font-size: var(--fs-h3); }
+.rail p { margin-top: .7rem; font-size: var(--fs-small); line-height: 1.6; }
 
 @media (min-width: 801px) {
   .sideRail {
@@ -250,8 +255,7 @@
 
   .hero h1,
   .display {
-    font-size: clamp(2.75rem, 11vw, 3.8rem);
-    letter-spacing: -.072em;
+    font-size: clamp(2.75rem, 10.5vw, 3.6rem);
   }
 
   .rail {

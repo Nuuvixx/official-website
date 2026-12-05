@@ -15,18 +15,21 @@ const projects = [
     layer: "Execution",
     description: "An agent runtime and console project for designing and running workflows.",
     href: "https://agentverse.nuuvixx.com",
+    status: "Public site",
   },
   {
     name: "AgentStore",
     layer: "Discovery",
     description: "A project for finding agent tools and manifests.",
     href: "https://agentstore.nuuvixx.com",
+    status: "Public site",
   },
   {
     name: "BugPulse",
     layer: "Observability",
     description: "A telemetry project for tracing failures and making them easier to investigate.",
     href: "https://bugpulse.nuuvixx.com",
+    status: "Public site",
   },
 ];
 
@@ -60,6 +63,7 @@ export default function LabsPage() {
                 <div>
                   <h3>{project.name}</h3>
                   <p>{project.description}</p>
+                  <span className={styles.status}>{project.status}</span>
                 </div>
                 <ArrowUpRight aria-hidden size={18} />
               </a>
@@ -74,16 +78,19 @@ export default function LabsPage() {
           <p>How can an engineer tell where a workflow diverged? We’re interested in tools that make distributed systems easier to inspect, test, and repair.</p>
           <ul className={styles.research}>
             <li>
+              <span className={styles.status}>Public source</span>
               <h3>BugPulse CLI</h3>
               <p>Public command-line tooling for investigating and triaging software issues.</p>
               <a href="https://github.com/Nuuvixx/BugPulse-CLI" className={system.link}>Inspect the CLI source <ArrowUpRight aria-hidden size={16} /></a>
             </li>
             <li>
+              <span className={styles.status}>Research repository</span>
               <h3>AgentChaos</h3>
               <p>Public repository for exploring failure injection and resilience testing in multi-agent workflows.</p>
               <a href="https://github.com/Nuuvixx/AgentChaos" className={system.link}>Inspect the repository <ArrowUpRight aria-hidden size={16} /></a>
             </li>
             <li>
+              <span className={styles.status} data-kind="concept">Concept</span>
               <h3>Codebase Constellation</h3>
               <p>An experimental concept for visualizing the relationships between modules in a codebase.</p>
               <a href="https://github.com/Nuuvixx" className={system.link}>Browse organization repositories <ArrowUpRight aria-hidden size={16} /></a>
