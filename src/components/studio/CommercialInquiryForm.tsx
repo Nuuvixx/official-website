@@ -274,7 +274,7 @@ export default function CommercialInquiryForm({
               onChange={handleChange}
               className={styles.select}
             >
-              <option value="immediate">Immediate / Critical (within 24-48 hrs)</option>
+              <option value="immediate">Urgent</option>
               <option value="this-week">Within this week</option>
               <option value="this-month">Planning for this month</option>
               <option value="exploratory">Exploratory / Discovery</option>
@@ -294,7 +294,7 @@ export default function CommercialInquiryForm({
           />
           <label htmlFor="consent" className={styles.checkboxLabel}>
             I am authorized to share this brief and agree that Nuuvixx may use it to review and respond to my inquiry.
-            Please leave out passwords, credentials, and private customer data.
+            Details may be routed through a team notification provider. Please leave out credentials and private customer data.
           </label>
         </div>
 

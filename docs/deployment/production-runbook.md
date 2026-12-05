@@ -1,132 +1,23 @@
-# Nuuvixx Production Deployment Runbook & Operational Guide (v1.0)
+# Nuuvixx production release
 
-> **Target Environment:** Production (`nuuvixx.com`)  
-> **Hosting Platform:** Vercel (Next.js 16 App Router)  
-> **Database:** Managed Supabase PostgreSQL 17  
-> **Status:** Deployment Preparation / Pre-Launch Approval Required  
+Production is `https://www.nuuvixx.com`. Use the existing GitHub to Vercel production integration after founder approval. The draft PR preview is for review.
 
----
+## Before merging
 
-## 1. Production Environment Variables Checklist
+- Verify the preview’s build, homepage motion and static fallback, navigation, footer, service pages and Commerce Rescue. Run `npm ci`, `npm audit`, `npm run lint`, `npx tsc --noEmit` and `npm run build`. On a fresh isolated `npm run start` instance, run `node tests/e8-release.mjs` and the existing browser and SEO checks. Set `NUUVIXX_TEST_ORIGIN` and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if needed.
+- In Vercel, confirm `NEXT_PUBLIC_SITE_URL=https://www.nuuvixx.com` and `NEXT_PUBLIC_CONTACT_EMAIL=hello@nuuvixx.com`. Confirm HTTPS and the apex redirect. Keep the Gmail contact path until inbound and outbound delivery for the primary mailbox have been verified.
+- Confirm `DATABASE_URL` (or `POSTGRES_URL`) uses the existing restricted `nuuvixx_app` role. For Supavisor the username must include `.[PROJECT_REF]`. Confirm the existing RLS and grants for `nuuvixx_app`, no public lead reads, and the trusted CA. Set `DATABASE_CA_CERT` or `DATABASE_CA_FILE` when custom trust is required. Use a high-entropy `LEADS_IP_SALT`. Keep `ALLOW_DEV_LOCAL_STORAGE` unset or `false` in hosting.
+- Check the retention workflow’s `RETENTION_DATABASE_URL` and restricted `nuuvixx_cleanup` role independently of the app. The worker redacts the contact identity and brief in resolved or archived rows older than 90 days. Verify that ongoing case handling and any external notification copies follow the intended retention policy.
+- If team notifications are enabled, verify the configured HTTPS `LEADS_WEBHOOK_URL` and any `LEADS_WEBHOOK_SECRET` using a test workspace. The legacy `/api/contact` endpoint requires an activated private `CONTACT_FORM_TOKEN` if any off-site client still uses it. Replace the formerly committed provider route token before enabling that integration. Both website forms use `/api/inquire`.
+- No database migration is required for E8. If the existing schema or restricted roles are missing, apply the repository’s schema and role setup with separate authorization before accepting inquiries.
 
-Configure these variables in your hosting provider's project settings (e.g. Vercel Project Settings -> Environment Variables) and GitHub Secrets before deploying to production:
+## After an approved merge
 
-### Vercel Serverless Hosting Environment Variables
+1. Verify Vercel promoted the intended commit and note the preceding healthy deployment.
+2. Check HTTPS, the apex redirect, the homepage and Studio, contact, the Commerce Rescue synthetic sample, `robots.txt`, `sitemap.xml`, the social image endpoint and a missing URL returning 404. Check the browser console and production response headers.
+3. With explicit authorization, submit a synthetic inquiry and verify its reference in the UI and database. Confirm optional provider notifications and mailbox delivery separately. Use approved cleanup for the fixture.
+4. In Search Console, confirm the founder-owned property, submit `https://www.nuuvixx.com/sitemap.xml`, and inspect the homepage, `/studio/launch-rescue` and `/studio/commerce`. Check field Core Web Vitals once data is available.
 
-| Variable Name | Required? | Recommended Production Format | Description |
-| :--- | :--- | :--- | :--- |
-| `DATABASE_URL` | **YES** | `postgresql://nuuvixx_app.[PROJECT_REF]:[APP_PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?sslmode=require` | Supabase Supavisor Transaction Pooler (port 6543) using restricted `nuuvixx_app` role. Username MUST include `.[PROJECT_REF]`. |
-| `DATABASE_CA_CERT` | Optional | `[Contents of supabase-root-ca.crt]` | Overrides file reading if deploying to ephemeral serverless containers without disk access. |
-| `LEADS_IP_SALT` | **YES** | Cryptographically random 64-character hex string | Salt used for HMAC-SHA256 IP hashing (GDPR/CCPA compliant rate limiting). |
-| `NEXT_PUBLIC_SITE_URL`| **YES** | `https://nuuvixx.com` | Canonical domain used for sitemap, robots.txt, and OpenGraph images. |
-| `NEXT_PUBLIC_CONTACT_EMAIL`| **YES** | `hello@nuuvixx.com` | Monitored contact address displayed on inquiries and privacy footer. |
-| `LEADS_WEBHOOK_URL`| Optional | `https://discord.com/api/webhooks/...` or Slack incoming webhook | Asynchronous instant notification dispatched upon new verified inquiry. |
-| `LEADS_WEBHOOK_SECRET`| Optional | Cryptographically random secret string | Used to sign outbound webhook payloads with `X-Nuuvixx-Signature-256`. |
-| `ALLOW_DEV_LOCAL_STORAGE`| **NO** | `false` | Must remain `false` or unset in production so leads never fall back to ephemeral disk. |
+## Rollback
 
-### GitHub Actions Secrets (Automated 90-Day Retention Cleanup)
-
-| Secret Name | Required? | Recommended Format | Description |
-| :--- | :--- | :--- | :--- |
-| `RETENTION_DATABASE_URL` | **YES** | `postgresql://nuuvixx_cleanup.[PROJECT_REF]:[CLEANUP_PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?sslmode=require` | Supabase pooled connection string using restricted `nuuvixx_cleanup` role (SELECT & column-level UPDATE on PII fields). |
-| `DATABASE_CA_CERT` | Optional | `[Contents of supabase-root-ca.crt]` | Trusted Supabase Root CA certificate (fallback provided by committed cert file). |
-
----
-
-## 2. Pre-Deployment Verification Protocol
-
-Run the five automated verification checks locally before pushing or triggering a production build:
-
-```bash
-# 1. Static code analysis and ESLint rules
-npm run lint
-
-# 2. Production build and Turbopack optimization
-npm run build
-
-# 3. Unit, parsing, and security tests for Commerce Rescue
-npm run test:commerce
-
-# 4. Playwright Chromium browser validation (Desktop + Mobile + Uploads)
-npm run test:browser
-
-# 5. Live Supabase PostgreSQL connection, TLS CA check, persistence & deduplication
-npm run test:readiness
-```
-
----
-
-## 3. Step-by-Step Deployment Execution
-
-> [!CAUTION]
-> Do not execute these commands without explicit administrative confirmation.
-
-### Option A: Git Push via GitHub Vercel Integration (Standard)
-1. Ensure all working directory changes are reviewed:
-   ```bash
-   git status
-   ```
-2. Stage and commit approved launch files:
-   ```bash
-   git add .
-   git commit -m "feat(commerce): Commerce Rescue v1 and production readiness"
-   ```
-3. Push to remote repository:
-   ```bash
-   git push origin main
-   ```
-4. Monitor the deployment in the Vercel Dashboard until `Ready` (200 OK).
-
-### Option B: Vercel CLI Direct Deployment
-```bash
-npx vercel --prod
-```
-
----
-
-## 4. Post-Deployment Live Smoke Tests
-
-Immediately upon production DNS propagation, execute these live smoke tests against `https://nuuvixx.com`:
-
-1. **HTTPS & Canonical SSL:**
-   * Verify SSL certificate valid for `nuuvixx.com` and `www.nuuvixx.com`.
-   * Verify HTTP 301 redirect from `http://` to `https://`.
-2. **Commerce Rescue Diagnostic Route:**
-   * Visit `https://nuuvixx.com/studio/commerce`.
-   * Verify responsive layout on desktop and mobile viewports.
-   * Click "Compliant Baseline Feed" -> Confirm 100% pass rate score.
-   * Click "Shopify XML Feed" -> Confirm 25% pass rate with 3 errors flagged.
-   * Upload test CSV / XML file -> Confirm instant parsing with 0 disk upload latency.
-   * Click "Export Diagnostic CSV" and "Export Diagnostic JSON" -> Verify file download.
-3. **End-to-End Inquiry Submission (Synthetic Smoke Test):**
-   * Navigate to `#intake` on the Commerce Rescue page.
-   * Fill out the inquiry form with clearly identified test data:
-     * Name: `Production Smoke Tester`
-     * Email: `smoke-test@nuuvixx.internal`
-     * Store URL: `https://example-smoke-test.com`
-     * Scope: `Single-catalog GMC remediation test`
-     * Timeline: `Immediate`
-     * Consent checkbox: Checked
-   * Click "Submit Commercial Inquiry".
-   * Verify UI displays green confirmation badge with reference ID (`NX-XXXXXX`).
-   * Confirm record appears in Supabase `commercial_inquiries`.
-   * Delete the synthetic test record from Supabase via SQL Editor:
-     ```sql
-     DELETE FROM commercial_inquiries WHERE email = 'smoke-test@nuuvixx.internal';
-     ```
-
----
-
-## 5. Rollback Runbook
-
-If any critical issue or routing defect is observed post-deployment:
-
-1. **Vercel Instant Rollback (Zero Downtime):**
-   * Open the Vercel Dashboard -> Project: `nuuvixx` -> **Deployments**.
-   * Locate the previous stable production deployment.
-   * Click the three dots (`...`) -> Select **Instant Rollback** or **Promote to Production**.
-   * Traffic is routed to the previous build within seconds.
-2. **Database Backward Compatibility:**
-   * Schema migrations (`scripts/migrate.mjs`) are strictly non-destructive.
-   * The `commercial_inquiries` table does not alter existing legacy data.
-   * Rollbacks do not require database schema downgrades.
+Use Vercel’s Instant Rollback on the previous known-good production deployment if a release regression can’t be safely corrected in place. Repeat the read-only smoke checks. Because the preceding build includes security advisories, treat rollback as temporary and promptly promote a patched build. E8 changes no database schema.
