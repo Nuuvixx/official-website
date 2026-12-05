@@ -30,7 +30,9 @@ try {
       assert.ok(Math.abs(before.y + before.height - after.y) <= 1, `Unexpected section gap or overlap at ${width}px`);
     }
     assert.match(await ecosystem.evaluate(element => getComputedStyle(element, "::before").maskImage), /^linear-gradient/);
-    assert.match(await closing.locator("picture").evaluate(element => getComputedStyle(element).maskImage), /^linear-gradient/);
+    const scene = closing.locator("[data-closing-scene]");
+    assert.match(await scene.evaluate(element => getComputedStyle(element).maskImage), /^linear-gradient/);
+    assert.equal(await scene.evaluate(element => element.firstElementChild.getAnimations().length), 0);
     assert.equal(await hero.locator("picture").evaluate(element => getComputedStyle(element).transform), "none");
 
     const navigationOrigin = await page.locator("body > header a[href='/']").first().boundingBox();
@@ -52,6 +54,36 @@ try {
     await page.close();
     console.log(`E6 title scale, layout handoffs, shared gutters, and reduced motion verified at ${width}px`);
   }
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(origin + "/");
+  await page.evaluate(() => document.fonts.ready);
+  const scene = page.locator("[data-closing-scene]");
+  const measureApproach = fraction => scene.evaluate(async (element, progress) => {
+    const section = element.parentElement;
+    const camera = element.firstElementChild;
+    const sceneTop = section.getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, sceneTop - innerHeight + section.offsetHeight * progress);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    const matrix = new DOMMatrix(getComputedStyle(camera).transform);
+    const opacity = Number(getComputedStyle(camera.lastElementChild, "::before").opacity);
+    const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
+    return { scale: matrix.a, opacity, inquiryTop: Math.round(inquiry.top + scrollY) };
+  }, fraction);
+
+  const start = await measureApproach(-.1);
+  const approach = await measureApproach(.66);
+  const settled = await measureApproach(1);
+  const reverse = await measureApproach(.66);
+  assert.equal(start.scale, 1);
+  assert.ok(start.scale < approach.scale && approach.scale < settled.scale && settled.scale < 1.08);
+  assert.ok(approach.opacity > start.opacity && approach.opacity > settled.opacity);
+  assert.equal(approach.inquiryTop, start.inquiryTop);
+  assert.equal(settled.inquiryTop, start.inquiryTop);
+  assert.deepEqual(reverse, approach);
+  await page.close();
+  console.log("The closing approach and illumination reverse without moving the project inquiry");
 } finally {
   await browser.close();
 }
