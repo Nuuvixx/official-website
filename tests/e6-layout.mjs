@@ -29,7 +29,12 @@ try {
     for (const [before, after] of [[heroBox, chapterBox], [chapterBox, ecosystemBox], [ecosystemBox, workbenchBox], [workbenchBox, closingBox], [closingBox, footerBox]]) {
       assert.ok(Math.abs(before.y + before.height - after.y) <= 1, `Unexpected section gap or overlap at ${width}px`);
     }
-    assert.match(await ecosystem.evaluate(element => getComputedStyle(element, "::before").maskImage), /^linear-gradient/);
+    // E7: one continuous environment. Studio, Labs and evidence sit on the shared homepage field
+    // (transparent backgrounds); their light comes from soft gradient pools, not hard section edges.
+    for (const section of [ecosystem, workbench]) {
+      assert.equal(await section.evaluate(element => getComputedStyle(element).backgroundColor), "rgba(0, 0, 0, 0)");
+      assert.match(await section.evaluate(element => getComputedStyle(element, "::before").backgroundImage), /radial-gradient/);
+    }
     const scene = closing.locator("[data-closing-scene]");
     assert.match(await scene.evaluate(element => getComputedStyle(element).maskImage), /^linear-gradient/);
     assert.equal(await scene.evaluate(element => element.firstElementChild.getAnimations().length), 0);
@@ -56,34 +61,31 @@ try {
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(origin + "/");
+  await page.goto(origin + "/", { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   const scene = page.locator("[data-closing-scene]");
   const measureApproach = fraction => scene.evaluate(async (element, progress) => {
-    const section = element.parentElement;
-    const camera = element.firstElementChild;
+    const section = element.closest("section");
     const sceneTop = section.getBoundingClientRect().top + scrollY;
     window.scrollTo(0, sceneTop - innerHeight + section.offsetHeight * progress);
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const camera = element.firstElementChild;
     const matrix = new DOMMatrix(getComputedStyle(camera).transform);
-    const opacity = Number(getComputedStyle(camera.lastElementChild, "::before").opacity);
+    const dawn = Number(getComputedStyle(camera.nextElementSibling).opacity);
     const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
-    return { scale: matrix.a, opacity, inquiryTop: Math.round(inquiry.top + scrollY) };
+    return { scale: +matrix.a.toFixed(4), dawn: +dawn.toFixed(3), inquiryVisible: inquiry.top >= 0 && inquiry.bottom <= innerHeight };
   }, fraction);
 
-  const start = await measureApproach(-.1);
+  const start = await measureApproach(.05);
   const approach = await measureApproach(.66);
   const settled = await measureApproach(1);
   const reverse = await measureApproach(.66);
-  assert.equal(start.scale, 1);
-  assert.ok(start.scale < approach.scale && approach.scale < settled.scale && settled.scale < 1.08);
-  assert.ok(approach.opacity > start.opacity && approach.opacity > settled.opacity);
-  assert.equal(approach.inquiryTop, start.inquiryTop);
-  assert.equal(settled.inquiryTop, start.inquiryTop);
+  // The camera settles (pulls back toward the gate) while the horizon brightens, and it is reversible.
+  assert.ok(start.scale > approach.scale && approach.scale > settled.scale && settled.scale >= 1);
+  assert.ok(start.dawn < approach.dawn && approach.dawn < settled.dawn);
+  assert.ok(approach.inquiryVisible && settled.inquiryVisible, "the project inquiry stays readable while the scene is pinned");
   assert.deepEqual(reverse, approach);
   await page.close();
-  console.log("The closing approach and illumination reverse without moving the project inquiry");
-} finally {
+  console.log("The closing approach and illumination reverse while the project inquiry stays readable");} finally {
   await browser.close();
 }

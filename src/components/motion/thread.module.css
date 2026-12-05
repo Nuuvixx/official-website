@@ -1,0 +1,42 @@
+.thread {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+}
+
+.thread[data-ready] { opacity: 1; }
+
+.guide,
+.lit {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The unlit route is barely there: a promise of where the light will go. */
+.guide {
+  stroke: #ffbe73;
+  stroke-opacity: .09;
+  stroke-width: 1;
+}
+
+.lit {
+  stroke: url(#thread-tone);
+  stroke-width: 1.5;
+}
+
+.head { transition: opacity var(--dur-base) ease; }
+
+@media (max-width: 730px) {
+  .lit { stroke-width: 1.25; }
+  .head circle:first-child { r: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread, .head { transition: none; }
+}
