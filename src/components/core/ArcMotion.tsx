@@ -14,10 +14,12 @@ function smooth(value: number) {
 }
 
 /** Signed distance along the rail, in units of one fully offstage composition. */
-function position(index: number, p: number, last: number) {
+function position(index: number, p: number, last: number, approach: number) {
+  // The opening composition arrives while the hero is still leaving the viewport.
+  if (index === 0 && p <= 0) return 1 - smooth((p - approach) / -approach);
   const centre = hold(index);
-  if (p < centre - rest) {
-    const start = index === 0 ? -.12 : hold(index - 1) + rest;
+  if (index > 0 && p < centre - rest) {
+    const start = hold(index - 1) + rest;
     return 1 - smooth((p - start) / (centre - rest - start));
   }
   if (p <= centre + rest || index === last) return 0;
@@ -95,8 +97,9 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       const progress = (scrollY - start) / span;
       let current = 0;
       let nearest = Infinity;
+      const approach = (top - viewportHeight * .9 - start) / span;
       for (let i = 0; i < visuals.length; i++) {
-        const distance = position(i, progress, visuals.length - 1);
+        const distance = position(i, progress, visuals.length - 1, approach);
         const proximity = Math.abs(progress - hold(i));
         if (proximity < nearest) { current = i; nearest = proximity; }
         if (distance === previous[i]) continue;
@@ -104,7 +107,8 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
         const x = distance * travel;
         const y = rise * distance ** 2;
         visuals[i].style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) perspective(1400px) rotateY(${(-3 - distance * 4).toFixed(2)}deg) rotateX(2deg)`;
-        captions[i].style.opacity = String(1 - smooth(Math.abs(distance) / .48));
+        const opening = i === 0 && progress <= hold(0);
+        captions[i].style.opacity = opening ? "1" : String(1 - smooth(Math.abs(distance) / .48));
       }
       if (root.dataset.chapter !== ids[current]) root.dataset.chapter = ids[current];
       const enter = windowProgress(scrollY, coreEntryScroll(top, viewportHeight), start);
