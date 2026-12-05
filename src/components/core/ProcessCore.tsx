@@ -72,7 +72,7 @@ export default function ProcessCore({ steps, states, className }: {
       if (!gl || saveData) { root!.dataset.engine = "poster"; return; }
       try {
         const { createCoreEngine } = await import("./core-engine");
-        const created = await createCoreEngine(canvas, { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: (window.devicePixelRatio || 1) < 2 });
+        const created = await createCoreEngine(canvas, { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: (window.devicePixelRatio || 1) < 2, detail: matchMedia("(max-width: 730px)").matches ? "lite" : "full" });
         if (disposed) { created.dispose(); return; }
         engine = created;
         engine.resize(stage.clientWidth, stage.clientHeight, "centered");

@@ -2,46 +2,18 @@
 // Renders only when asked (update()), owns no animation loop, and releases every GPU resource in dispose().
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { coreState, LAYERS, seg, type CoreState } from "./core-timeline";
-import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_OUTPUT, frameCoreCamera, projectSignalOutput, setCoreViewport, type Layout } from "./core-camera";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { coreState, LAYERS, seg, signalPhase, SIGNAL_PHASES, SIGNAL_ROUTE_END, type CoreState } from "./core-timeline";
+import { CORE_FOV, FLOOR_Y, RELEASE_RING_RADIUS, SIGNAL_ENTRY_RISE, SIGNAL_OUTPUT, frameCoreCamera, projectFraction, setCoreViewport, type Layout } from "./core-camera";
+import { SIGNAL_STROKE } from "../motion/signal";
+import { buildComponent, buildPlate, buildTraces, COLUMN_A, COLUMN_B, LAYER_COMPONENTS, matcap, ROLES, screenAtlas, SLAB, type ComponentSpec, type Detail, type Parts, type Role } from "./core-components";
 
-type Module = {
-  x: number; z: number; sx: number; sy: number; sz: number;
-  fault?: boolean; missing?: boolean;
-  /** A finding logged as a known risk instead of fixed in this scope; it stays visible through handover. */
-  deferred?: boolean; misplaced?: [dx: number, dy: number, dz: number, ry: number];
-};
-
-const SLAB = { w: 3.6, h: .2, d: 2.4 };
-// Assembled gap (.44) clears the tallest module (.42), so nothing passes through the slab above.
+// Assembled gap (.44) clears the tallest assembly on layers 2-5 (.42), so nothing passes through the slab above.
 const SPACING_ASSEMBLED = .64;
 const SPACING_EXPLODED = .98;
-
-// Illustrative architecture. Faults are intentionally few and ordinary: a misplaced screen,
-// a missing integration, a failing service, a data job and a broken delivery path.
-const MODULES: { shape: "box" | "cylinder"; items: Module[] }[] = [
-  { shape: "box", items: [ // interface: screens and navigation strips
-    ...[-1.2, -.4, .4, 1.2].map((x, i): Module => ({ x, z: -.18, sx: .62, sy: .05, sz: .95, ...(i === 2 ? { fault: true, misplaced: [.15, .32, 1.45, .55] } : {}) })),
-    ...[-1.2, -.4, .4, 1.2].map((x): Module => ({ x, z: .78, sx: .62, sy: .03, sz: .2 })),
-  ] },
-  { shape: "box", items: [ // integrations: services
-    { x: -1.1, z: -.5, sx: .5, sy: .36, sz: .5 }, { x: 0, z: -.5, sx: .5, sy: .36, sz: .5, fault: true }, { x: 1.1, z: -.5, sx: .5, sy: .36, sz: .5 },
-    { x: -1.1, z: .5, sx: .5, sy: .36, sz: .5 }, { x: 0, z: .5, sx: .5, sy: .36, sz: .5 }, { x: 1.1, z: .5, sx: .5, sy: .36, sz: .5, fault: true, missing: true },
-  ] },
-  { shape: "box", items: [ // access: a closed boundary with two policy blocks, reviewed without findings
-    { x: 0, z: -.95, sx: 3, sy: .12, sz: .07 }, { x: 0, z: .95, sx: 3, sy: .12, sz: .07 },
-    { x: -1.5, z: 0, sx: .07, sy: .12, sz: 1.9 }, { x: 1.5, z: 0, sx: .07, sy: .12, sz: 1.9 },
-    { x: -.5, z: 0, sx: .34, sy: .2, sz: .34 }, { x: .5, z: 0, sx: .34, sy: .2, sz: .34 },
-  ] },
-  { shape: "cylinder", items: [-1.15, -.38, .38, 1.15].map((x, i): Module => ({ x, z: 0, sx: .5, sy: .42, sz: .5, ...(i === 2 ? { fault: true, deferred: true } : {}) })) },
-  { shape: "box", items: [ // delivery: pipelines with a missing bridge
-    { x: 0, z: -.6, sx: 3.1, sy: .06, sz: .1 }, { x: 0, z: .6, sx: 3.1, sy: .06, sz: .1 },
-    { x: -1.05, z: 0, sx: 1.0, sy: .06, sz: .1 }, { x: 1.05, z: 0, sx: 1.0, sy: .06, sz: .1 },
-    { x: 0, z: 0, sx: 1.1, sy: .06, sz: .1, fault: true, missing: true },
-    { x: -.8, z: -.6, sx: .36, sy: .14, sz: .24 }, { x: .4, z: 0, sx: .36, sy: .14, sz: .24 }, { x: 1, z: .6, sx: .36, sy: .14, sz: .24 },
-  ] },
-];
-
 // Slight misalignment of each layer in the fragmented opening state: [dx, dz, rotY, rotZ].
 const MISALIGN: [number, number, number, number][] = [[.42, .05, .13, .025], [-.55, .28, -.09, -.03], [.18, -.32, .05, .015], [-.3, .12, .11, -.02], [.46, .22, -.07, .02]];
 // Vertical conduits between neighbouring layers: [gap, x, z, broken].
@@ -54,8 +26,15 @@ const COPPER = new THREE.Color(1, .27, .06);
 const IVORY = new THREE.Color(1, .8, .55);
 const LAVENDER = new THREE.Color(.7, .6, .95);
 const AMBER = new THREE.Color(1, .66, .32);
-const MODULE_BASE = new THREE.Color("#6d676d");
+// Material language (see core-components). Base colours are linear multipliers on the shared look.
+const BODY = new THREE.Color("#2e2b33");
+const METAL = new THREE.Color("#d9d2d6");
+const COPPER_TONE = new THREE.Color("#d39a76");
 const FAULT_BASE = new THREE.Color("#5a2312");
+const LED_IDLE = new THREE.Color(.55, .47, .4);
+const LED_FINDING = new THREE.Color(1, .45, .12);
+// Screens glow softly through the smoked glass.
+const GLASS_GLOW = .9;
 const EDGE_BASE = new THREE.Color("#c77a5c");
 const EDGE_VERIFIED = new THREE.Color("#c9b6f0");
 const EDGE_RELEASE = new THREE.Color("#ffc890");
@@ -91,32 +70,90 @@ function scanTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-/** Adds a per-instance emissive term (aGlow) to a standard material. */
-function glowMaterial(params: THREE.MeshStandardMaterialParameters) {
-  const material = new THREE.MeshStandardMaterial(params);
-  material.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aGlow;\nvarying vec3 vGlow;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlow = aGlow;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vGlow;")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow;");
+// ---- Model inventory (structured tests read it through canvas.coreModel()) ----
+const PROBE = new THREE.Vector3();
+/** Distance in the XZ plane from (px, pz) to triangle abc; 0 when the point lies inside it. */
+function planarDistance(px: number, pz: number, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) {
+  const cross = (x0: number, z0: number, x1: number, z1: number) => (x1 - x0) * (pz - z0) - (z1 - z0) * (px - x0);
+  const d0 = cross(a.x, a.z, b.x, b.z), d1 = cross(b.x, b.z, c.x, c.z), d2 = cross(c.x, c.z, a.x, a.z);
+  if ((d0 >= 0 && d1 >= 0 && d2 >= 0) || (d0 <= 0 && d1 <= 0 && d2 <= 0)) return 0;
+  const edge = (p: THREE.Vector3, q: THREE.Vector3) => {
+    const dx = q.x - p.x, dz = q.z - p.z, length = dx * dx + dz * dz;
+    const t = length > 1e-12 ? Math.min(1, Math.max(0, ((px - p.x) * dx + (pz - p.z) * dz) / length)) : 0;
+    return Math.hypot(px - p.x - t * dx, pz - p.z - t * dz);
   };
-  return material;
+  return Math.min(edge(a, b), edge(b, c), edge(c, a));
 }
+
+/**
+ * Where an assembly sits at rest (layer-local, via `matrix`): its extent, and how close any of its
+ * surfaces comes, seen from above, to the conduit columns and to the central axis the handover
+ * signal drops through. Probes only assemblies whose bounds come near a column or the axis.
+ */
+function describe(spec: ComponentSpec, parts: Parts[], matrix: THREE.Matrix4) {
+  const box = new THREE.Box3();
+  const geometries = parts.flatMap(p => ROLES.map(role => p[role]).filter((g): g is THREE.BufferGeometry => Boolean(g)));
+  for (const geometry of geometries) {
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) box.expandByPoint(PROBE.fromBufferAttribute(position, i).applyMatrix4(matrix));
+  }
+  const probes = [[0, 0], COLUMN_A, COLUMN_B].map(([x, z]) => {
+    const near = x >= box.min.x - .2 && x <= box.max.x + .2 && z >= box.min.z - .2 && z <= box.max.z + .2;
+    let closest = Infinity;
+    if (near) {
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      for (const geometry of geometries) {
+        const position = geometry.attributes.position;
+        for (let i = 0; i + 2 < position.count; i += 3) {
+          a.fromBufferAttribute(position, i).applyMatrix4(matrix);
+          b.fromBufferAttribute(position, i + 1).applyMatrix4(matrix);
+          c.fromBufferAttribute(position, i + 2).applyMatrix4(matrix);
+          closest = Math.min(closest, planarDistance(x, z, a, b, c));
+        }
+      }
+    }
+    return closest;
+  });
+  const round = (v: number) => Math.round(v * 1000) / 1000;
+  const top = SLAB.h / 2;
+  return {
+    centre: box.getCenter(new THREE.Vector3()),
+    size: box.getSize(new THREE.Vector3()),
+    entry: {
+      kind: spec.kind,
+      height: round(box.max.y - top),
+      inPlate: box.min.x >= -SLAB.w / 2 && box.max.x <= SLAB.w / 2 && box.min.z >= -SLAB.d / 2 && box.max.z <= SLAB.d / 2,
+      // Columns carry conduits and the signal; nothing may stand within a conduit socket's reach of them.
+      clearOfColumns: probes[1] >= .09 && probes[2] >= .09,
+      clearOfAxis: probes[0] >= .1,
+      // The one assembly built around the axis (the production bridge) must leave an open bore for the signal.
+      onAxis: spec.kind === "bridge",
+      axisClearance: round(Math.min(probes[0], 9)),
+    },
+  };
+}
+
+export interface ScreenPoint { x: number; y: number }
 
 export interface CoreFrame {
   state: CoreState;
-  signal: { progress: number; layer: number; cooling: number };
+  /**
+   * The homepage signal inside the model. `cursor` is the head's position along the route (0 = above
+   * the stack, SIGNAL_ROUTE_END = on the release ring); `entry` and `exit` are where it enters and
+   * leaves, in CSS pixels relative to the canvas, so the page can join its own line to them exactly.
+   */
+  signal: { progress: number; cursor: number; layer: number; cooling: number; entry: ScreenPoint; exit: ScreenPoint };
   /** Per layer, in CSS pixels relative to the canvas: label anchor point (right edge, centre height). */
   anchors: { x: number; y: number; visible: boolean }[];
 }
 
 export interface CoreEngine {
-  update(f: number, pointerX?: number, pointerY?: number): CoreFrame;
+  /** `signalF` positions the signal independently of the scene (reduced motion shows the full route). */
+  update(f: number, pointerX?: number, pointerY?: number, signalF?: number): CoreFrame;
   resize(width: number, height: number, layout: Layout): void;
   setPixelRatio(ratio: number): void;
-  readonly signalOutputX: number;
+  /** Where the signal enters (opening framing) and leaves (handover framing), as canvas fractions. */
+  readonly signalPorts: { entry: ScreenPoint; exit: ScreenPoint };
   readonly pixelRatio: number;
   dispose(): void;
 }
@@ -124,7 +161,14 @@ export interface CoreEngine {
 /** Yield to the main thread between setup steps so no single task blocks input. */
 const yieldToMain = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
-export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pixelRatio: number; antialias: boolean }): Promise<CoreEngine> {
+/** Summary of the modelled system at rest, for structured tests. */
+interface ModelInventory {
+  detail: Detail;
+  layers: { id: string; findings: number; components: ReturnType<typeof describe>["entry"][] }[];
+}
+
+/** `detail`: "lite" uses fewer segments and drops the finest hardware (phones). */
+export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pixelRatio: number; antialias: boolean; detail?: Detail }): Promise<CoreEngine> {
   performance.mark("core:create");
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: options.antialias, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
@@ -206,17 +250,40 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   floor.add(ground, shadow, ring);
   scene.add(floor);
 
-  // The system: five layers inside a yawing root.
+  // The system: five layers inside a yawing root. Each layer is a machined plate carrying its assemblies
+  // (see core-components). Static parts are merged per material, so a layer costs one draw call per
+  // material; the assemblies the story moves (findings) keep their own meshes and materials.
   const root = new THREE.Group();
   scene.add(root);
-  const slabGeometry = track(new RoundedBoxGeometry(SLAB.w, SLAB.h, SLAB.d, 3, .06));
-  const slabMaterial = track(new THREE.MeshStandardMaterial({ color: 0x26242b, metalness: .35, roughness: .5 }));
+  // A software rasteriser (no GPU) gets the lighter model whatever the screen size.
+  const gl = renderer.getContext();
+  const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+  const software = /swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+  const detail: Detail = software ? "lite" : options.detail ?? "full";
+  const slabGeometry = track(new RoundedBoxGeometry(SLAB.w, SLAB.h, SLAB.d, detail === "full" ? 3 : 2, .06));
+  const slabMaterial = track(new THREE.MeshStandardMaterial({ color: 0x242229, metalness: .55, roughness: .44 }));
   const edgeGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(SLAB.w + .012, SLAB.h + .012, SLAB.d + .012)));
-  const boxGeometry = track(new RoundedBoxGeometry(1, 1, 1, 2, .07));
-  const cylinderGeometry = track(new THREE.CylinderGeometry(.5, .5, 1, 28));
   const bracketGeometry = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)));
   const bracketMaterial = track(new THREE.LineBasicMaterial({ color: 0xffb46e, transparent: true, opacity: 0 }));
   const riskMaterial = track(new THREE.LineBasicMaterial({ color: 0xd99a6c, transparent: true, opacity: 0 }));
+  // Brushed titanium and copper are matcaps: they read as polished metal without an environment map.
+  const titanium = track(matcap({ base: [.56, .55, .58], key: [1, .86, .72], spec: [1, .96, .92], brushed: .22 }));
+  const copperCap = track(matcap({ base: [.66, .32, .18], key: [1, .66, .4], spec: [1, .84, .62], brushed: .05 }));
+  const atlas = track(screenAtlas());
+  const darkMaterial = track(new THREE.MeshStandardMaterial({ color: 0x0c0b10, metalness: .4, roughness: .62 }));
+  type RoleMaterials = {
+    body: THREE.MeshStandardMaterial; metal: THREE.MeshMatcapMaterial; copper: THREE.MeshMatcapMaterial;
+    glass: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; led: THREE.MeshBasicMaterial;
+  };
+  const roleMaterials = (): RoleMaterials => ({
+    body: track(new THREE.MeshStandardMaterial({ color: BODY, metalness: .55, roughness: .36 })),
+    metal: track(new THREE.MeshMatcapMaterial({ matcap: titanium, color: METAL })),
+    copper: track(new THREE.MeshMatcapMaterial({ matcap: copperCap, color: COPPER_TONE })),
+    // Smoked glass: a dark gloss surface that catches the key light, with the interface showing through.
+    glass: track(new THREE.MeshStandardMaterial({ color: 0x0a090d, metalness: .2, roughness: .16, emissive: 0xffffff, emissiveMap: atlas, emissiveIntensity: GLASS_GLOW })),
+    dark: darkMaterial,
+    led: track(new THREE.MeshBasicMaterial({ color: LED_IDLE, toneMapped: false })),
+  });
 
   const matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
@@ -229,29 +296,51 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   const vb = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
 
-  const layers = MODULES.map(({ shape, items }) => {
+  const plate = buildPlate(detail);
+  const inventory: ModelInventory = { detail, layers: [] };
+  const layers = LAYER_COMPONENTS.map((specs, index) => {
     const group = new THREE.Group();
-    const slab = new THREE.Mesh(slabGeometry, slabMaterial);
+    const lists: Partial<Record<Role, THREE.BufferGeometry[]>> = {};
+    const collect = (role: Role, geometry: THREE.BufferGeometry) => (lists[role] ??= []).push(geometry);
+    for (const role of ROLES) if (plate[role]) collect(role, plate[role]!.clone());
+    collect("copper", buildTraces(index, detail));
+    const materials = roleMaterials();
+    const components: ModelInventory["layers"][number]["components"] = [];
+    const faults: { spec: ComponentSpec; group: THREE.Group; materials: RoleMaterials; order: number; bracket: THREE.LineSegments; base: THREE.Vector3 }[] = [];
+    for (const spec of specs) {
+      const built = buildComponent(spec, detail);
+      matrix.compose(pos.set(spec.x, SLAB.h / 2, spec.z), quat.setFromEuler(euler.set(0, spec.rot ?? 0, 0)), scale.set(1, 1, 1));
+      const extent = describe(spec, [built.parts, built.fixed], matrix);
+      components.push(extent.entry);
+      for (const role of ROLES) if (built.fixed[role]) collect(role, built.fixed[role]!.applyMatrix4(matrix));
+      if (!spec.fault) {
+        for (const role of ROLES) if (built.parts[role]) collect(role, built.parts[role]!.applyMatrix4(matrix));
+        continue;
+      }
+      // A finding: its own group (moved by the story) and materials (lit by it).
+      const item = new THREE.Group();
+      const own = roleMaterials();
+      for (const role of ROLES) if (built.parts[role]) item.add(new THREE.Mesh(track(built.parts[role]!), own[role]));
+      group.add(item);
+      const bracket = new THREE.LineSegments(bracketGeometry, spec.deferred ? riskMaterial : bracketMaterial);
+      bracket.position.copy(extent.centre);
+      group.add(bracket);
+      faults.push({ spec, group: item, materials: own, order: faults.length, bracket, base: extent.size.addScalar(.16) });
+    }
+    for (const role of ROLES) {
+      const list = lists[role];
+      if (!list) continue;
+      const merged = track(mergeGeometries(list, false)!);
+      for (const geometry of list) geometry.dispose();
+      group.add(new THREE.Mesh(merged, materials[role]));
+    }
     const edgeMaterial = track(new THREE.LineBasicMaterial({ color: EDGE_BASE, transparent: true, opacity: .55 }));
-    const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
-    const geometry = track((shape === "box" ? boxGeometry : cylinderGeometry).clone());
-    const glow = new THREE.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
-    glow.setUsage(THREE.DynamicDrawUsage);
-    geometry.setAttribute("aGlow", glow);
-    const material = track(glowMaterial({ color: 0xffffff, metalness: .38, roughness: .4 }));
-    const mesh = new THREE.InstancedMesh(geometry, material, items.length);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    const brackets = items.filter(item => item.fault).map(item => {
-      const line = new THREE.LineSegments(bracketGeometry, item.deferred ? riskMaterial : bracketMaterial);
-      line.position.set(item.x, SLAB.h / 2 + item.sy / 2, item.z);
-      group.add(line);
-      return { line, deferred: Boolean(item.deferred), base: new THREE.Vector3(item.sx + .16, item.sy + .16, item.sz + .16) };
-    });
-    group.add(slab, edges, mesh);
+    group.add(new THREE.Mesh(slabGeometry, slabMaterial), new THREE.LineSegments(edgeGeometry, edgeMaterial));
     root.add(group);
-    return { group, items, mesh, glow, edgeMaterial, brackets };
+    inventory.layers.push({ id: LAYERS[index].id, findings: faults.length, components });
+    return { group, materials, faults, edgeMaterial, flash: 0 };
   });
+  for (const role of ROLES) plate[role]?.dispose();
 
   const conduitGeometry = track(new THREE.CylinderGeometry(.028, .028, 1, 10));
   const conduitMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
@@ -260,19 +349,33 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   conduits.frustumCulled = false;
   root.add(conduits);
 
-  // The travelling light follows ports on the real moving layers. Two inexpensive draw calls
-  // reuse the same short trail and emitter for the entire scroll-through.
-  const signalPoints = Array.from({ length: 14 }, () => new THREE.Vector3());
-  const signalLayers = [-1, -1, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, -1, -1];
-  const trailGeometry = track(new THREE.BufferGeometry());
-  const trailPosition = new THREE.BufferAttribute(new Float32Array(9), 3).setUsage(THREE.DynamicDrawUsage);
-  trailGeometry.setAttribute("position", trailPosition);
-  const trailMaterial = track(new THREE.LineBasicMaterial({ color: 0xffaf6b, transparent: true, opacity: .66, depthWrite: false, toneMapped: false }));
-  const trail = new THREE.Line(trailGeometry, trailMaterial);
-  trail.frustumCulled = false;
-  const emitterMaterial = track(new THREE.MeshBasicMaterial({ color: 0xffd49a, toneMapped: false }));
-  const emitter = new THREE.Mesh(track(new THREE.SphereGeometry(.055, 10, 8)), emitterMaterial);
-  scene.add(trail, emitter);
+  // The homepage signal. It runs along the model's own conduit columns, so it is occluded by the
+  // slabs it passes behind and follows every layer as it separates, misaligns and reassembles.
+  // Screen-space fat lines keep the same apparent thickness as the page's line (2px core, soft halo).
+  // Buffers are allocated once and rewritten in place; three draw calls for the whole walkthrough.
+  const route = Array.from({ length: SIGNAL_ROUTE_END + 1 }, () => new THREE.Vector3());
+  const routeLength = new Float32Array(SIGNAL_ROUTE_END + 1);
+  const head = new THREE.Vector3();
+  const signalGeometry = track(new LineGeometry());
+  signalGeometry.setPositions(new Float32Array(SIGNAL_ROUTE_END * 6));
+  const signalHaloGeometry = track(new LineGeometry());
+  signalHaloGeometry.setPositions(new Float32Array(SIGNAL_ROUTE_END * 6));
+  const signalCore = track(new LineMaterial({ color: 0xffc47e, linewidth: SIGNAL_STROKE.core, transparent: true, depthWrite: false, toneMapped: false }));
+  const signalHalo = track(new LineMaterial({ color: 0xff9a50, linewidth: SIGNAL_STROKE.halo, transparent: true, opacity: .2, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  const signalLine = new Line2(signalGeometry, signalCore);
+  const signalGlow = new Line2(signalHaloGeometry, signalHalo);
+  signalLine.frustumCulled = signalGlow.frustumCulled = false;
+  signalLine.renderOrder = signalGlow.renderOrder = 2;
+  const emitterMaterial = track(new THREE.SpriteMaterial({
+    map: track(gradientTexture([[0, "rgba(255,244,222,1)"], [.16, "rgba(255,214,150,.9)"], [.42, "rgba(255,160,80,.28)"], [1, "rgba(255,140,60,0)"]], 128)),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+  }));
+  const emitter = new THREE.Sprite(emitterMaterial);
+  emitter.scale.setScalar(.42);
+  emitter.renderOrder = 3;
+  scene.add(signalGlow, signalLine, emitter);
+  const segmentBuffers = [signalGeometry, signalHaloGeometry].map(geometry => geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute);
+  const BROKEN_GAP_A = 3;
 
   // Scanner: a world-fixed sheet the system rotates through.
   const scanMaterial = track(new THREE.MeshBasicMaterial({
@@ -289,19 +392,82 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   let width = 1;
   let height = 1;
   let layout: Layout = "wide";
-  let outputX = .65;
+  let ports = { entry: { x: .65, y: .08 }, exit: { x: .8, y: .77 } };
   const projected = new THREE.Vector3();
   const corner = new THREE.Vector3();
+  const signalColor = new THREE.Color();
+  const presence = new Float32Array(LAYERS.length);
 
   function layerY(index: number, spacing: number) { return (LAYERS.length - 1) / 2 * spacing - index * spacing; }
 
-  function update(f: number, pointerX = 0, pointerY = 0): CoreFrame {
+  /** Route points in world space for the current layer transforms (see SIGNAL_PHASES). */
+  function buildRoute(reachA: number) {
+    const top = SLAB.h / 2 + .012, bottom = -SLAB.h / 2 - .012;
+    const at = (layer: number, x: number, y: number, z: number, out: THREE.Vector3) => out.set(x, y, z).applyMatrix4(layers[layer].group.matrixWorld);
+    const [ax, az] = COLUMN_A, [bx, bz] = COLUMN_B;
+    at(0, 0, top, 0, route[1]);
+    route[0].copy(route[1]).setY(route[1].y + SIGNAL_ENTRY_RISE);
+    at(0, ax, top, az, route[2]);
+    for (let layer = 0; layer < BROKEN_GAP_A + 1; layer++) {
+      at(layer, ax, bottom, az, route[3 + layer * 2]);
+      if (layer < BROKEN_GAP_A) at(layer + 1, ax, top, az, route[4 + layer * 2]);
+    }
+    // 10: the end of the column-A conduit under Data. It dangles until the repair reconnects it, and the
+    // signal waits there: the assessment's finding, then rides the conduit down as it is restored.
+    at(BROKEN_GAP_A + 1, ax, top, az, route[11]);
+    route[10].lerpVectors(route[9], route[11], reachA);
+    at(4, ax, bottom, az, route[12]);
+    route[13].set(route[12].x, FLOOR_Y + .03, route[12].z);
+    at(4, bx, bottom, bz, route[15]);
+    route[14].set(route[15].x, FLOOR_Y + .03, route[15].z);
+    for (let layer = 4; layer >= 0; layer--) {
+      at(layer, bx, top, bz, route[16 + (4 - layer) * 2]);
+      if (layer > 0) at(layer - 1, bx, bottom, bz, route[17 + (4 - layer) * 2]);
+    }
+    at(0, 0, top, 0, route[25]);
+    route[26].set(0, FLOOR_Y + .03, 0);
+    route[27].set(...SIGNAL_OUTPUT);
+  }
+
+  /** Head position for chapter position f; returns the route cursor and writes the drawn segments. */
+  function placeSignal(f: number) {
+    const { phase, u } = signalPhase(f);
+    const [first, last] = SIGNAL_PHASES[phase];
+    let total = 0;
+    routeLength[first] = 0;
+    for (let i = first + 1; i <= last; i++) { total += route[i].distanceTo(route[i - 1]); routeLength[i] = total; }
+    const target = u * total;
+    let k = first;
+    while (k < last - 1 && routeLength[k + 1] < target) k++;
+    const span = routeLength[k + 1] - routeLength[k];
+    const fraction = span > 1e-6 ? Math.min(1, Math.max(0, (target - routeLength[k]) / span)) : 1;
+    const cursor = u >= 1 ? last : k + fraction;
+    head.lerpVectors(route[k], route[k + 1], u >= 1 ? 1 : fraction);
+    const whole = Math.floor(cursor);
+    const count = Math.ceil(cursor);
+    for (const attribute of segmentBuffers) {
+      const array = attribute.data.array as Float32Array;
+      for (let s = 0; s < count; s++) {
+        const from = route[s], to = s < whole ? route[s + 1] : head;
+        const o = s * 6;
+        array[o] = from.x; array[o + 1] = from.y; array[o + 2] = from.z;
+        array[o + 3] = to.x; array[o + 4] = to.y; array[o + 5] = to.z;
+      }
+      attribute.data.needsUpdate = true;
+    }
+    signalGeometry.instanceCount = signalHaloGeometry.instanceCount = count;
+    signalLine.visible = signalGlow.visible = count > 0;
+    return cursor;
+  }
+
+  function toScreen(point: THREE.Vector3): ScreenPoint {
+    projected.copy(point).project(camera);
+    return { x: (projected.x + 1) / 2 * width, y: (1 - projected.y) / 2 * height };
+  }
+
+  function update(f: number, pointerX = 0, pointerY = 0, signalF = f): CoreFrame {
     const state = coreState(f);
-    const cursor = seg(f, 0, 1.65) * 5 + seg(f, 2.1, 2.95) * 4 + seg(f, 2.95, 4.05) * 2 + seg(f, 4.05, 5) * 2;
-    const at = Math.min(12, Math.floor(cursor));
-    const blend = cursor - at;
     const cooling = seg(f, 3.05, 3.6) * (1 - seg(f, 4.2, 4.8));
-    const signalLayer = signalLayers[Math.round(cursor)];
     const spacing = SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * state.explode;
     root.rotation.y = state.yaw + pointerX * .08;
 
@@ -315,65 +481,98 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       const verified = state.verified[i];
       // Verification flash: brief lavender pulse while the scan crosses this layer.
       const flash = Math.max(0, 1 - Math.abs(state.scanVerify - (LAYERS.length - .5 - i) / LAYERS.length) * 5) * (state.scanVerify > 0 && state.scanVerify < 1 ? 1 : 0);
-      let faultIndex = 0;
-      layer.items.forEach((item, j) => {
-        const repairT = item.deferred ? 0 : item.fault ? seg(state.repair, faultIndex * .12, .64 + faultIndex * .09) : 1;
-        if (item.fault) faultIndex++;
-        let x = item.x, y = SLAB.h / 2 + item.sy / 2, z = item.z, rotY = 0;
-        let s = 1;
-        if (item.misplaced) {
-          const [mx, my, mz, mr] = item.misplaced;
+      // Out of scope: everything that is not a finding dims while the scope chapter is active.
+      const lit = 1 - state.scope * (1 - state.repair) * .6;
+      const verifiedGlow = flash * .45 + verified * (1 - state.release) * .05;
+      const { materials } = layer;
+      materials.body.color.copy(BODY).multiplyScalar(lit);
+      materials.body.emissive.copy(LAVENDER).multiplyScalar(verifiedGlow);
+      materials.metal.color.copy(METAL).multiplyScalar(lit);
+      materials.glass.emissiveIntensity = GLASS_GLOW * lit;
+      // Status lights: idle, lavender once verified, amber at handover.
+      materials.led.color.copy(LED_IDLE).lerp(LAVENDER, Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * .8).multiplyScalar(lit);
+
+      for (const fault of layer.faults) {
+        const { spec, group, materials: own } = fault;
+        const repairT = spec.deferred ? 0 : seg(state.repair, fault.order * .12, .64 + fault.order * .09);
+        let x = spec.x, y = SLAB.h / 2, z = spec.z, rotY = spec.rot ?? 0, s = 1;
+        if (spec.misplaced) {
+          // Knocked out of place in the opening state; the repair seats it back.
+          const [mx, my, mz, mr] = spec.misplaced;
           const k = 1 - repairT;
-          x += mx * k; y += my * k; z += mz * k; rotY = mr * k;
+          x += mx * k; y += my * k; z += mz * k; rotY += mr * k;
         }
-        if (item.missing) s = repairT;
-        pos.set(x, y, z);
-        quat.setFromEuler(euler.set(0, rotY, 0));
-        scale.set(item.sx * Math.max(s, .0001), item.sy * Math.max(s, .0001), item.sz * Math.max(s, .0001));
-        layer.mesh.setMatrixAt(j, matrix.compose(pos, quat, scale));
+        if (spec.missing) {
+          // Absent until the repair: it appears above its socket and is lowered into it.
+          s = seg(repairT, 0, .25);
+          y += (1 - seg(repairT, .15, .9)) * .42;
+        } else {
+          // Inspection: once the scan finds it, the assembly lifts slightly off its seat until repaired.
+          y += .035 * revealed * (1 - repairT);
+        }
+        group.position.set(x, y, z);
+        group.rotation.y = rotY;
+        group.scale.setScalar(Math.max(s, 1e-4));
+        group.visible = s > .001;
 
-        // Diffuse: dim everything that is out of scope while the scope chapter is active.
-        const dim = item.fault ? 0 : state.scope * (1 - state.repair) * .6;
-        color.copy(MODULE_BASE).multiplyScalar(1 - dim);
-        if (item.fault) color.lerp(FAULT_BASE, revealed * (1 - repairT));
-        layer.mesh.setColorAt(j, color);
-
-        // Emissive: faults glow copper once revealed, cool to ivory when repaired, lavender when verified.
-        color.setRGB(0, 0, 0);
-        if (item.deferred) {
+        // Faults run hot (copper) once revealed, cool to ivory when repaired, lavender when verified.
+        const hot = revealed * (1 - repairT);
+        own.body.color.copy(BODY).lerp(FAULT_BASE, hot);
+        own.body.emissive.setRGB(0, 0, 0);
+        if (spec.deferred) {
           // Logged risk: hot while found, then a steady low amber from scope through handover.
-          color.add(tint.copy(COPPER).multiplyScalar(revealed * (1 - state.scope) * .8));
-          color.add(tint.copy(AMBER).multiplyScalar(state.scope * .2));
-        } else if (item.fault) {
-          const hot = revealed * (1 - repairT);
-          color.add(tint.copy(COPPER).multiplyScalar(hot * .8));
+          own.body.emissive.add(tint.copy(COPPER).multiplyScalar(revealed * (1 - state.scope) * .55));
+          own.body.emissive.add(tint.copy(AMBER).multiplyScalar(state.scope * .14));
+        } else {
+          own.body.emissive.add(tint.copy(COPPER).multiplyScalar(hot * .55));
           // Repaired: a faint ivory trace only, so it reads as resolved rather than lit.
-          color.add(tint.copy(IVORY).multiplyScalar(.05 * repairT * (1 - verified)));
+          own.body.emissive.add(tint.copy(IVORY).multiplyScalar(.05 * repairT * (1 - verified)));
         }
-        color.add(tint.copy(LAVENDER).multiplyScalar(flash * .45 + verified * (1 - state.release) * .05));
-        layer.glow.setXYZ(j, color.r, color.g, color.b);
-      });
-      layer.mesh.instanceMatrix.needsUpdate = true;
-      if (layer.mesh.instanceColor) layer.mesh.instanceColor.needsUpdate = true;
-      layer.glow.needsUpdate = true;
-
-      color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, verified).lerp(EDGE_RELEASE, state.release);
-      if (signalLayer === i) color.lerp(tint.copy(AMBER).lerp(LAVENDER, cooling), .48);
-      layer.edgeMaterial.color.copy(color);
-      layer.edgeMaterial.opacity = .45 + .35 * Math.max(flash, state.release);
+        own.body.emissive.add(tint.copy(LAVENDER).multiplyScalar(verifiedGlow));
+        // Its contacts carry the fault: copper brightens while it is open.
+        own.copper.color.copy(COPPER_TONE).multiplyScalar(1 + hot * .9);
+        const finding = spec.deferred ? revealed : hot;
+        own.led.color.copy(LED_IDLE).lerp(LED_FINDING, finding).lerp(IVORY, spec.deferred ? 0 : repairT * (1 - verified) * .6)
+          .lerp(LAVENDER, spec.deferred ? 0 : Math.max(verified * (1 - state.release), flash)).lerp(AMBER, state.release * (spec.deferred ? .3 : .8));
+      }
+      layer.flash = flash;
     });
     // Scope brackets close in around each finding, then fade once repair begins.
     bracketMaterial.opacity = state.scope * (1 - state.repair) * .95;
     const bracketScale = 1 + (1 - state.scope) * .35;
     // The logged risk keeps its bracket, quieter, all the way to handover.
     riskMaterial.opacity = state.scope * (.85 - .35 * state.repair);
-    for (const layer of layers) for (const { line, base, deferred } of layer.brackets) {
-      line.scale.copy(base).multiplyScalar(deferred ? 1 + (1 - state.scope) * .35 : bracketScale);
-      line.visible = (deferred ? riskMaterial : bracketMaterial).opacity > .01;
+    for (const layer of layers) for (const { bracket, base, spec } of layer.faults) {
+      bracket.scale.copy(base).multiplyScalar(spec.deferred ? 1 + (1 - state.scope) * .35 : bracketScale);
+      bracket.visible = (spec.deferred ? riskMaterial : bracketMaterial).opacity > .01;
     }
 
     // Conduits follow the layers they connect; broken ones dangle until repaired.
     root.updateMatrixWorld(true);
+    const reachA = .32 + .68 * seg(state.repair, .1, .8);
+    buildRoute(reachA);
+    const cursor = placeSignal(signalF);
+    const signalActive = cursor > 0 && cursor < SIGNAL_ROUTE_END;
+    signalColor.copy(AMBER).lerp(IVORY, .35).lerp(LAVENDER, cooling * .35);
+    signalCore.color.copy(signalColor);
+    signalHalo.color.copy(AMBER).lerp(LAVENDER, cooling * .35);
+    emitter.visible = signalActive;
+    emitter.position.copy(head);
+    emitterMaterial.color.copy(signalColor);
+    // Layers light up their outline as the signal passes through them.
+    const inStack = signalActive && Math.hypot(head.x, head.z) < 2.6 && head.y > layerY(LAYERS.length - 1, spacing) - .5 && head.y < layerY(0, spacing) + .5;
+    let signalLayer = -1, strongest = .5;
+    layers.forEach((layer, i) => {
+      presence[i] = inStack ? Math.max(0, 1 - Math.abs(head.y - layerY(i, spacing)) / (spacing * .6)) : 0;
+      if (presence[i] > strongest) { strongest = presence[i]; signalLayer = i; }
+      color.copy(EDGE_BASE).lerp(EDGE_VERIFIED, state.verified[i]).lerp(EDGE_RELEASE, state.release);
+      color.lerp(signalColor, presence[i] * .7);
+      layer.edgeMaterial.color.copy(color);
+      layer.edgeMaterial.opacity = .45 + .35 * Math.max(layer.flash, state.release) + .2 * presence[i];
+      layer.materials.copper.color.copy(COPPER_TONE).multiplyScalar((1 - state.scope * (1 - state.repair) * .6) * (1 + presence[i] * .6));
+    });
+    // Route index range carried by each conduit, so a conduit glows once the signal has passed along it.
+    const conduitRoute = (gap: number, columnA: boolean) => columnA ? 3 + gap * 2 : 22 - gap * 2;
     CONDUITS.forEach(([gap, cx, cz, broken], i) => {
       const a = va.set(cx, -SLAB.h / 2, cz).applyMatrix4(layers[gap].group.matrix);
       const b = vb.set(cx, SLAB.h / 2, cz).applyMatrix4(layers[gap + 1].group.matrix);
@@ -387,6 +586,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       const energy = broken ? seg(state.repair, .5, 1) : 1;
       color.setRGB(.42, .24, .18).lerp(AMBER, .25 * energy + .6 * state.release);
       if (broken) color.lerp(COPPER, state.revealed[gap] * (1 - energy) * .8);
+      const carried = Math.min(1, Math.max(0, cursor - conduitRoute(gap, cx < 0)));
+      color.lerp(signalColor, carried * .75);
       conduits.setColorAt(i, color);
     });
     conduits.instanceMatrix.needsUpdate = true;
@@ -417,25 +618,8 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     ringMaterial.opacity = state.release * (layout === "narrow" ? .3 : .85);
     ring.visible = state.release > .01;
 
-    signalPoints[0].set(-1.66, FLOOR_Y + .025, .98);
-    for (let i = 2; i < 12; i++) {
-      const socket = i <= 6 ? 1 : -1;
-      signalPoints[i].set(socket * 1.55, .04, socket * -1.02).applyMatrix4(layers[signalLayers[i]].group.matrixWorld);
-    }
-    signalPoints[1].copy(signalPoints[2]).setY(FLOOR_Y + .025);
-    signalPoints[12].copy(signalPoints[11]).setY(FLOOR_Y + .025);
-    signalPoints[13].set(...SIGNAL_OUTPUT);
-    emitter.position.lerpVectors(signalPoints[at], signalPoints[at + 1], blend);
-    const from = signalPoints[Math.max(0, at - 1)];
-    const through = signalPoints[at];
-    trailPosition.setXYZ(0, from.x, from.y, from.z);
-    trailPosition.setXYZ(1, through.x, through.y, through.z);
-    trailPosition.setXYZ(2, emitter.position.x, emitter.position.y, emitter.position.z);
-    trailPosition.needsUpdate = true;
-    trailMaterial.color.copy(AMBER).lerp(LAVENDER, cooling);
-    emitterMaterial.color.copy(IVORY).lerp(LAVENDER, cooling);
-
     frameCoreCamera(camera, state, layout, pointerY);
+    camera.updateMatrixWorld();
     renderer.render(scene, camera);
 
     // Label anchors: the right-most projected corner of each layer, at the layer's centre height.
@@ -448,7 +632,11 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       projected.set(0, 0, 0).applyMatrix4(layer.group.matrixWorld).project(camera);
       return { x: (maxX + 1) / 2 * width, y: (1 - projected.y) / 2 * height, visible: projected.z < 1 };
     });
-    return { state, anchors, signal: { progress: cursor / 13, layer: signalLayer, cooling } };
+    return {
+      state,
+      anchors,
+      signal: { progress: cursor / SIGNAL_ROUTE_END, cursor, layer: signalLayer, cooling, entry: toScreen(route[0]), exit: toScreen(route[SIGNAL_ROUTE_END]) },
+    };
   }
 
   function resize(w: number, h: number, nextLayout: Layout) {
@@ -456,11 +644,51 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
     height = Math.max(1, h);
     layout = nextLayout;
     renderer.setSize(width, height, false);
+    for (const material of [signalCore, signalHalo]) material.resolution.set(width, height);
     setCoreViewport(camera, width, height, layout);
+    // Ports in the framings where the page line meets them: the opening view and the handover view.
+    const opening = coreState(0);
+    frameCoreCamera(camera, opening, layout, 0);
+    camera.updateMatrixWorld();
+    const entry = projectFraction(camera, [0, layerY(0, SPACING_ASSEMBLED + (SPACING_EXPLODED - SPACING_ASSEMBLED) * opening.explode) + SLAB.h / 2 + SIGNAL_ENTRY_RISE, 0]);
     frameCoreCamera(camera, coreState(5), layout, 0);
     camera.updateMatrixWorld();
-    outputX = (projectSignalOutput(camera).x + 1) / 2;
+    ports = { entry, exit: projectFraction(camera, SIGNAL_OUTPUT) };
   }
+
+  // Read-only instrumentation for structured tests: what the last frame cost and what is resident.
+  Object.defineProperty(canvas, "coreStats", {
+    configurable: true,
+    value: () => ({
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length ?? 0,
+    }),
+  });
+
+  Object.defineProperty(canvas, "coreModel", { configurable: true, value: () => inventory });
+  // The projected extent of the stack in the last frame (CSS pixels relative to the canvas). Test-only.
+  Object.defineProperty(canvas, "coreBounds", {
+    configurable: true,
+    value: () => {
+      // Every visible vertex, projected: the silhouette, not a bounding box. `plates` is the bare slabs alone.
+      const extent = (only?: THREE.BufferGeometry) => {
+        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+        root.traverseVisible(object => {
+          if (!(object instanceof THREE.Mesh) || (only && object.geometry !== only)) return;
+          const position = object.geometry.attributes.position as THREE.BufferAttribute;
+          for (let i = 0; i < position.count; i++) {
+            const p = toScreen(corner.fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld));
+            left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
+          }
+        });
+        return { left, right, top, bottom };
+      };
+      return { ...extent(), plates: extent(slabGeometry), width, height };
+    },
+  });
 
   // Compile shaders without blocking where KHR_parallel_shader_compile is available.
   scan.visible = true;
@@ -471,7 +699,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   return {
     update,
     resize,
-    get signalOutputX() { return outputX; },
+    get signalPorts() { return ports; },
     get pixelRatio() { return pixelRatio; },
     setPixelRatio(ratio: number) {
       pixelRatio = ratio;
@@ -479,8 +707,10 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       renderer.setSize(width, height, false);
     },
     dispose() {
+      delete (canvas as HTMLCanvasElement & { coreStats?: unknown }).coreStats;
+      delete (canvas as HTMLCanvasElement & { coreModel?: unknown }).coreModel;
+      delete (canvas as HTMLCanvasElement & { coreBounds?: unknown }).coreBounds;
       for (const item of disposables) item.dispose();
-      for (const layer of layers) layer.mesh.dispose();
       conduits.dispose();
       scene.clear();
       renderer.dispose();

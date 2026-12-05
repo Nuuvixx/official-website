@@ -1,0 +1,1034 @@
+{
+  "measuredAt": "2026-12-05T15:09:59.843Z",
+  "wide": {
+    "load": {
+      "importMs": 32,
+      "buildMs": 98,
+      "compileMs": 133,
+      "firstFrameMs": 288,
+      "scriptKB": 158
+    },
+    "chapters": {
+      "0": {
+        "calls": 52,
+        "triangles": 53934,
+        "geometries": 44,
+        "textures": 5,
+        "programs": 15,
+        "bounds": {
+          "left": 592.7534896129289,
+          "right": 1271.794787546666,
+          "top": 91.03060365132914,
+          "bottom": 665.9901554176282,
+          "plates": {
+            "left": 592.8756568683791,
+            "right": 1271.794787546666,
+            "top": 98.02683432044587,
+            "bottom": 665.9901554176282
+          },
+          "width": 1440,
+          "height": 826
+        }
+      },
+      "1": {
+        "calls": 55,
+        "triangles": 54056,
+        "geometries": 48,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 671.6450235763158,
+          "right": 1201.3040840505,
+          "top": 62.628740381964185,
+          "bottom": 679.1361441860641,
+          "plates": {
+            "left": 671.6450235763158,
+            "right": 1201.2318678464324,
+            "top": 121.62697686557868,
+            "bottom": 679.1361441860641
+          },
+          "width": 1440,
+          "height": 826
+        }
+      },
+      "4": {
+        "calls": 65,
+        "triangles": 55652,
+        "geometries": 58,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 756.9408012683296,
+          "right": 1153.1073223757437,
+          "top": 110.26126622356638,
+          "bottom": 662.1012945530091,
+          "plates": {
+            "left": 757.2976631306791,
+            "right": 1153.0361139237086,
+            "top": 132.1596557743848,
+            "bottom": 662.1012945530091
+          },
+          "width": 1440,
+          "height": 826
+        }
+      },
+      "5": {
+        "calls": 66,
+        "triangles": 56186,
+        "geometries": 59,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 647.8959916365634,
+          "right": 1220.4694118597868,
+          "top": -7.311967053658239,
+          "bottom": 497.99394736642205,
+          "plates": {
+            "left": 647.8959916365634,
+            "right": 1220.4694118597868,
+            "top": -7.050980592482725,
+            "bottom": 497.99394736642205
+          },
+          "width": 1440,
+          "height": 826
+        }
+      },
+      "2.5": {
+        "calls": 69,
+        "triangles": 55472,
+        "geometries": 58,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 659.7703928383045,
+          "right": 1198.2559635612229,
+          "top": 84.91558455200726,
+          "bottom": 698.7546131922813,
+          "plates": {
+            "left": 659.7703928383045,
+            "right": 1198.2559635612229,
+            "top": 85.18635297701192,
+            "bottom": 698.7546131922813
+          },
+          "width": 1440,
+          "height": 826
+        }
+      }
+    },
+    "frames": {
+      "frames": 205,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "longAnimationFrames": []
+    },
+    "resident": [
+      {
+        "geometries": 59,
+        "textures": 7
+      },
+      {
+        "geometries": 59,
+        "textures": 7
+      },
+      {
+        "geometries": 59,
+        "textures": 7
+      }
+    ],
+    "model": {
+      "detail": "full",
+      "layers": [
+        {
+          "id": "interface",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "browser",
+              "height": 0.212,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "dashboard",
+              "height": 0.217,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.154
+            },
+            {
+              "kind": "checkout",
+              "height": 0.203,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.197
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "mobile",
+              "height": 0.217,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "integrations",
+          "findings": 2,
+          "components": [
+            {
+              "kind": "gateway",
+              "height": 0.218,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "payments",
+              "height": 0.09,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "queue",
+              "height": 0.371,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "webhook",
+              "height": 0.309,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "exchange",
+              "height": 0.184,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "connector",
+              "height": 0.28,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "access",
+          "findings": 0,
+          "components": [
+            {
+              "kind": "boundary",
+              "height": 0.076,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.755
+            },
+            {
+              "kind": "auth",
+              "height": 0.166,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "vault",
+              "height": 0.216,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "gate",
+              "height": 0.27,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "permissions",
+              "height": 0.104,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "data",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "replica",
+              "height": 0.228,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "database",
+              "height": 0.329,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.16
+            },
+            {
+              "kind": "recovery",
+              "height": 0.228,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.169
+            },
+            {
+              "kind": "backup",
+              "height": 0.34,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "pipeline",
+              "height": 0.02,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "build",
+              "height": 0.152,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "test",
+              "height": 0.2,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "release",
+              "height": 0.236,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "servers",
+              "height": 0.31,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "monitor",
+              "height": 0.247,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "deployRail",
+              "height": 0.05,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.44
+            },
+            {
+              "kind": "bridge",
+              "height": 0.053,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": false,
+              "onAxis": true,
+              "axisClearance": 0.055
+            }
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  "narrow": {
+    "load": {
+      "importMs": 34,
+      "buildMs": 72,
+      "compileMs": 23,
+      "firstFrameMs": 155,
+      "scriptKB": 158
+    },
+    "chapters": {
+      "0": {
+        "calls": 52,
+        "triangles": 26580,
+        "geometries": 44,
+        "textures": 5,
+        "programs": 15,
+        "bounds": {
+          "left": 49.79663989429364,
+          "right": 291.2201176255347,
+          "top": 75.07774245955201,
+          "bottom": 278.5385240941513,
+          "plates": {
+            "left": 49.840925828275665,
+            "right": 291.2201176255347,
+            "top": 75.07774245955201,
+            "bottom": 278.5385240941513
+          },
+          "width": 390,
+          "height": 779
+        }
+      },
+      "1": {
+        "calls": 55,
+        "triangles": 26702,
+        "geometries": 48,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 57.01678488861776,
+          "right": 276.1106841315136,
+          "top": 57.85890652940029,
+          "bottom": 297.23787018286185,
+          "plates": {
+            "left": 57.01678488861776,
+            "right": 276.1106841315136,
+            "top": 67.32829142222158,
+            "bottom": 297.23787018286185
+          },
+          "width": 390,
+          "height": 779
+        }
+      },
+      "4": {
+        "calls": 65,
+        "triangles": 27504,
+        "geometries": 58,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 90.00215812167013,
+          "right": 252.23419648917158,
+          "top": 64.93599883231926,
+          "bottom": 290.74430232182453,
+          "plates": {
+            "left": 90.20217401494787,
+            "right": 252.1220965208187,
+            "top": 71.04747608304879,
+            "bottom": 290.74430232182453
+          },
+          "width": 390,
+          "height": 779
+        }
+      },
+      "5": {
+        "calls": 66,
+        "triangles": 28038,
+        "geometries": 59,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 64.15491404611592,
+          "right": 270.70479656463243,
+          "top": 81.85497116226831,
+          "bottom": 267.74161706827175,
+          "plates": {
+            "left": 64.15491404611592,
+            "right": 270.70479656463243,
+            "top": 81.89907921415086,
+            "bottom": 267.74161706827175
+          },
+          "width": 390,
+          "height": 779
+        }
+      },
+      "2.5": {
+        "calls": 69,
+        "triangles": 27324,
+        "geometries": 58,
+        "textures": 7,
+        "programs": 15,
+        "bounds": {
+          "left": 60.9473972949926,
+          "right": 271.97934815821276,
+          "top": 57.85152720029539,
+          "bottom": 303.49082338100544,
+          "plates": {
+            "left": 60.9473972949926,
+            "right": 271.97934815821276,
+            "top": 57.89463283978619,
+            "bottom": 303.49082338100544
+          },
+          "width": 390,
+          "height": 779
+        }
+      }
+    },
+    "frames": {
+      "frames": 144,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "longAnimationFrames": []
+    },
+    "resident": [
+      {
+        "geometries": 59,
+        "textures": 7
+      },
+      {
+        "geometries": 59,
+        "textures": 7
+      },
+      {
+        "geometries": 59,
+        "textures": 7
+      }
+    ],
+    "model": {
+      "detail": "lite",
+      "layers": [
+        {
+          "id": "interface",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "browser",
+              "height": 0.212,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "dashboard",
+              "height": 0.216,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.154
+            },
+            {
+              "kind": "checkout",
+              "height": 0.202,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.197
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "controls",
+              "height": 0.048,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "mobile",
+              "height": 0.216,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "integrations",
+          "findings": 2,
+          "components": [
+            {
+              "kind": "gateway",
+              "height": 0.218,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "payments",
+              "height": 0.09,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "queue",
+              "height": 0.371,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "webhook",
+              "height": 0.309,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "exchange",
+              "height": 0.184,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "connector",
+              "height": 0.28,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "access",
+          "findings": 0,
+          "components": [
+            {
+              "kind": "boundary",
+              "height": 0.076,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.755
+            },
+            {
+              "kind": "auth",
+              "height": 0.166,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "vault",
+              "height": 0.216,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "gate",
+              "height": 0.27,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "permissions",
+              "height": 0.104,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "data",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "replica",
+              "height": 0.228,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "database",
+              "height": 0.329,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.16
+            },
+            {
+              "kind": "recovery",
+              "height": 0.228,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.169
+            },
+            {
+              "kind": "backup",
+              "height": 0.338,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "findings": 1,
+          "components": [
+            {
+              "kind": "pipeline",
+              "height": 0.02,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "build",
+              "height": 0.152,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "test",
+              "height": 0.2,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "release",
+              "height": 0.236,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "servers",
+              "height": 0.31,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "monitor",
+              "height": 0.247,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 9
+            },
+            {
+              "kind": "deployRail",
+              "height": 0.05,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": true,
+              "onAxis": false,
+              "axisClearance": 0.44
+            },
+            {
+              "kind": "bridge",
+              "height": 0.053,
+              "inPlate": true,
+              "clearOfColumns": true,
+              "clearOfAxis": false,
+              "onAxis": true,
+              "axisClearance": 0.058
+            }
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  "baseline": {
+    "measuredAt": "2026-12-05T14:35:59.588Z",
+    "wide": {
+      "load": {
+        "importMs": 30,
+        "buildMs": 30,
+        "compileMs": 142,
+        "firstFrameMs": 252,
+        "scriptKB": 143
+      },
+      "chapters": {
+        "0": {
+          "calls": 18,
+          "triangles": 12112,
+          "geometries": 10,
+          "textures": 2,
+          "programs": 14
+        },
+        "1": {
+          "calls": 21,
+          "triangles": 12234,
+          "geometries": 14,
+          "textures": 4,
+          "programs": 14
+        },
+        "4": {
+          "calls": 22,
+          "triangles": 12414,
+          "geometries": 15,
+          "textures": 4,
+          "programs": 14
+        },
+        "5": {
+          "calls": 23,
+          "triangles": 12948,
+          "geometries": 16,
+          "textures": 4,
+          "programs": 14
+        },
+        "2.5": {
+          "calls": 26,
+          "triangles": 12234,
+          "geometries": 15,
+          "textures": 4,
+          "programs": 14
+        }
+      },
+      "frames": {
+        "frames": 183,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "over33": 0,
+        "longAnimationFrames": []
+      },
+      "resident": [
+        {
+          "geometries": 16,
+          "textures": 4
+        },
+        {
+          "geometries": 10,
+          "textures": 2
+        },
+        {
+          "geometries": 10,
+          "textures": 2
+        }
+      ],
+      "model": null,
+      "errors": []
+    },
+    "narrow": {
+      "load": {
+        "importMs": 29,
+        "buildMs": 23,
+        "compileMs": 23,
+        "firstFrameMs": 78,
+        "scriptKB": 143
+      },
+      "chapters": {
+        "0": {
+          "calls": 18,
+          "triangles": 12112,
+          "geometries": 10,
+          "textures": 2,
+          "programs": 14
+        },
+        "1": {
+          "calls": 21,
+          "triangles": 12234,
+          "geometries": 14,
+          "textures": 4,
+          "programs": 14
+        },
+        "4": {
+          "calls": 22,
+          "triangles": 12414,
+          "geometries": 15,
+          "textures": 4,
+          "programs": 14
+        },
+        "5": {
+          "calls": 23,
+          "triangles": 12948,
+          "geometries": 16,
+          "textures": 4,
+          "programs": 14
+        },
+        "2.5": {
+          "calls": 26,
+          "triangles": 12234,
+          "geometries": 15,
+          "textures": 4,
+          "programs": 14
+        }
+      },
+      "frames": {
+        "frames": 143,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "over33": 0,
+        "longAnimationFrames": []
+      },
+      "resident": [
+        {
+          "geometries": 16,
+          "textures": 4
+        },
+        {
+          "geometries": 10,
+          "textures": 2
+        },
+        {
+          "geometries": 10,
+          "textures": 2
+        }
+      ],
+      "model": null,
+      "errors": []
+    }
+  }
+}

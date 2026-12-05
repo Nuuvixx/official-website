@@ -1,7 +1,7 @@
 // Mission E7.1: System Core presentation and the closing scene, verified without screenshots.
 // - The closing light layers stay registered to the painted portal at every width (cover-crop maths).
 // - The artwork for those layers is requested only once the section is reached.
-// - Light travels up the painted road to the landing and around the rim, is fully
+// - The ring waits for the signal to land, then light runs round the rim and the ring warms; it is fully
 //   settled before the pin releases, and replays identically in reverse.
 // - Crossing into the footer: frame timing and long animation frames on a weak-device profile
 //   (no GPU, 4x CPU throttle), and nothing left animating once the footer is reached.
@@ -30,14 +30,14 @@ const atProgress = async (page, fraction) => {
   return page.evaluate(selector => {
     const section = document.querySelector(selector);
     const opacity = el => +Number(getComputedStyle(el).opacity).toFixed(3);
-    const draw = name => 1 - parseFloat(getComputedStyle(section.querySelector(`[data-portal-${name}]`)).strokeDashoffset.replace(/^calc\(/, ""));
+    const draw = name => { const g = section.querySelector(`[data-piece='${name}']`); return g.hasAttribute("data-drawn") ? +(1 - parseFloat(getComputedStyle(g.children[1]).strokeDashoffset)).toFixed(4) : 0; };
     const stage = section.firstElementChild.getBoundingClientRect();
     return {
       p: Number(getComputedStyle(section).getPropertyValue("--p")),
       state: section.dataset.state,
-      road: draw("road"),
-      feed: draw("feed"),
-      rim: draw("rim"),
+      approach: draw("sky"),
+      rim: draw("rim-left"),
+      glow: Number(getComputedStyle(section.querySelector("[data-closing-gate]")).getPropertyValue("--glow")),
       reflection: opacity(section.querySelector("[data-portal-reflection]")),
       plate: getComputedStyle(section.querySelector("[data-closing-scene] > div")).transform,
       pinned: Math.abs(stage.top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height"))) < 2,
@@ -70,9 +70,10 @@ try {
       const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
       const [ox, oy] = getComputedStyle(img).objectPosition.split(" ").map(v => parseFloat(v) / 100);
       const art = { left: box.left + (box.width - w) * ox, top: box.top + (box.height - h) * oy, width: w, height: h };
-      const rim = section.querySelector("[data-portal-rim]");
+      const rim = section.querySelector("[data-piece='rim-left'] path:last-child");
       const from = rim.getPointAtLength(0).matrixTransform(rim.getScreenCTM());
-      const foot = { x: art.left + art.width * 826 / 1536, y: art.top + art.height * 662 / 1024 };
+      // The ring's apex, measured from the artwork's pixels: where the signal lands.
+      const foot = { x: art.left + art.width * 894 / 1536, y: art.top + art.height * 487 / 1024 };
       return {
         gateError: Math.max(Math.abs(gate.left - art.left), Math.abs(gate.top - art.top), Math.abs(gate.width - art.width), Math.abs(gate.height - art.height)),
         ringOffset: Math.hypot(from.x - foot.x, from.y - foot.y),
@@ -96,20 +97,21 @@ try {
     const fractions = [.10, .60, .70, .79, .86, .92, .97];
     const forward = [];
     for (const f of fractions) forward.push(await atProgress(page, f));
-    assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "igniting", "lit", "settled", "settled"]);
-    assert.ok(forward[1].road > 0 && forward[1].road < 1 && forward[1].feed === 0 && forward[1].rim === 0);
-    assert.ok(forward[2].road === 1 && forward[2].feed > 0 && forward[2].feed < 1 && forward[2].rim === 0);
-    assert.ok(forward[3].feed === 1 && forward[3].rim > 0 && forward[4].reflection > forward[3].reflection);
-    assert.equal(forward[5].rim, 1);
+    assert.deepEqual(forward.map(s => s.state), ["emerging", "arriving", "igniting", "lit", "lit", "settled", "settled"]);
+    assert.ok(forward[0].approach === 0 && forward[0].rim === 0, "nothing is lit before the signal arrives");
+    assert.ok(forward[1].approach > 0 && forward[1].approach < 1 && forward[1].rim === 0 && forward[1].glow === 0, "the ring waits for the signal");
+    assert.ok(forward[2].approach === 1 && forward[2].rim > 0 && forward[2].rim < 1, "light runs round the rim once the signal lands");
+    assert.ok(forward[3].rim === 1 && forward[3].glow > 0 && forward[4].reflection > forward[3].reflection, "the ring and the ground warm after the rim is lit");
+    assert.ok(forward[5].rim === 1 && forward[5].glow === 1);
     assert.equal(forward[5].plate, forward[6].plate, "the camera is still once settled");
     assert.ok(forward[5].pinned, "still pinned when settled");
     const reverse = [];
     for (const f of [...fractions].reverse()) reverse.push(await atProgress(page, f));
     reverse.reverse();
-    const signature = s => [s.state, s.road, s.feed, s.rim, s.reflection, s.plate];
+    const signature = s => [s.state, s.approach, s.rim, s.glow, s.reflection, s.plate];
     assert.deepEqual(reverse.map(signature), forward.map(signature), "reverse scrolling replays the same physical ignition states");
     report.choreography = forward;
-    console.log(`Closing: road → landing → rim → reflection, settled at p=${forward[5].p} while pinned, identical in reverse`);
+    console.log(`Closing: approach → landing → rim → warmth, settled at p=${forward[5].p} while pinned, identical in reverse`);
     await page.close();
   }
 

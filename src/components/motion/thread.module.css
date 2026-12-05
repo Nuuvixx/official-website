@@ -1,24 +1,68 @@
-.run {
-  --signal: 0;
-  --signal-color: #f6ab76;
+/*
+ * The signal's one visual treatment, shared by every layer that draws it (page overlay, System Core
+ * stage, landscape): a warm amber-gold core with a restrained halo, constant on-screen thickness
+ * (non-scaling strokes) and a bright leading point. Drawing progress is a stroke-dashoffset on
+ * pathLength="1" paths, written by the shared timeline; nothing here animates on its own.
+ */
+
+.overlay {
   position: absolute;
-  inset: 0 auto auto 0;
+  inset: 0 0 auto;
+  z-index: 3;
   width: 100%;
+  overflow: visible;
   pointer-events: none;
-  overflow: hidden;
-  z-index: -1;
-  fill: none;
-  stroke: var(--signal-color);
 }
-.run[data-signal-run="studio"] { mask-image: linear-gradient(transparent, black 6rem); }
-.run[data-signal-run="labs"] { --signal-color: #c5b1e9; }
-.run[data-signal-run="workbench"] { mask-image: linear-gradient(black, black 75%, transparent); }
-.run path { vector-effect: non-scaling-stroke; }
-.run path[data-signal-guide] { stroke-width: 1; opacity: .14; }
-.run path[data-signal-trace] { stroke-width: 1.4; opacity: .58; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--signal)); }
-.run path[data-signal-tip] { stroke-width: 2.2; stroke-dasharray: .045 2; stroke-dashoffset: calc(.045 - var(--signal)); opacity: .92; }
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.halo,
+.core {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+/* Undrawn pieces are removed rather than drawn at zero length, which would leave a round-cap dot. */
+.piece:not([data-drawn]) { visibility: hidden; }
+
+.halo {
+  stroke: #ff9d55;
+  stroke-width: 7;
+  stroke-opacity: .2;
+}
+
+.core {
+  stroke: #ffc47e;
+  stroke-width: 2;
+}
+
+.head { opacity: 0; }
+.head[data-on] { opacity: 1; }
+.headHalo { fill: url(#signal-head-glow); }
+.headCore { fill: #fff3dc; }
+
+/* The tower's beacon: always present as a small lamp, brighter once the signal has left it. */
+.beacon { fill: #ffd9a3; opacity: .8; transition: opacity var(--dur-slow) ease; }
+.beacon[data-on] { opacity: 1; }
+.beaconHalo { fill: url(#signal-head-glow); opacity: .45; transition: opacity var(--dur-slow) ease; }
+.beaconHalo[data-on] { opacity: .9; }
+
+@media (max-width: 730px) {
+  .core { stroke-width: 1.75; }
+  .halo { stroke-width: 6; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .run path[data-signal-tip] { display: none; }
-  .run path[data-signal-trace] { opacity: .33; }
+  .beacon, .beaconHalo { transition: none; }
 }

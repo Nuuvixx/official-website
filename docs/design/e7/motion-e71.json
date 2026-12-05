@@ -3,170 +3,100 @@
     {
       "width": 390,
       "gateError": 0.005125000000020918,
-      "ringOffset": 0.01744735384668486,
+      "ringOffset": 0.005125000000020918,
       "portalInView": true,
-      "background": true
+      "loaded": true
     },
     {
       "width": 768,
       "gateError": 0,
-      "ringOffset": 0.018879759333720818,
+      "ringOffset": 0,
       "portalInView": true,
-      "background": true
+      "loaded": true
     },
     {
       "width": 1440,
       "gateError": 0.009374999999977263,
-      "ringOffset": 0.008838834764864,
+      "ringOffset": 0.009374999999977263,
       "portalInView": true,
-      "background": true
+      "loaded": true
     },
     {
       "width": 1920,
       "gateError": 0.0031249999999545253,
-      "ringOffset": 0.011899645477888472,
+      "ringOffset": 0.0031249999999545253,
       "portalInView": true,
-      "background": true
+      "loaded": true
     }
   ],
   "choreography": [
     {
       "p": 0.0997,
       "state": "emerging",
-      "arcs": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "paths": [
-        0,
-        0,
-        0
-      ],
-      "aperture": 0,
+      "approach": 0,
+      "rim": 0,
+      "glow": 0,
+      "reflection": 0,
       "plate": "matrix(1.04001, 0, 0, 1.04001, 0, 14.69)",
       "pinned": false
     },
     {
-      "p": 0.4501,
-      "state": "igniting",
-      "arcs": [
-        0.428,
-        0.044,
-        0,
-        0,
-        0,
-        0
-      ],
-      "paths": [
-        0,
-        0,
-        0
-      ],
-      "aperture": 0,
-      "plate": "matrix(1.0225, 0, 0, 1.0225, 0, 8.25816)",
-      "pinned": false
-    },
-    {
-      "p": 0.5501,
-      "state": "igniting",
-      "arcs": [
-        0.95,
-        0.899,
-        0.514,
-        0.129,
-        0,
-        0
-      ],
-      "paths": [
-        0,
-        0,
-        0
-      ],
-      "aperture": 0,
-      "plate": "matrix(1.0175, 0, 0, 1.0175, 0, 6.42261)",
+      "p": 0.5997,
+      "state": "arriving",
+      "approach": 0.8958,
+      "rim": 0,
+      "glow": 0,
+      "reflection": 0,
+      "plate": "matrix(1.01502, 0, 0, 1.01502, 0, 5.51217)",
       "pinned": false
     },
     {
       "p": 0.6997,
-      "state": "lit",
-      "arcs": [
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.639
-      ],
-      "paths": [
-        0,
-        0,
-        0
-      ],
-      "aperture": 0.399,
+      "state": "igniting",
+      "approach": 1,
+      "rim": 0.4977,
+      "glow": 0,
+      "reflection": 0,
       "plate": "matrix(1.01002, 0, 0, 1.01002, 0, 3.67662)",
       "pinned": true
     },
     {
-      "p": 0.7997,
+      "p": 0.7901,
       "state": "lit",
-      "arcs": [
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95
-      ],
-      "paths": [
-        0.847,
-        0.422,
-        0
-      ],
-      "aperture": 0.799,
-      "plate": "matrix(1.00502, 0, 0, 1.00502, 0, 1.84106)",
+      "approach": 1,
+      "rim": 1,
+      "glow": 0.5631,
+      "reflection": 0.45,
+      "plate": "matrix(1.00549, 0, 0, 1.00549, 0, 2.01728)",
+      "pinned": true
+    },
+    {
+      "p": 0.8597,
+      "state": "lit",
+      "approach": 1,
+      "rim": 1,
+      "glow": 0.9983,
+      "reflection": 0.799,
+      "plate": "matrix(1.00201, 0, 0, 1.00201, 0, 0.739729)",
       "pinned": true
     },
     {
       "p": 0.9197,
       "state": "settled",
-      "arcs": [
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95
-      ],
-      "paths": [
-        0.85,
-        0.85,
-        0.85
-      ],
-      "aperture": 0.8,
+      "approach": 1,
+      "rim": 1,
+      "glow": 1,
+      "reflection": 0.8,
       "plate": "matrix(1, 0, 0, 1, 0, 0)",
       "pinned": true
     },
     {
       "p": 0.9701,
       "state": "settled",
-      "arcs": [
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95,
-        0.95
-      ],
-      "paths": [
-        0.85,
-        0.85,
-        0.85
-      ],
-      "aperture": 0.8,
+      "approach": 1,
+      "rim": 1,
+      "glow": 1,
+      "reflection": 0.8,
       "plate": "matrix(1, 0, 0, 1, 0, 0)",
       "pinned": true
     }
@@ -178,14 +108,14 @@
       "meter": 0
     },
     "focusedWidth": 438.4375,
-    "caption": true
+    "caption": 1
   },
   "footerBoundary": {
-    "frames": 263,
+    "frames": 284,
     "p50": 17,
-    "p95": 33,
-    "p99": 33,
-    "over33": 23,
+    "p95": 17,
+    "p99": 17,
+    "over33": 0,
     "longAnimationFrames": [],
     "atFooter": true,
     "running": []

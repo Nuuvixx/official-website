@@ -1,36 +1,64 @@
+import { SignalHead, SignalPiece } from "@/components/motion/signal-parts";
+import signal from "@/components/motion/thread.module.css";
 import styles from "./page.module.css";
 
-export function HeroSignal() {
-  return (
-    <div className={styles.heroArtwork} aria-hidden="true">
-      <svg className={styles.heroSignalWide} viewBox="0 0 1536 1024" focusable="false">
-        <path className={styles.antennaRoute} pathLength="1" d="M874 489 L874 597 Q859 610 836 614 L809 633 L799 691 Q777 732 720 740 L515 769 Q439 781 402 804" />
-        <circle className={styles.antennaBeacon} data-signal-origin cx="874" cy="489" r="3.5" />
-      </svg>
-      <svg className={styles.heroSignalNarrow} viewBox="0 0 640 784" focusable="false">
-        <path className={styles.antennaRoute} pathLength="1" d="M133 374 L132 461 Q122 469 105 469 L86 481 L74 526 Q55 548 22 554 L0 557" />
-        <circle className={styles.antennaBeacon} data-signal-origin cx="133" cy="374" r="3" />
-      </svg>
-    </div>
-  );
-}
+/*
+ * The painted ring in horizon-wide.webp (1536 × 1024), fitted to the dark band of the structure:
+ * an ellipse centred at (894, 612), radii 115 × 125, standing on the ground at y = 660. Everything
+ * below is in artwork pixels inside a box registered to the image's object-fit: cover crop, so it
+ * stays on the structure at every viewport size and moves with the landscape camera.
+ */
+const RIM_LEFT = "M894 487 A115 125 0 0 0 788 660";
+const RIM_RIGHT = "M894 487 A115 125 0 0 1 1000 660";
+const RING = "M788 660 A115 125 0 0 1 894 487 A115 125 0 0 1 1000 660";
 
+/**
+ * The landing: once the signal touches the apex, light runs down both sides of the actual rim (--rim),
+ * then the ring and the ground beneath it warm (--glow). Both are written by the page's signal
+ * timeline (motion/Thread.tsx) from the moment the signal lands.
+ */
 export function PortalSignal() {
   return (
     <svg className={styles.gate} data-closing-gate viewBox="0 0 1536 1024" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="portal-reflection">
-          <stop stopColor="#ffbb80" stopOpacity=".55" />
-          <stop offset=".52" stopColor="#ff996a" stopOpacity=".22" />
+          <stop stopColor="#ffbb80" stopOpacity=".5" />
+          <stop offset=".55" stopColor="#ff996a" stopOpacity=".18" />
           <stop offset="1" stopColor="#ff996a" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse className={styles.horizonLight} cx="899" cy="648" rx="210" ry="76" fill="url(#portal-reflection)" data-portal-reflection />
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path data-portal-road className={styles.portalRoad} pathLength="1" d="M903 759 C934 748 991 733 987 724 S924 716 913 708 S963 689 943 683 S900 676 899 650" />
-        <path data-portal-feed className={styles.portalFeed} pathLength="1" d="M899 650 Q864 665 826 662 M899 650 Q934 665 969 662" />
-        <path data-portal-rim className={styles.portalRim} pathLength="1" d="M826 662 C803 639 793 600 808 565 C824 527 859 502 899 502 C936 502 972 524 987 562 C1001 598 994 637 969 662" />
-      </g>
+      <ellipse className={styles.horizonLight} cx="894" cy="684" rx="190" ry="40" fill="url(#portal-reflection)" data-portal-reflection />
+      <path className={styles.ringBand} d={RING} data-portal-glow />
+      <path className={styles.ringLine} d={RING} />
+      <SignalPiece name="rim-left" d={RIM_LEFT} drawn />
+      <SignalPiece name="rim-right" d={RIM_RIGHT} drawn />
+      <SignalHead name="rim-left" />
+      <SignalHead name="rim-right" />
+    </svg>
+  );
+}
+
+/**
+ * The signal's origin: the tower in the hero artwork. Drawn inside the hero, above the artwork and its
+ * shading but beneath the copy (on phones the tower stands behind the paragraph), in hero pixels.
+ */
+export function HeroSignal() {
+  return (
+    <svg className={styles.heroSignal} data-signal-hero aria-hidden="true" focusable="false">
+      <SignalPiece name="hero" />
+      <circle className={signal.beaconHalo} data-beacon r={12} />
+      <circle className={signal.beacon} data-beacon data-signal-origin r={3.2} />
+      <SignalHead />
+    </svg>
+  );
+}
+
+/** The approach through the sky, in stage pixels (outside the camera plate, so it is not scaled). */
+export function SkySignal() {
+  return (
+    <svg className={signal.layer} data-signal-sky aria-hidden="true" focusable="false">
+      <SignalPiece name="sky" />
+      <SignalHead />
     </svg>
   );
 }

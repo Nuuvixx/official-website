@@ -112,6 +112,29 @@ export function coreState(f: number): CoreState {
   };
 }
 
+/**
+ * The homepage signal's route through the model runs along the model's own conduits (see the engine's
+ * route points). Four phases, each tied to the chapter it illustrates:
+ * 1. Assess: in through the Interface port, down conduit column A with the assessment scan, until it
+ *    reaches the broken conduit under Data and waits there (the finding).
+ * 2. Repair: rides the conduit as it reconnects, through Delivery to the platform and across it.
+ * 3. Verify: climbs conduit column B with the verification scan, back to the Interface port.
+ * 4. Hand over: straight down the reassembled stack and out through the release ring.
+ * [first route point, last route point, start f, end f]. Monotone in `f`, so reverse scrolling retraces it.
+ */
+export const SIGNAL_PHASES = [[0, 10, 0, .95], [10, 14, 2.72, 3.08], [14, 25, 3.08, 3.9], [25, 27, 4.08, 4.7]] as const;
+export const SIGNAL_ROUTE_END = 27;
+/** Chapter position at which the signal has left the model through the release ring. */
+export const SIGNAL_EXIT_F = 4.7;
+
+/** Active phase and its eased progress for chapter position f. */
+export function signalPhase(f: number) {
+  let phase = 0;
+  for (let i = 0; i < SIGNAL_PHASES.length; i++) if (f >= SIGNAL_PHASES[i][2]) phase = i;
+  const [, , a, b] = SIGNAL_PHASES[phase];
+  return { phase, u: seg(f, a, b) };
+}
+
 /** Status text for a layer label; returns null when the label should be hidden. */
 export function layerStatus(state: CoreState, layer: number) {
   if (state.explode < .45) return null;

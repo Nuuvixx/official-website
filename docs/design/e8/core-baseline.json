@@ -1,0 +1,143 @@
+{
+  "measuredAt": "2026-12-05T14:35:59.588Z",
+  "wide": {
+    "load": {
+      "importMs": 30,
+      "buildMs": 30,
+      "compileMs": 142,
+      "firstFrameMs": 252,
+      "scriptKB": 143
+    },
+    "chapters": {
+      "0": {
+        "calls": 18,
+        "triangles": 12112,
+        "geometries": 10,
+        "textures": 2,
+        "programs": 14
+      },
+      "1": {
+        "calls": 21,
+        "triangles": 12234,
+        "geometries": 14,
+        "textures": 4,
+        "programs": 14
+      },
+      "4": {
+        "calls": 22,
+        "triangles": 12414,
+        "geometries": 15,
+        "textures": 4,
+        "programs": 14
+      },
+      "5": {
+        "calls": 23,
+        "triangles": 12948,
+        "geometries": 16,
+        "textures": 4,
+        "programs": 14
+      },
+      "2.5": {
+        "calls": 26,
+        "triangles": 12234,
+        "geometries": 15,
+        "textures": 4,
+        "programs": 14
+      }
+    },
+    "frames": {
+      "frames": 183,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "longAnimationFrames": []
+    },
+    "resident": [
+      {
+        "geometries": 16,
+        "textures": 4
+      },
+      {
+        "geometries": 10,
+        "textures": 2
+      },
+      {
+        "geometries": 10,
+        "textures": 2
+      }
+    ],
+    "model": null,
+    "errors": []
+  },
+  "narrow": {
+    "load": {
+      "importMs": 29,
+      "buildMs": 23,
+      "compileMs": 23,
+      "firstFrameMs": 78,
+      "scriptKB": 143
+    },
+    "chapters": {
+      "0": {
+        "calls": 18,
+        "triangles": 12112,
+        "geometries": 10,
+        "textures": 2,
+        "programs": 14
+      },
+      "1": {
+        "calls": 21,
+        "triangles": 12234,
+        "geometries": 14,
+        "textures": 4,
+        "programs": 14
+      },
+      "4": {
+        "calls": 22,
+        "triangles": 12414,
+        "geometries": 15,
+        "textures": 4,
+        "programs": 14
+      },
+      "5": {
+        "calls": 23,
+        "triangles": 12948,
+        "geometries": 16,
+        "textures": 4,
+        "programs": 14
+      },
+      "2.5": {
+        "calls": 26,
+        "triangles": 12234,
+        "geometries": 15,
+        "textures": 4,
+        "programs": 14
+      }
+    },
+    "frames": {
+      "frames": 143,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "longAnimationFrames": []
+    },
+    "resident": [
+      {
+        "geometries": 16,
+        "textures": 4
+      },
+      {
+        "geometries": 10,
+        "textures": 2
+      },
+      {
+        "geometries": 10,
+        "textures": 2
+      }
+    ],
+    "model": null,
+    "errors": []
+  }
+}

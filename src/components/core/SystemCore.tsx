@@ -3,10 +3,19 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
-import type { CoreEngine } from "./core-engine";
+import type { CoreEngine, CoreFrame, ScreenPoint } from "./core-engine";
 import { kick as kickClock, smoothScrollActive, subscribe, type Frame } from "@/components/motion/conductor";
-import { CHAPTERS, LAYERS, chapterPosition, coreState, layerStatus } from "./core-timeline";
+import { coreEntryScroll, coreExitScroll, windowProgress } from "@/components/motion/signal";
+import { drawPiece, placeHead, shapePiece, SignalHead, SignalPiece } from "@/components/motion/signal-parts";
+import signalStyles from "@/components/motion/thread.module.css";
+import { CHAPTERS, LAYERS, SIGNAL_EXIT_F, SIGNAL_ROUTE_END, chapterPosition, coreState, layerStatus } from "./core-timeline";
 import styles from "./system-core.module.css";
+
+/** Where the signal meets the model when the scene is not rendered (stills): canvas fractions. */
+const FALLBACK_PORTS = {
+  wide: { entry: { x: .65, y: .08 }, exit: { x: .79, y: .77 } },
+  narrow: { entry: { x: .43, y: .05 }, exit: { x: .63, y: .42 } },
+};
 
 const COPY: Record<(typeof CHAPTERS)[number]["id"], { title: string; body: string; model: string }> = {
   gap: {
@@ -62,12 +71,20 @@ export default function SystemCore() {
     const railLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-core-rail] a")];
     const labels = [...root.querySelectorAll<HTMLElement>("[data-core-label]")];
     const labelStatus = labels.map(label => label.querySelector("span")!);
+    // The signal's stretch on the stage: from the top edge (where the page line arrives) to the point
+    // above the model where the scene's own line begins, and from the release ring to the bottom edge.
+    const signalLayer = root.querySelector<SVGSVGElement>("[data-core-signal-path]")!;
+    const pieceIn = signalLayer.querySelector<SVGGElement>("[data-piece='core-in']")!;
+    const pieceOut = signalLayer.querySelector<SVGGElement>("[data-piece='core-out']")!;
+    const signalHead = signalLayer.querySelector<SVGGElement>("[data-signal-head]")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const narrowQuery = window.matchMedia("(max-width: 730px)");
 
     let centres: number[] = [];
     let navHeight = 0;
+    let coreTop = 0, coreBottom = 0, stageWidth = 1, stageHeight = 1;
+    let lastSignal: CoreFrame["signal"] | null = null;
     let target = 0;
     let shown = 0;
     let pointerX = 0, pointerY = 0, pointerTX = 0, pointerTY = 0;
@@ -87,7 +104,47 @@ export default function SystemCore() {
         const rect = chapter.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
+      const box = root!.getBoundingClientRect();
+      coreTop = box.top + window.scrollY;
+      coreBottom = box.bottom + window.scrollY;
+      stageWidth = stage.clientWidth || 1;
+      stageHeight = stage.clientHeight || 1;
       dirty = true;
+    }
+
+    /** Inverse of chapterPosition: the scroll offset at which chapter position f is centred. */
+    function scrollForChapter(f: number, viewportHeight: number) {
+      if (centres.length < 2) return 0;
+      const i = Math.min(centres.length - 2, Math.max(0, Math.floor(f)));
+      const centre = centres[i] + (f - i) * (centres[i + 1] - centres[i]);
+      return centre - navHeight - (viewportHeight - navHeight) / 2;
+    }
+
+    function paintSignal(scrollY: number, viewportHeight: number) {
+      const ports = FALLBACK_PORTS[narrowQuery.matches ? "narrow" : "wide"];
+      const live = engine && lastSignal;
+      const entry: ScreenPoint = live ? lastSignal!.entry : { x: ports.entry.x * stageWidth, y: ports.entry.y * stageHeight };
+      const exit: ScreenPoint = live ? lastSignal!.exit : { x: ports.exit.x * stageWidth, y: ports.exit.y * stageHeight };
+      const inX = Number(root!.dataset.signalIn ?? ports.entry.x) * stageWidth;
+      const outX = Number(root!.dataset.signalOut ?? ports.exit.x) * stageWidth;
+      const n = (value: number) => value.toFixed(1);
+      shapePiece(pieceIn, `M${n(inX)} -2 C${n(inX)} ${n(entry.y * .55)} ${n(entry.x)} ${n(entry.y * .45)} ${n(entry.x)} ${n(entry.y)}`);
+      const bend = Math.min(70, Math.max(20, (stageHeight - exit.y) / 3));
+      shapePiece(pieceOut, `M${n(exit.x)} ${n(exit.y)} C${n(exit.x)} ${n(exit.y + bend)} ${n(outX)} ${n(exit.y + bend)} ${n(outX)} ${n(exit.y + bend * 2)} L${n(outX)} ${n(stageHeight + 2)}`);
+
+      // Same timeline as the page line (motion/signal.ts). The exit waits for the scene's own signal,
+      // which follows the eased chapter position, so the two never run ahead of each other.
+      const still = reduced.matches;
+      const into = still ? 1 : windowProgress(scrollY, coreEntryScroll(coreTop, viewportHeight), coreTop - navHeight);
+      const effective = shown < SIGNAL_EXIT_F ? Math.min(scrollY, scrollForChapter(shown, viewportHeight)) : scrollY;
+      const out = still ? 1 : windowProgress(effective, scrollForChapter(SIGNAL_EXIT_F, viewportHeight), coreExitScroll(coreBottom, viewportHeight));
+      drawPiece(pieceIn, into);
+      drawPiece(pieceOut, out);
+      const cursor = live ? lastSignal!.cursor : -1;
+      let carrier: [SVGGElement, number] | null = null;
+      if (!still && into > 0 && (into < 1 || cursor === 0)) carrier = [pieceIn, into];
+      else if (!still && (out > 0 ? out < 1 : cursor >= SIGNAL_ROUTE_END)) carrier = [pieceOut, out];
+      placeHead(signalHead, carrier?.[0], carrier ? carrier[1] : null);
     }
 
     function readTarget(scrollY = window.scrollY, height = window.innerHeight) {
@@ -112,11 +169,12 @@ export default function SystemCore() {
       });
     }
 
-    function paintLabels(frame: ReturnType<CoreEngine["update"]>) {
+    function paintLabels(frame: CoreFrame) {
+      lastSignal = frame.signal;
       const progress = frame.signal.progress.toFixed(3);
       if (root!.dataset.coreSignal !== progress) root!.dataset.coreSignal = progress;
-      const signalLayer = LAYERS[frame.signal.layer]?.id ?? "floor";
-      if (root!.dataset.signalLayer !== signalLayer) root!.dataset.signalLayer = signalLayer;
+      const layer = LAYERS[frame.signal.layer]?.id ?? "none";
+      if (root!.dataset.signalLayer !== layer) root!.dataset.signalLayer = layer;
       const narrow = narrowQuery.matches;
       const stageWidth = stage.clientWidth;
       frame.anchors.forEach((anchor, i) => {
@@ -164,9 +222,10 @@ export default function SystemCore() {
       if (!moving && !settleProgress) shown = target;
       paintDom(settleProgress ? Math.round(target) : shown);
       if (engine && (moving || dirty)) {
-        paintLabels(engine.update(shown, pointerX, pointerY));
+        paintLabels(engine.update(shown, pointerX, pointerY, settleProgress ? CHAPTERS.length - 1 : shown));
         dirty = false;
       }
+      paintSignal(scrollY, viewportHeight);
       if (!moving) last = 0;
       return moving;
     }
@@ -186,8 +245,12 @@ export default function SystemCore() {
     function fitEngine() {
       if (!engine) return;
       engine.resize(stage.clientWidth, stage.clientHeight, narrowQuery.matches ? "narrow" : "wide");
-      const output = engine.signalOutputX.toFixed(4);
-      if (root!.dataset.signalExit !== output) root!.dataset.signalExit = output;
+      // Publish where the signal meets the model, so the page line can arrive and leave there.
+      const { entry, exit } = engine.signalPorts;
+      const portIn = `${entry.x.toFixed(4)},${entry.y.toFixed(4)}`;
+      const portOut = `${exit.x.toFixed(4)},${exit.y.toFixed(4)}`;
+      if (root!.dataset.signalPortIn !== portIn) root!.dataset.signalPortIn = portIn;
+      if (root!.dataset.signalPortOut !== portOut) root!.dataset.signalPortOut = portOut;
     }
 
     function pointer(event: PointerEvent) {
@@ -213,6 +276,7 @@ export default function SystemCore() {
         const created = await createCoreEngine(canvas, {
           pixelRatio: Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75),
           antialias: (window.devicePixelRatio || 1) < 2,
+          detail: narrow ? "lite" : "full",
         });
         if (disposed) { created.dispose(); return; }
         engine = created;
@@ -220,7 +284,8 @@ export default function SystemCore() {
         dirty = true;
         readTarget();
         shown = reduced.matches ? Math.round(target) : target;
-        paintLabels(engine.update(shown));
+        paintLabels(engine.update(shown, 0, 0, reduced.matches ? CHAPTERS.length - 1 : shown));
+        paintSignal(window.scrollY, window.innerHeight);
         performance.mark("core:first-frame");
         dirty = false;
         root!.dataset.engine = "ready";
@@ -329,6 +394,15 @@ export default function SystemCore() {
       </div>
 
       {/* Chapter shortcuts remain available to keyboard and screen-reader users. */}
+      {/* The signal's stretch on the stage: above the scene, beneath the chapter copy that scrolls over it. */}
+      <div className={styles.signal}>
+        <svg className={signalStyles.layer} aria-hidden="true" focusable="false" data-core-signal-path>
+          <SignalPiece name="core-in" />
+          <SignalPiece name="core-out" />
+          <SignalHead />
+        </svg>
+      </div>
+
       <div className={styles.hud}>
         <nav className={styles.rail} aria-label="System walkthrough chapters" data-core-rail>
           <ol>

@@ -36,9 +36,10 @@ try {
       assert.match(await section.evaluate(element => getComputedStyle(element, "::before").backgroundImage), /radial-gradient/);
     }
     const scene = closing.locator("[data-closing-scene]");
-    // E7.1: the scene still fades in from the page above, now with a gradient layer instead of a mask
-    // (a full-stage mask had to be repainted on every scroll frame).
-    assert.match(await scene.evaluate(element => getComputedStyle(element.parentElement, "::before").backgroundImage), /^linear-gradient/);
+    // E7.1/E8.2: the scene fades in from the page above with a gradient layer, not a mask (a full-stage mask had
+    // to be repainted on every scroll frame). E8.2: that layer sits inside the scene, above the artwork, so it
+    // actually covers the image's top edge.
+    assert.match(await scene.evaluate(element => getComputedStyle(element.children[2]).backgroundImage), /^linear-gradient/);
     assert.equal(await scene.evaluate(element => getComputedStyle(element).maskImage), "none");
     assert.equal(await scene.evaluate(element => element.firstElementChild.getAnimations().length), 0);
     assert.equal(await hero.locator("picture").evaluate(element => getComputedStyle(element).transform), "none");
@@ -74,8 +75,9 @@ try {
     await new Promise(resolve => setTimeout(resolve, 400));
     const camera = element.firstElementChild;
     const matrix = new DOMMatrix(getComputedStyle(camera).transform);
-    // Illumination: total opacity of the registered gate light (ring arcs, aperture, path, horizon).
-    const dawn = [...element.querySelectorAll("[data-portal-road], [data-portal-rim], [data-portal-reflection]")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
+    // Illumination: the registered ring light (drawn rim) plus the warmth of the ring band and the ground.
+    const rims = [...element.querySelectorAll("[data-piece^='rim']")].reduce((sum, g) => sum + (g.hasAttribute("data-drawn") ? 1 - parseFloat(getComputedStyle(g.children[1]).strokeDashoffset) : 0), 0);
+    const dawn = rims + [...element.querySelectorAll("[data-portal-glow], [data-portal-reflection]")].reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0);
     const inquiry = section.querySelector('a[href="/studio/contact"]').getBoundingClientRect();
     return { scale: +matrix.a.toFixed(4), dawn: +dawn.toFixed(3), inquiryVisible: inquiry.top >= 0 && inquiry.bottom <= innerHeight };
   }, fraction);

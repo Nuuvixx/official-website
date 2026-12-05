@@ -1,0 +1,73 @@
+{
+  "heroExit": {
+    "frames": 128,
+    "p50": 17,
+    "p95": 83,
+    "p99": 117,
+    "over33": 34,
+    "over50": 14,
+    "longAnimationFrames": [
+      119,
+      298,
+      69,
+      160
+    ],
+    "running": [],
+    "atFooter": false
+  },
+  "coreEntry": {
+    "frames": 138,
+    "p50": 17,
+    "p95": 50,
+    "p99": 50,
+    "over33": 37,
+    "over50": 6,
+    "longAnimationFrames": [],
+    "running": [],
+    "atFooter": false
+  },
+  "coreExit": {
+    "frames": 187,
+    "p50": 17,
+    "p95": 50,
+    "p99": 50,
+    "over33": 17,
+    "over50": 2,
+    "longAnimationFrames": [],
+    "running": [],
+    "atFooter": false
+  },
+  "workbenchToLandscape": {
+    "frames": 205,
+    "p50": 17,
+    "p95": 17,
+    "p99": 17,
+    "over33": 0,
+    "over50": 0,
+    "longAnimationFrames": [],
+    "running": [],
+    "atFooter": true
+  },
+  "ringActivation": {
+    "frames": 204,
+    "p50": 17,
+    "p95": 17,
+    "p99": 17,
+    "over33": 0,
+    "over50": 0,
+    "longAnimationFrames": [],
+    "running": [],
+    "atFooter": true
+  },
+  "landscapeToFooter": {
+    "frames": 196,
+    "p50": 17,
+    "p95": 17,
+    "p99": 17,
+    "over33": 0,
+    "over50": 0,
+    "longAnimationFrames": [],
+    "running": [],
+    "atFooter": true
+  }
+}
