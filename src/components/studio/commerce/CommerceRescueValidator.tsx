@@ -478,7 +478,7 @@ export default function CommerceRescueValidator() {
                                     href={issue.specCitation}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style={{ color: "var(--brand-lavender)", display: "inline-flex", alignItems: "center", gap: "4px", minHeight: "32px", textDecoration: "none" }}
+                                    style={{ color: "var(--brand-warm-neutral)", display: "inline-flex", alignItems: "center", gap: "4px", minHeight: "32px", textDecoration: "none" }}
                                   >
                                     View Official Google Merchant Center Specification
                                     <ArrowSquareOut size={12} />

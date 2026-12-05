@@ -71,7 +71,7 @@
 
 .title {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 3.8vw, var(--font-size-5xl));
+  font-size: var(--fs-title);
   font-weight: 800;
   margin-bottom: var(--space-4);
   color: var(--color-volt);

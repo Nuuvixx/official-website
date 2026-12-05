@@ -2,17 +2,16 @@
 .page {
   --tone: var(--brand-signal);
   --tone-soft: #ffbe7314;
-  --tone-ink: #21140f;
   --service-light: var(--atmosphere-warm);
   width: var(--page-width);
   margin-inline: auto;
   padding-bottom: var(--section-space);
   color: var(--brand-text);
 }
-.page[data-tone="copper"] { --tone: #f0a07f; --tone-soft: #ed906d14; }
-.page[data-tone="lavender"] { --tone: var(--brand-lavender); --tone-soft: #c5b1e914; --tone-ink: #1c1526; --service-light: var(--atmosphere-labs); }
-.page[data-tone="ivory"] { --tone: #efdcc2; --tone-soft: #efdcc212; --tone-ink: #1d1813; }
-.page[data-tone="rose"] { --tone: #f0b0a4; --tone-soft: #f0b0a414; --tone-ink: #24130f; }
+.page[data-tone="copper"] { --tone: var(--brand-copper); --tone-soft: color-mix(in srgb, var(--brand-copper) 8%, transparent); }
+.page[data-tone="lavender"] { --tone: var(--brand-warm-neutral); --tone-soft: color-mix(in srgb, var(--brand-warm-neutral) 8%, transparent); --service-light: var(--atmosphere-labs); }
+.page[data-tone="ivory"] { --tone: var(--brand-text); --tone-soft: color-mix(in srgb, var(--brand-text) 8%, transparent); }
+.page[data-tone="rose"] { --tone: var(--brand-warm-neutral); --tone-soft: color-mix(in srgb, var(--brand-warm-neutral) 8%, transparent); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -71,23 +70,8 @@
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.35rem; }
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  min-height: var(--action-height);
-  padding: 0 1.15rem;
-  border-radius: var(--radius-control);
-  font-size: var(--fs-button);
-  font-weight: var(--weight-strong);
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
-}
-.primary { background: var(--tone); color: var(--tone-ink); }
-.primary:hover { background: var(--brand-text); }
-.secondary { border: 1px solid var(--action-line); background: var(--action-surface); color: var(--brand-text); }
-.secondary:hover { border-color: var(--tone); }
-.primary:active, .secondary:active { transform: translateY(1px); }
+.primary { composes: primary from "../../app/actions.module.css"; }
+.secondary { composes: secondary from "../../app/actions.module.css"; }
 
 .heroAside { display: grid; gap: .9rem; min-width: 0; }
 .flow {

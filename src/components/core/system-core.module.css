@@ -93,8 +93,8 @@
 .label span { font: 500 var(--fs-caption)/1.3 var(--font-body); color: #cbbfc4; }
 .label[data-state="finding"] span { color: #ffb184; }
 .label[data-state="finding"]::before { border-color: #ff9a62aa; }
-.label[data-state="verified"] span { color: var(--brand-lavender); }
-.label[data-state="verified"]::before { border-color: #c5b1e9aa; }
+.label[data-state="verified"] span { color: var(--brand-warm-neutral); }
+.label[data-state="verified"]::before { border-color: var(--brand-warm-neutral); }
 .core:not([data-engine="ready"]) .labels { display: none; }
 
 /* The signal's stage layer: pinned with the stage and unmasked (the stage's edge fade would dim the line
@@ -221,22 +221,8 @@
 .layerList b { display: inline-block; min-width: 7.5rem; color: #f4ece6; font-weight: var(--weight-strong); }
 
 .cardActions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
-.primary, .secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: .6rem;
-  min-height: var(--action-height);
-  padding: .58rem 1rem;
-  border: 1px solid var(--brand-signal);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-button);
-  font-weight: var(--weight-strong);
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
-}
-.primary { background: #ffbd73; color: #21140f; }
-.primary:hover { background: #ffd69f; }
-.secondary { background: #201b20bb; color: #faf2e9; border-color: #d7a280; }
-.secondary:hover { background: #402c26; border-color: #ffcf98; }
+.primary { composes: primary from "../../app/actions.module.css"; }
+.secondary { composes: secondary from "../../app/actions.module.css"; }
 .card a:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {

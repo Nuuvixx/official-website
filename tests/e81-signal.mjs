@@ -42,6 +42,7 @@ try {
   page.on("console", message => { if (message.type() === "error" && /content.security.policy/i.test(message.text())) errors.push(message.text()); });
   await page.goto(url);
   await page.locator("[data-hero-scene] img").evaluate(img => img.decode());
+  await page.waitForSelector("[data-signal][data-ready]", { state: "attached" });
   const before = await originAlignment(page);
   assert.ok(before.error < 1.5 && before.x > 0 && before.x < 1440);
   await page.mouse.move(1380, 660);

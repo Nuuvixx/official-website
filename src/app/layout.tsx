@@ -75,7 +75,7 @@ export default function RootLayout({
         <CommandPalette />
         <MotionRoot />
         <HashHistory />
-        <main id="main-content" tabIndex={-1} style={{ minHeight: "100vh", paddingTop: "var(--navigation-height)" }}>
+        <main id="main-content" tabIndex={-1}>
           {children}
         </main>
         <Footer />

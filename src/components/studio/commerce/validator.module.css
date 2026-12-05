@@ -452,7 +452,7 @@
 }
 
 .tagInfo {
-  background: var(--brand-verified, #c5b1e9);
+  background: var(--brand-verified, var(--brand-warm-neutral));
   color: var(--brand-ink, #101116);
 }
 

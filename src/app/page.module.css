@@ -7,7 +7,7 @@
 
 .home {
   --line-warm: color-mix(in srgb, var(--brand-signal) 26%, transparent);
-  --line-cool: color-mix(in srgb, var(--brand-lavender) 24%, transparent);
+  --line-muted: color-mix(in srgb, var(--brand-warm-neutral) 24%, transparent);
   /* Where the workbench section hands over to the landscape: between the page graphite (#141219)
      and the top of the painted sky (#2d2b30). */
   --closing-seam: #1e1c22;
@@ -57,39 +57,9 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .65rem;
-  min-height: var(--action-height);
-  padding: .6rem 1.15rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-button);
-  font-weight: var(--weight-strong);
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
-}
-
-.primary { background: var(--brand-signal); color: #21140f; }
-.primary:hover { background: #ffd69f; }
-.secondary { border-color: #ffffff2e; background: #16151cb3; color: var(--brand-text); }
-.secondary:hover { border-color: #ffcf98; }
-.primary:active, .secondary:active { transform: translateY(1px); }
-.primary svg, .secondary svg, .textLink svg { transition: transform var(--dur-base) var(--brand-ease); }
-.primary:hover svg, .secondary:hover svg, .textLink:hover svg { transform: translateX(3px); }
-
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 44px;
-  color: var(--brand-signal);
-  font-size: var(--fs-button);
-  font-weight: var(--weight-strong);
-}
-.textLink:hover { text-decoration: underline; text-underline-offset: .3em; }
+.primary { composes: primary from "./actions.module.css"; }
+.secondary { composes: secondary from "./actions.module.css"; }
+.textLink { composes: text from "./actions.module.css"; }
 
 /* ---------- Act I: hero ---------- */
 
@@ -99,7 +69,8 @@
   overflow: clip;
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: clamp(36rem, calc(100svh - var(--navigation-height)), 54rem);
+  min-height: clamp(41rem, 100svh, 59rem);
+  padding-top: var(--navigation-height);
 }
 
 .scene,
@@ -113,7 +84,7 @@
 }
 
 .scene { z-index: -2; overflow: hidden; }
-.scene { --hero-x: .55; --hero-y: .42; }
+.scene { --hero-x: 1; --hero-y: 0; }
 /* --hero-x/--hero-y are the artwork's crop focus; the signal's tower anchor uses the same numbers. */
 .scene img { object-fit: cover; object-position: calc(var(--hero-x) * 100%) calc(var(--hero-y) * 100%); }
 
@@ -180,9 +151,10 @@
 @media (prefers-reduced-motion: no-preference) {
   /* The robot sinks and dims as the walkthrough takes over; the pointer adds a little parallax. */
   .scene {
+    transform-origin: 100% 0;
     transform:
-      translate3d(calc(var(--pointer-x, 0) * -10px), calc(var(--p, 0) * 14% + var(--pointer-y, 0) * -6px), 0)
-      scale(calc(1.04 + var(--p, 0) * .06));
+      translate3d(calc(var(--p, 0) * var(--pointer-x, 0) * -7px), calc(var(--p, 0) * 12%), 0)
+      scale(calc(1 + var(--p, 0) * .04));
     opacity: calc(1 - var(--p, 0) * .6);
   }
 
@@ -196,11 +168,21 @@
   /* Phones stack the copy over the artwork and the tower stands behind the calls to action; the scene
      dims and scales without sinking, so the signal's exit beneath the buttons stays clear. */
   @media (max-width: 730px) {
-    .scene { transform: scale(calc(1.04 + var(--p, 0) * .06)); }
+    .scene { transform: scale(calc(1 + var(--p, 0) * .04)); }
   }
   /* A scroll hint has done its job once the visitor scrolls. */
   .hero[data-entered] .cue svg { animation: none; }
   @keyframes cue { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+}
+
+/* Keep the available helmet silhouette inside the hero even on short, wide displays. */
+@media (min-width: 1000px) and (min-aspect-ratio: 23 / 10) {
+  .hero { min-height: max(41rem, 40vw); }
+}
+
+@media (731px <= width < 1000px) {
+  .hero { min-height: clamp(41rem, 100svh, 47rem); }
+  .scene { --hero-x: .62; }
 }
 
 /* ---------- Acts IV and V: Studio and Labs ---------- */
@@ -233,6 +215,12 @@
   line-height: var(--lh-title);
   letter-spacing: var(--tracking-title);
   font-weight: 560;
+}
+
+.divisionIntro {
+  margin-top: .8rem;
+  max-width: 44ch;
+  color: var(--brand-muted);
 }
 
 .index {
@@ -326,12 +314,12 @@
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 55% at 72% 38%, #3e315d8c, transparent 72%),
-    radial-gradient(ellipse 45% 50% at 12% 70%, #2a22408a, transparent 70%);
+    radial-gradient(ellipse 60% 55% at 72% 38%, color-mix(in srgb, var(--atmosphere-labs) 42%, transparent), transparent 72%),
+    radial-gradient(ellipse 45% 50% at 12% 70%, color-mix(in srgb, var(--atmosphere-labs) 24%, transparent), transparent 70%);
   pointer-events: none;
 }
 
-.labs em { color: var(--brand-lavender); }
+.labs em { color: var(--brand-warm-neutral); }
 
 .specimens {
   display: grid;
@@ -339,10 +327,10 @@
   list-style: none;
   margin: clamp(2.5rem, 5vw, 4rem) 0 1.5rem;
   padding: 0;
-  border-block: 1px solid var(--line-cool);
+  border-block: 1px solid var(--line-muted);
 }
 
-.specimens li + li { border-left: 1px solid var(--line-cool); }
+.specimens li + li { border-left: 1px solid var(--line-muted); }
 
 .specimens a {
   position: relative;
@@ -360,19 +348,19 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, #c5b1e91f, transparent 75%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-warm-neutral) 10%, transparent), transparent 75%);
   opacity: 0;
   transition: opacity var(--dur-slow) ease;
 }
 .specimens a:hover::before, .specimens a:focus-visible::before { opacity: 1; }
 
-.specimens svg { position: absolute; top: 1.6rem; right: 1.25rem; color: var(--brand-lavender); transition: transform var(--dur-base) var(--brand-ease); }
+.specimens svg { position: absolute; top: 1.6rem; right: 1.25rem; color: var(--brand-warm-neutral); transition: transform var(--dur-base) var(--brand-ease); }
 .specimens a:hover svg { transform: translate(3px, -3px); }
 
 .specimenName {
   padding-right: 1.75rem;
-  color: #f0e8ff;
-  font-size: clamp(1.375rem, 1.05rem + 1.1vw, 2.1rem);
+  color: var(--brand-text);
+  font-size: var(--fs-h3);
   font-weight: 560;
   letter-spacing: -.03em;
   line-height: 1.05;
@@ -385,18 +373,18 @@
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  color: #d8cbf2;
+  color: var(--brand-warm-neutral);
   font: 500 var(--fs-label)/1.3 var(--font-code);
 }
 .specimenStatus::before {
   content: "";
   width: .45rem;
   height: .45rem;
-  border: 1px solid var(--brand-lavender);
+  border: 1px solid var(--brand-warm-neutral);
   border-radius: 50%;
   transition: background-color var(--dur-slow) ease, box-shadow var(--dur-slow) ease;
 }
-.specimens li[data-lit] .specimenStatus::before { background: var(--brand-lavender); }
+.specimens li[data-lit] .specimenStatus::before { background: var(--brand-warm-neutral); }
 
 /* ---------- Act VI: evidence ---------- */
 
@@ -519,7 +507,7 @@
 .metrics dt { color: #cdbfc4; font-size: var(--fs-small); }
 .metrics dd { margin: .5rem 0 0; color: #ffd5ab; font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
 .workbenchTrace { display: block; width: 100%; height: 3rem; overflow: visible; }
-.workbenchTrace path { fill: none; stroke: #b189b5; stroke-opacity: .4; }
+.workbenchTrace path { fill: none; stroke: var(--brand-warm-neutral); stroke-opacity: .4; }
 .workbenchTrace path:first-child { stroke: #f9aa74; stroke-opacity: .8; }
 .workbenchTrace circle { fill: #ffc69d; }
 
@@ -661,11 +649,11 @@
   gap: .35rem;
   min-height: 44px;
   margin-top: .5rem;
-  color: #d9cbea;
+  color: var(--brand-warm-neutral);
   font-size: var(--fs-small);
   font-weight: var(--weight-strong);
 }
-.devPath:hover { color: #efe4fb; text-decoration: underline; }
+.devPath:hover { color: var(--brand-text); text-decoration: underline; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Camera: a slight settle toward the gate that completes at p = .9 and then holds still. */
@@ -695,7 +683,7 @@
   .indexArrow { grid-row: 1; grid-column: 4; }
   .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .specimens li:nth-child(3) { border-left: 0; }
-  .specimens li:nth-child(n + 3) { border-top: 1px solid var(--line-cool); }
+  .specimens li:nth-child(n + 3) { border-top: 1px solid var(--line-muted); }
 }
 
 @media (max-width: 850px) {
@@ -716,15 +704,15 @@
 }
 
 @media (max-width: 730px) {
-  .hero { min-height: 40rem; grid-template-rows: auto 1fr auto; }
+  .hero { min-height: calc(40rem + var(--navigation-height)); grid-template-rows: auto 1fr auto; }
   .heroFrame { align-self: start; padding-block: 2.5rem 1rem; }
   .scene {
-    top: 9rem;
+    top: calc(9rem + var(--navigation-height));
     height: auto;
     bottom: 2.5rem;
     mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 88%, transparent 100%);
   }
-  .scene { --hero-x: .64; --hero-y: .49; }
+  .scene { --hero-x: .76; --hero-y: .08; }
   .hero::before {
     background:
       linear-gradient(0deg, #13151d 0%, #13141ae0 8%, transparent 30%),
@@ -739,7 +727,7 @@
   .indexProblem { grid-column: 1; grid-row: 2; font-size: var(--fs-small); }
   .indexPrice { grid-column: 1; grid-row: 3; justify-self: start; font-size: var(--fs-label); }
   .specimens { grid-template-columns: 1fr; }
-  .specimens li + li { border-left: 0; border-top: 1px solid var(--line-cool); }
+  .specimens li + li { border-left: 0; border-top: 1px solid var(--line-muted); }
   .specimens a { min-height: 0; padding-inline: .25rem; grid-template-rows: auto; }
   .specimenStatus { margin-top: .5rem; }
   .workbenchControls { grid-template-columns: repeat(2, minmax(0, 1fr)); }

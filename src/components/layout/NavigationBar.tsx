@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CaretDown, List, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { INQUIRY, NAV_GROUPS, NAV_LINKS, isCurrent, type NavGroup } from "@/data/navigation";
+import { subscribe } from "@/components/motion/conductor";
 import { openSearch } from "./search-events";
 import styles from "./navigation-bar.module.css";
 
@@ -20,7 +21,7 @@ export default function NavigationBar() {
   const pathname = usePathname();
   const [openGroup, setOpenGroup] = useState<GroupId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const triggers = useRef<Partial<Record<GroupId, HTMLButtonElement | null>>>({});
   const panels = useRef<Partial<Record<GroupId, HTMLDivElement | null>>>({});
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -34,14 +35,17 @@ export default function NavigationBar() {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Scrolled state: a firmer bar once the page moves under it.
+  // The same scroll clock that drives the hero settles the header into its fixed position.
   useEffect(() => {
-    let frame = 0;
-    const update = () => { frame = 0; setScrolled(window.scrollY > 12); };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    const header = bar.current;
+    if (!header) return;
+    let settled = false;
+    return subscribe(({ scrollY }) => {
+      const next = scrollY > 12;
+      if (next === settled) return;
+      settled = next;
+      header.toggleAttribute("data-scrolled", settled);
+    });
   }, []);
 
   // Escape closes an open dropdown and returns focus to its trigger.
@@ -101,7 +105,7 @@ export default function NavigationBar() {
   const fine = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   return (
-    <header className={styles.navWrapper} data-scrolled={scrolled || undefined} data-menu-open={menuOpen || undefined}>
+    <header ref={bar} className={styles.navWrapper} data-menu-open={menuOpen || undefined}>
       <div className={styles.nav}>
         <Link href="/" className={styles.logo} aria-label="Nuuvixx home">
           <Image src="/logo.png" alt="" width={28} height={28} priority />
