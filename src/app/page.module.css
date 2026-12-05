@@ -183,6 +183,7 @@
 @media (731px <= width < 1000px) {
   .hero { min-height: clamp(41rem, 100svh, 47rem); }
   .scene { --hero-x: .62; }
+  .lede { max-width: 34ch; }
 }
 
 /* ---------- Acts IV and V: Studio and Labs ---------- */
@@ -704,10 +705,12 @@
 }
 
 @media (max-width: 730px) {
-  .hero { min-height: calc(40rem + var(--navigation-height)); grid-template-rows: auto 1fr auto; }
+  .hero { min-height: calc(42rem + var(--navigation-height)); grid-template-rows: auto 1fr auto; }
   .heroFrame { align-self: start; padding-block: 2.5rem 1rem; }
+  .heroFrame .actions { gap: .5rem; }
+  .heroFrame :is(.primary, .secondary) { gap: .4rem; padding-inline: .7rem; }
   .scene {
-    top: calc(9rem + var(--navigation-height));
+    top: calc(15.75rem + var(--navigation-height));
     height: auto;
     bottom: 2.5rem;
     mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 88%, transparent 100%);

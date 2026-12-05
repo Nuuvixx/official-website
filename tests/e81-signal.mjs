@@ -10,7 +10,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const args = process.platform === "linux" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [];
 const browser = await chromium.launch({ executablePath, args });
 
-const originAlignment = page => page.evaluate(() => {
+const readOriginAlignment = () => {
   const image = document.querySelector("[data-hero-scene] img");
   const mark = [...document.querySelectorAll("[data-signal-origin]")].find(node => node.getScreenCTM() && node.getBoundingClientRect().width);
   const mobile = image.currentSrc.includes("mobile");
@@ -24,7 +24,8 @@ const originAlignment = page => page.evaluate(() => {
     y: rect.top + (rect.height - image.naturalHeight * scale) * y + point[1] * scale,
   };
   return { error: Math.hypot(center.x - expected.x, center.y - expected.y), x: center.x, y: center.y };
-});
+};
+const originAlignment = page => page.evaluate(readOriginAlignment);
 
 const sceneAt = async (page, chapter) => {
   await page.evaluate(id => {
@@ -101,7 +102,12 @@ try {
     await page.evaluate(() => scrollTo(0, 0));
     await page.waitForFunction(narrow => document.querySelector("[data-hero-scene] img").currentSrc.includes(narrow ? "robot-mobile" : "robot-wide"), width <= 730);
     await page.locator("[data-hero-scene] img").evaluate(img => img.decode());
-    const tower = await originAlignment(page);
+    // The image can decode before the ResizeObserver has repainted the line for the new crop.
+    let tower = await originAlignment(page);
+    for (const deadline = Date.now() + 3000; tower.error >= 1.5 && Date.now() < deadline;) {
+      await page.waitForTimeout(30);
+      tower = await originAlignment(page);
+    }
     assert.ok(tower.error < 1.5 && tower.x >= 0 && tower.x <= width, `tower registration at ${width}: ${JSON.stringify(tower)}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }

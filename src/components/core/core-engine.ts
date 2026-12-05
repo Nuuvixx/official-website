@@ -343,6 +343,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
   // The assembled product is a view of the same application's UI. It unfolds ahead of the
   // compact stack, leaving the centre conduit and floor outlet clear.
   const application = new THREE.Group();
+  application.visible = false;
   const applicationMaterials = roleMaterials();
   const applicationParts = buildApplication();
   for (const role of ROLES) {
@@ -501,7 +502,7 @@ export async function createCoreEngine(canvas: HTMLCanvasElement, options: { pix
       const verified = state.verified[i];
       // Verification flash: brief warm ivory pulse while the scan crosses this layer.
       const flash = Math.max(0, 1 - Math.abs(state.scanVerify - (LAYERS.length - .5 - i) / LAYERS.length) * 5) * (state.scanVerify > 0 && state.scanVerify < 1 ? 1 : 0);
-      // Out of scope: everything that is not a finding dims while the scope chapter is active.
+      // Keep inactive panes legible while the active one receives more light.
       const lit = .76 + focus * .24 + state.release * .14;
       const verifiedGlow = flash * .45 + verified * (1 - state.release) * .05;
       const { materials } = layer;

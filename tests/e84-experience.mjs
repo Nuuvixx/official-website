@@ -17,11 +17,17 @@ async function chapter(page, stage) {
     const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height"));
     scrollTo(0, y - (innerHeight + nav) / 2);
   }, stage);
-  await page.waitForFunction(stage => Math.abs(document.querySelector("#system canvas").coreStats?.()?.chapter - stage) < .016, stage);
-  return page.evaluate(() => {
+  const ready = await page.waitForFunction(stage => {
     const canvas = document.querySelector("#system canvas");
-    return { ...canvas.coreStats(), bounds: canvas.coreBounds(), signal: Number(document.querySelector("#system").dataset.coreSignal) };
-  });
+    const stats = canvas.coreStats?.();
+    if (!stats?.calls || Math.abs(stats.chapter - stage) >= .016) return false;
+    return { ...stats, bounds: canvas.coreBounds(), signal: Number(document.querySelector("#system").dataset.coreSignal) };
+  }, stage);
+  try {
+    return await ready.jsonValue();
+  } finally {
+    await ready.dispose();
+  }
 }
 
 function inside(bounds, extent, label) {
@@ -71,7 +77,7 @@ try {
       const scene = await chapter(page, i);
       assert.equal(scene.panelFocus.filter(weight => weight > .9).length, i < 5 ? 1 : 0);
       if (i < 5) assert.ok(scene.panelFocus[i] > .9, `Chapter ${i} highlights its own panel`);
-      assert.equal(scene.application, i === 5);
+      assert.equal(scene.application, i === 5, `Application visibility at chapter ${scene.chapter}`);
       if (i === 5) {
         inside(scene.bounds, scene.bounds, "Assembled application fits the canvas");
         inside(scene.bounds, scene.bounds.ring, "Complete release ring fits the canvas");
