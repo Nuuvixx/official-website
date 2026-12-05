@@ -1,7 +1,19 @@
 .home {
   --section-fade: clamp(2.5rem, 7vw, 6.5rem);
+  /* Interpolate between the mobile and desktop insets across tablet widths. */
+  --core-handoff: clamp(3.25rem, calc(17.1875vw - 5rem), 6rem);
+  --chapter-inset: clamp(2.25rem, calc(9.375vw - 2.25rem), 3.75rem);
+  --closing-inset: clamp(2.5rem, calc(8.75vw - 1.7rem), 3.9rem);
   color: var(--brand-text);
   background: var(--surface-1);
+}
+
+@media (min-width: 64rem) {
+  .home {
+    --core-handoff: clamp(6rem, 7.5vw, 7.5rem);
+    --chapter-inset: clamp(3.75rem, 4.85vw, 4.6rem);
+    --closing-inset: clamp(3.9rem, 5.25vw, 4.8rem);
+  }
 }
 
 .frame {
@@ -238,7 +250,7 @@
   grid-template-columns: minmax(0, .8fr) minmax(0, 2.5fr);
   align-items: start;
   gap: clamp(1.65rem, 4vw, 3.4rem);
-  padding-block: clamp(2rem, 4.1vw, 4rem);
+  padding-block: var(--chapter-inset);
 }
 
 .ecosystem {
@@ -270,7 +282,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(6rem, .34fr) minmax(0, 1fr);
   align-items: center;
-  padding-block: clamp(2.4rem, 5vw, 4.7rem);
+  padding-block: var(--core-handoff) var(--chapter-inset);
 }
 
 .division {
@@ -418,14 +430,17 @@
   background: linear-gradient(var(--surface-1), var(--brand-ink));
 }
 
+.closingScene,
+.closingCamera,
 .closing picture,
 .closing img,
 .closing::before { position: absolute; inset: 0; height: 100%; width: 100%; }
-.closing picture {
+.closingScene {
   z-index: -2;
   mask-image: linear-gradient(transparent, #000 var(--section-fade), #000 85%, transparent);
 }
 .closing img { object-fit: cover; object-position: center 57%; }
+.closingPortal { display: none; }
 .closing::before {
   z-index: -1;
   content: "";
@@ -438,7 +453,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 2.5rem;
-  padding-block: clamp(2.3rem, 5vw, 4.2rem);
+  padding-block: var(--closing-inset) clamp(2.3rem, 5vw, 4.2rem);
 }
 .closing h2 { margin-top: .6rem; }
 .closingFrame > div:last-child {
@@ -516,13 +531,54 @@
       animation-range: entry 10% cover 45%;
     }
     @keyframes strand-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-    /* Closing: a slow dolly toward the horizon gate. */
-    .closing img {
-      animation: closing-dolly linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 70%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .closing { view-timeline-name: --closing-approach; }
+    .closingCamera {
+      transform-origin: 58.5% 57%;
+      animation: closing-dolly var(--brand-ease) both;
+      animation-timeline: --closing-approach;
+      animation-range: entry 8% entry 100%;
     }
-    @keyframes closing-dolly { from { transform: scale(1.16) translate3d(0, -4%, 0); } }
+    @keyframes closing-dolly {
+      from { transform: none; }
+      to { transform: translate3d(-.45%, -.7%, 0) scale(1.065); }
+    }
+
+    @supports (width: 1cqh) {
+      .closingScene { container-type: size; }
+      /* Match the wide image's 3:2 cover crop so the light follows the gate at any aspect ratio. */
+      .closingPortal {
+        position: absolute;
+        display: block;
+        left: 50%;
+        top: 57%;
+        width: max(100%, 150cqh);
+        aspect-ratio: 3 / 2;
+        transform: translate(-50%, -57%);
+      }
+      .closingPortal::before {
+        content: "";
+        position: absolute;
+        left: 58.5%;
+        top: 57%;
+        width: 23%;
+        height: 28%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(ellipse closest-side, #ffc58b57, #ed906d2a 48%, transparent);
+        animation: closing-illumination linear both;
+        animation-timeline: --closing-approach;
+        animation-range: entry 22% entry 100%;
+      }
+      @keyframes closing-illumination {
+        0% { opacity: 0; }
+        56% { opacity: .65; }
+        100% { opacity: .2; }
+      }
+    }
   }
 }
 
