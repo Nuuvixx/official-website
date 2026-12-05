@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+<title id="title">The Orderbook interface</title>
+<desc id="description">An order desk with order 1042 selected. A detail drawer shows the graphite Field journal in a draft checkout.</desc>
+<defs>
+<linearGradient id="surface" x1=".1" y1="0" x2=".87" y2="1" gradientUnits="objectBoundingBox">
+ <stop stop-color="#3b3b3d"/><stop offset=".32" stop-color="#2c2d30"/><stop offset="1" stop-color="#1b1d21"/>
+</linearGradient>
+<linearGradient id="raised" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#47433e"/><stop offset=".44" stop-color="#343334"/><stop offset="1" stop-color="#252629"/></linearGradient>
+<linearGradient id="bevel" x2=".63" y2="1"><stop stop-color="#a19785"/><stop offset=".35" stop-color="#6e6961"/><stop offset=".72" stop-color="#454443"/><stop offset="1" stop-color="#706252"/></linearGradient>
+<linearGradient id="journal" x2="1" y2="1"><stop stop-color="#61605a"/><stop offset=".52" stop-color="#44443f"/><stop offset="1" stop-color="#333531"/></linearGradient>
+<clipPath id="foil"><path d="M18 15 63 8 70 72 24 79z"/></clipPath>
+</defs>
+<rect x="29" y="32" width="640" height="360" rx="12" fill="#181819" stroke="#5d574e" stroke-width="1"/>
+<rect x="28" y="28" width="640" height="360" rx="12" fill="url(#surface)" stroke="url(#bevel)" stroke-width="1.45"/>
+<g transform="translate(52 47) scale(0.78)">
+<path d="M2 8 14 2l9 5-13 7z" fill="#f6bd78" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M2 12l8 5 13-7 M2 17l8 5 13-7" fill="none" stroke="#f6bd78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="80" y="66" fill="#f5efe4" font-size="20" font-weight="600" >Orderbook</text>
+<path d="M29 85H666" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="589" y="63" fill="#aaa69f" font-size="16" font-weight="470" >Store</text>
+<circle cx="641" cy="58" r="13" fill="#3c3934" stroke="#776b5b" stroke-width="1"/>
+<text x="641" y="63" fill="#f5efe4" font-size="14" font-weight="500" text-anchor="middle">S</text>
+<path d="M190 86v300" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="50" y="125" fill="#cbc5bb" font-size="12" font-weight="600" letter-spacing="1.4">WORKSPACE</text>
+<rect x="41" y="145" width="137" height="40" rx="6" fill="#494035" stroke="none" stroke-width="1"/>
+<rect x="41" y="154" width="2" height="23" rx="1" fill="#f6bd78" stroke="none" stroke-width="1"/>
+<g transform="translate(52 154) scale(0.85)">
+<path d="M4 8h16l1 12H3z M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="83" y="173" fill="#f5efe4" font-size="19" font-weight="470" >Orders</text>
+<g transform="translate(52 203) scale(0.85)">
+<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z M3 7.5l9 4.5 9-4.5 M12 12v9 M7.5 5.25l9 4.5" fill="none" stroke="#cbc5bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="83" y="222" fill="#cbc5bb" font-size="19" font-weight="470" >Catalog</text>
+<g transform="translate(52 251) scale(0.85)">
+<path d="M3 6h18v4H3z M5 10v11h14V10 M10 14h4" fill="none" stroke="#cbc5bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="83" y="270" fill="#cbc5bb" font-size="19" font-weight="470" >Stock</text>
+<text x="216" y="136" fill="#f5efe4" font-size="34" font-weight="570" >Order desk</text>
+<text x="217" y="166" fill="#cbc5bb" font-size="18" font-weight="470" >Customer orders</text>
+<path d="M215 188H641" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="202" y="203" width="447" height="47" rx="5" fill="#393633" stroke="none" stroke-width="1"/>
+<text x="217" y="231" fill="#f6bd78" font-size="18" font-weight="550" >#1042</text>
+<text x="300" y="231" fill="#f5efe4" font-size="19" font-weight="470" >Field journal</text>
+<path d="M215 255H640" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="217" y="290" fill="#cbc5bb" font-size="18" font-weight="550" >#1041</text>
+<text x="300" y="290" fill="#f5efe4" font-size="19" font-weight="470" >Desk pad</text>
+<path d="M215 314H640" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="217" y="350" fill="#cbc5bb" font-size="18" font-weight="550" >#1040</text>
+<text x="300" y="350" fill="#f5efe4" font-size="19" font-weight="470" >Refill set</text>
+<path d="M215 374H640" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="440" y="215" width="289" height="201" rx="11" fill="#181819" stroke="#5d574e" stroke-width="1"/>
+<rect x="439" y="211" width="289" height="201" rx="11" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.45"/>
+<text x="463" y="245" fill="#f6bd78" font-size="13" font-weight="600" letter-spacing="1.4">ORDER DETAIL</text>
+<text x="633" y="245" fill="#cbc5bb" font-size="17" font-weight="470" >#1042</text>
+<path d="M463 260H704" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(452 277) scale(0.91)">
+<path d="M13 9 65 3 74 12 80 88 25 97 17 88Z" fill="#756650" stroke="#b99b77" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M24 89 77 81 78 90 25 98Q20 97 18 91L12 15 17 16Z" fill="#ccbaa0" stroke="#8d7b63" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M8 12Q7 9 11 8L62 1Q65 1 66 5L74 79Q74 83 71 84L19 92Q16 92 16 88Z" fill="url(#journal)" stroke="#a99b83" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+<g clip-path="url(#foil)">
+<path d="M-3 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M3 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M6 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M9 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M12 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M15 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M18 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M21 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M24 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M27 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M30 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M33 64q11-14 20-14t14-6q6-8 12-11t16-14" fill="none" stroke="#af9779" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M14 9l9 80" fill="none" stroke="#898072" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M30 65l23-3 M31 69l14-2" fill="none" stroke="#d6bf9e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="551" y="302" fill="#f5efe4" font-size="24" font-weight="600" >Field journal</text>
+<text x="552" y="328" fill="#cbc5bb" font-size="17" font-weight="470" >Graphite · 1 item</text>
+<path d="M551 349H703" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(551 367) scale(0.78)">
+<path d="M4 8h16l1 12H3z M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="577" y="383" fill="#f5efe4" font-size="17" font-weight="470" >Checkout draft</text>
+</svg>

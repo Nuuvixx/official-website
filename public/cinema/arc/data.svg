@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Order data and recovery</title>
+<desc id="description">A validated order becomes records, line items and events in storage. Snapshot backup and recovery are connected, with the sample recovery risk retained.</desc>
+<defs>
+<linearGradient id="surface" x1=".1" y1="0" x2=".87" y2="1" gradientUnits="objectBoundingBox">
+ <stop stop-color="#3b3b3d"/><stop offset=".32" stop-color="#2c2d30"/><stop offset="1" stop-color="#1b1d21"/>
+</linearGradient>
+<linearGradient id="raised" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#47433e"/><stop offset=".44" stop-color="#343334"/><stop offset="1" stop-color="#252629"/></linearGradient>
+<linearGradient id="bevel" x2=".63" y2="1"><stop stop-color="#a19785"/><stop offset=".35" stop-color="#6e6961"/><stop offset=".72" stop-color="#454443"/><stop offset="1" stop-color="#706252"/></linearGradient>
+<linearGradient id="side" x2="1" y2="0"><stop stop-color="#272728"/><stop offset=".3" stop-color="#55504a"/><stop offset=".5" stop-color="#393837"/><stop offset=".83" stop-color="#272829"/><stop offset="1" stop-color="#48423c"/></linearGradient>
+</defs>
+<path d="M197 216H291" fill="none" stroke="#19191b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M197 216H291" fill="none" stroke="#806547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M197 216H291" fill="none" stroke="#dfac75" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M483 220H526Q540 220 540 203v-66q0-16 16-16h31" fill="none" stroke="#19191b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M483 220H526Q540 220 540 203v-66q0-16 16-16h31" fill="none" stroke="#806547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M483 220H526Q540 220 540 203v-66q0-16 16-16h31" fill="none" stroke="#dfac75" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M540 202v91q0 16 16 16h51" fill="none" stroke="#19191b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M540 202v91q0 16 16 16h51" fill="none" stroke="#806547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M540 202v91q0 16 16 16h51" fill="none" stroke="#dfac75" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="24" y="130" width="174" height="180" rx="9" fill="#181819" stroke="#5d574e" stroke-width="1"/>
+<rect x="23" y="126" width="174" height="180" rx="9" fill="url(#surface)" stroke="url(#bevel)" stroke-width="1.45"/>
+<text x="42" y="156" fill="#f6bd78" font-size="13" font-weight="600" letter-spacing="1.4">RECORD</text>
+<g transform="translate(42 173) scale(1.3)">
+<path d="M5 2h10l4 4v16H5z M14 2v5h5 M8 12h8 M8 16h6" fill="none" stroke="#cbc5bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="41" y="241" fill="#f5efe4" font-size="25" font-weight="560" >Order 1042</text>
+<path d="M42 257H177" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="42" y="283" fill="#cbc5bb" font-size="17" font-weight="470" >Schema valid</text>
+<path d="M272 253a107 31 0 0 1 214 0v35a107 31 0 0 1-214 0z" fill="url(#side)" stroke="url(#bevel)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="379" cy="253" rx="107" ry="31" fill="url(#raised)" stroke="#8e8070" stroke-width="1.25"/>
+<path d="M274 288a106 28 0 0 0 209 0" fill="none" stroke="#988672" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M279 291a107 27 0 0 0 57 23" fill="none" stroke="#be9770" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="347" y="304" fill="#f5efe4" font-size="17" font-weight="500" >Order events</text>
+<circle cx="458" cy="288" r="2.5" fill="#f6bd78" stroke="none" stroke-width="1"/>
+<path d="M272 194a107 31 0 0 1 214 0v35a107 31 0 0 1-214 0z" fill="url(#side)" stroke="url(#bevel)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="379" cy="194" rx="107" ry="31" fill="url(#raised)" stroke="#8e8070" stroke-width="1.25"/>
+<path d="M274 229a106 28 0 0 0 209 0" fill="none" stroke="#988672" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M279 232a107 27 0 0 0 57 23" fill="none" stroke="#be9770" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="347" y="245" fill="#f5efe4" font-size="17" font-weight="500" >Line items</text>
+<circle cx="458" cy="229" r="2.5" fill="#f6bd78" stroke="none" stroke-width="1"/>
+<path d="M272 135a107 31 0 0 1 214 0v35a107 31 0 0 1-214 0z" fill="url(#side)" stroke="url(#bevel)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="379" cy="135" rx="107" ry="31" fill="url(#raised)" stroke="#8e8070" stroke-width="1.25"/>
+<path d="M274 170a106 28 0 0 0 209 0" fill="none" stroke="#988672" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M279 173a107 27 0 0 0 57 23" fill="none" stroke="#be9770" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="347" y="186" fill="#f5efe4" font-size="17" font-weight="500" >Orders</text>
+<circle cx="458" cy="170" r="2.5" fill="#f6bd78" stroke="none" stroke-width="1"/>
+<ellipse cx="379" cy="135" rx="93" ry="23" fill="none" stroke="#756f67"/>
+<path d="M348 137l25-9 33 5-25 10z M348 141l33 6 25-10" fill="none" stroke="#ccab85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M585 94l53-16 54 14-52 17z" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M585 94l55 15v31l-55-15z" fill="url(#side)" stroke="#796e60" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M640 109l52-17v31l-52 17z" fill="#343331" stroke="#726654" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M599 112l24 6" fill="none" stroke="#f6bd78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<text x="568" y="174" fill="#f5efe4" font-size="24" font-weight="570" >Snapshot</text>
+<text x="569" y="196" fill="#cbc5bb" font-size="16" font-weight="470" >Backup copy</text>
+<circle cx="632" cy="295" r="30" fill="url(#raised)" stroke="#796f60" stroke-width="1.4"/>
+<path d="M618 295a15 15 0 1 1 6 12 M617 286v11h11" fill="none" stroke="#f6bd78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M631 286v10l6 4" fill="none" stroke="#cbc5bb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="568" y="354" fill="#f5efe4" font-size="24" font-weight="550" >Recovery</text>
+<text x="569" y="378" fill="#f6bd78" font-size="17" font-weight="470" >Risk logged</text>
+<circle cx="197" cy="216" r="4.6" fill="#272523" stroke="#bc8b59" stroke-width="1.5"/>
+<circle cx="197" cy="216" r="1.6" fill="#ffd69d" stroke="none" stroke-width="1"/>
+<circle cx="273" cy="216" r="4.6" fill="#272523" stroke="#bc8b59" stroke-width="1.5"/>
+<circle cx="273" cy="216" r="1.6" fill="#ffd69d" stroke="none" stroke-width="1"/>
+<circle cx="484" cy="220" r="4.6" fill="#272523" stroke="#bc8b59" stroke-width="1.5"/>
+<circle cx="484" cy="220" r="1.6" fill="#ffd69d" stroke="none" stroke-width="1"/>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Software delivery and rollback</title>
+<desc id="description">A sample checkout release passes through checks, build, deployment and monitoring. The reverse route and release notes keep rollback and the known recovery risk visible.</desc>
+<defs>
+<linearGradient id="surface" x1=".1" y1="0" x2=".87" y2="1" gradientUnits="objectBoundingBox">
+ <stop stop-color="#3b3b3d"/><stop offset=".32" stop-color="#2c2d30"/><stop offset="1" stop-color="#1b1d21"/>
+</linearGradient>
+<linearGradient id="raised" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#47433e"/><stop offset=".44" stop-color="#343334"/><stop offset="1" stop-color="#252629"/></linearGradient>
+<linearGradient id="bevel" x2=".63" y2="1"><stop stop-color="#a19785"/><stop offset=".35" stop-color="#6e6961"/><stop offset=".72" stop-color="#454443"/><stop offset="1" stop-color="#706252"/></linearGradient>
+</defs>
+<rect x="36" y="55" width="681" height="104" rx="11" fill="#181819" stroke="#5d574e" stroke-width="1"/>
+<rect x="35" y="51" width="681" height="104" rx="11" fill="url(#surface)" stroke="url(#bevel)" stroke-width="1.45"/>
+<g transform="translate(60 70) scale(0.78)">
+<path d="M2 8 14 2l9 5-13 7z" fill="#f6bd78" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M2 12l8 5 13-7 M2 17l8 5 13-7" fill="none" stroke="#f6bd78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="88" y="89" fill="#f5efe4" font-size="20" font-weight="600" >Orderbook</text>
+<path d="M216 70v21" fill="none" stroke="#70675b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="239" y="88" fill="#cbc5bb" font-size="21" font-weight="470" >Release candidate</text>
+<path d="M59 104H691" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(62 117) scale(0.85)">
+<path d="M5 3v15 M5 14q12 0 12-10 M3 3a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M3 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 3a2 2 0 1 0 4 0a2 2 0 1 0-4 0" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="92" y="134" fill="#f5efe4" font-size="18" font-weight="550" >checkout</text>
+<text x="190" y="134" fill="#aaa69f" font-size="18" font-weight="470" >→</text>
+<text x="224" y="134" fill="#f5efe4" font-size="18" font-weight="470" >release</text>
+<text x="565" y="134" fill="#cbc5bb" font-size="17" font-weight="470" >Sample build</text>
+<path d="M79 226H676" fill="none" stroke="#131416" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M79 226H676" fill="none" stroke="#766550" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M80 224H675" fill="none" stroke="#edbf84" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M650 244v56q0 19-19 19H145q-20 0-20-19v-32" fill="none" stroke="#19191b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M650 244v56q0 19-19 19H145q-20 0-20-19v-32" fill="none" stroke="#806547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M650 244v56q0 19-19 19H145q-20 0-20-19v-32" fill="none" stroke="#dfac75" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M119 275l6-8 6 8" fill="none" stroke="#f6bd78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="280" y="304" width="204" height="32" rx="16" fill="#232427" stroke="#716655" stroke-width="1"/>
+<g transform="translate(295 311) scale(0.75)">
+<path d="M3 11h10a7 7 0 0 1 7 7 M8 5l-6 6 6 6" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="323" y="327" fill="#f5efe4" font-size="19" font-weight="520" >Rollback path</text>
+<text x="104" y="193" fill="#f5efe4" font-size="24" font-weight="550" text-anchor="middle">Checks</text>
+<circle cx="105" cy="231" r="26" fill="#252528" stroke="#695e50" stroke-width="1.2"/>
+<circle cx="104" cy="225" r="26" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.4"/>
+<circle cx="104" cy="225" r="19" fill="#28292b" stroke="#615b52" stroke-width="1"/>
+<g transform="translate(93 214) scale(0.92)">
+<path d="M5 3v15 M5 14q12 0 12-10 M3 3a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M3 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 3a2 2 0 1 0 4 0a2 2 0 1 0-4 0" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="281" y="193" fill="#f5efe4" font-size="24" font-weight="550" text-anchor="middle">Build</text>
+<circle cx="282" cy="231" r="26" fill="#252528" stroke="#695e50" stroke-width="1.2"/>
+<circle cx="281" cy="225" r="26" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.4"/>
+<circle cx="281" cy="225" r="19" fill="#28292b" stroke="#615b52" stroke-width="1"/>
+<g transform="translate(270 214) scale(0.92)">
+<path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="460" y="193" fill="#f5efe4" font-size="24" font-weight="550" text-anchor="middle">Deploy</text>
+<circle cx="461" cy="231" r="26" fill="#252528" stroke="#695e50" stroke-width="1.2"/>
+<circle cx="460" cy="225" r="26" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.4"/>
+<circle cx="460" cy="225" r="19" fill="#28292b" stroke="#615b52" stroke-width="1"/>
+<g transform="translate(449 214) scale(0.92)">
+<path d="M2 11l19-8-6 18-4-6-5 2 1-5z M11 15l9-11" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="652" y="193" fill="#f5efe4" font-size="24" font-weight="550" text-anchor="middle">Monitor</text>
+<circle cx="653" cy="231" r="26" fill="#252528" stroke="#695e50" stroke-width="1.2"/>
+<circle cx="652" cy="225" r="26" fill="url(#raised)" stroke="url(#bevel)" stroke-width="1.4"/>
+<circle cx="652" cy="225" r="19" fill="#28292b" stroke="#615b52" stroke-width="1"/>
+<g transform="translate(641 214) scale(0.92)">
+<path d="M2 13h5l3-7 4 13 3-8 2 2h3" fill="none" stroke="#f6bd78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M191 221l4 4-4 4" fill="none" stroke="#f6bd78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M364 221l4 4-4 4" fill="none" stroke="#f6bd78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M551 221l4 4-4 4" fill="none" stroke="#f6bd78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M65 368H692" fill="none" stroke="#494846" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(65 383) scale(0.8)">
+<path d="M4 2l3 2 3-2 3 2 3-2 3 2v17l-3-2-3 2-3-2-3 2-3-2z M8 8h7 M8 12h7" fill="none" stroke="#cbc5bb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="92" y="398" fill="#f5efe4" font-size="18" font-weight="550" >Release notes</text>
+<text x="230" y="398" fill="#cbc5bb" font-size="18" font-weight="470" >Recovery risk carried forward</text>
+</svg>
