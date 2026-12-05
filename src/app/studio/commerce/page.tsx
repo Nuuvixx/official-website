@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ShoppingCart } from "@phosphor-icons/react/dist/ssr";
 import ServicePage from "@/components/studio/ServicePage";
 import CommerceRescueValidator from "@/components/studio/commerce/CommerceRescueValidator";
@@ -6,10 +7,10 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 
 const service = STUDIO_SERVICES.find(s => s.slug === "commerce")!;
 
-export const metadata: Metadata = {
-  title: "Nuuvixx Commerce Rescue — Google Merchant Center Feed Diagnostics & Fixes",
+export const metadata: Metadata = pageMetadata("/studio/commerce", {
+  title: "Commerce Rescue — Google Merchant Center Feed Diagnostics & Repair | Nuuvixx",
   description: "Diagnose broken product feeds, variant mismatches, and Google Merchant Center disapprovals. Fixed-scope audit and remediation for Shopify stores.",
-};
+});
 
 export default function CommerceRescuePage() {
   return (

@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 import styles from "@/components/public-info/public-page.module.css";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/roadmap", {
   title: "Roadmap — Nuuvixx Labs",
   description: "Public Nuuvixx Labs work and the questions guiding future research.",
-};
+});
 
 export default function RoadmapPage() {
   return (

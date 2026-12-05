@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicDirectory, PublicSection } from "@/components/public-info/PublicPage";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/blog", {
   title: "Blog & Dispatch — Nuuvixx",
   description: "Engineering writing, project documentation, and research from Nuuvixx.",
-};
+});
 
 export default function BlogPage() {
   return (

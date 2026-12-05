@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
@@ -8,10 +9,10 @@ import { LAUNCH_RESCUE } from "@/data/studioServices";
 import system from "../../systems.module.css";
 import styles from "./launch-rescue.module.css";
 
-export const metadata: Metadata = {
-  title: "Launch & Rescue — Nuuvixx Studio",
+export const metadata: Metadata = pageMetadata("/studio/launch-rescue", {
+  title: "Launch & Rescue — Fix and Ship Unfinished or AI-Built Apps | Nuuvixx Studio",
   description: "Find and resolve launch blockers in unfinished, unreliable, and AI-built applications. Get a readiness assessment, a focused rescue sprint, or scoped production engineering.",
-};
+});
 
 const offers = [
   { name: "Launch Readiness Assessment", price: "$99", description: "A written review of the highest-risk flows, launch blockers, and recommended next steps." },

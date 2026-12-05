@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FileText } from "@phosphor-icons/react/dist/ssr";
 import ServicePage from "@/components/studio/ServicePage";
 import BidRequirementsDemo from "@/components/studio/demos/BidRequirementsDemo";
@@ -6,10 +7,10 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 
 const service = STUDIO_SERVICES.find(s => s.slug === "bids")!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/studio/bids", {
   title: "Nuuvixx Bid Intelligence — Tender Parsing & Qualification Briefs for Suppliers",
   description: "Extract mandatory qualification clauses, submission deadlines and compliance matrices from long tender documents.",
-};
+});
 
 export default function BidIntelligencePage() {
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Scales } from "@phosphor-icons/react/dist/ssr";
 import ServicePage from "@/components/studio/ServicePage";
 import TradeDiscrepancyDemo from "@/components/studio/demos/TradeDiscrepancyDemo";
@@ -6,10 +7,10 @@ import { STUDIO_SERVICES } from "@/data/studioServices";
 
 const service = STUDIO_SERVICES.find(s => s.slug === "trade")!;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/studio/trade", {
   title: "Nuuvixx Trade Intelligence — Cross-Border Shipping Document Reconciliation",
   description: "Cross-check commercial invoices, packing lists and purchase orders to find discrepancies before customs filing.",
-};
+});
 
 export default function TradeIntelligencePage() {
   return (

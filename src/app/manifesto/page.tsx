@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
 import styles from "@/components/public-info/public-page.module.css";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/manifesto", {
   title: "Manifesto — Nuuvixx",
   description: "Nuuvixx’s principles for building observable, verifiable, and open infrastructure.",
-};
+});
 
 export default function ManifestoPage() {
   return (

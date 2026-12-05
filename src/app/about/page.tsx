@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
 import styles from "@/components/public-info/public-page.module.css";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/about", {
   title: "About — Nuuvixx",
   description: "Learn how Nuuvixx Studio and Labs approach commercial engineering and agent infrastructure.",
-};
+});
 
 export default function AboutPage() {
   return (

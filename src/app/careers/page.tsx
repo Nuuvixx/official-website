@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage, { PublicAction, PublicSection } from "@/components/public-info/PublicPage";
 
-export const metadata = {
+export const metadata: Metadata = pageMetadata("/careers", {
   title: "Careers — Nuuvixx",
   description: "Hiring information and ways to contribute to Nuuvixx projects.",
-};
+});
 
 export default function CareersPage() {
   return (

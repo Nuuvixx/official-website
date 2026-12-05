@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LAUNCH_RESCUE, STUDIO_SERVICES } from "@/data/studioServices";
@@ -6,10 +7,10 @@ import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import system from "../systems.module.css";
 import styles from "./studio-index.module.css";
 
-export const metadata: Metadata = {
-  title: "Nuuvixx Studio — Commercial Engineering",
+export const metadata: Metadata = pageMetadata("/studio", {
+  title: "Nuuvixx Studio — Software Rescue, Security Reviews & Launch Engineering",
   description: "Scoped engineering for launch blockers, application security, commerce systems, trade and tender workflows, and creative production.",
-};
+});
 
 const briefs: Partial<Record<string, { problem: string; outcome: string }>> = {
   "nuuvixx-secure": {
