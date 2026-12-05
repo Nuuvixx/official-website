@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata("/manifesto", {
 
 export default function ManifestoPage() {
   return (
-    <PublicPage
+    <PublicPage variant="editorial"
       group="Company"
       title={<>The Nuuvixx <em>manifesto.</em></>}
       intro="The teams using intelligent systems should be able to understand how they work and see what happens when they fail."

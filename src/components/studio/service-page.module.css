@@ -22,11 +22,25 @@
   grid-template-columns: minmax(0, 1.45fr) minmax(17rem, .62fr);
   gap: clamp(1.5rem, 4vw, 4rem);
   align-items: end;
+  position: relative;
   padding-block: var(--route-hero-start) var(--route-hero-end);
-  border-bottom: 1px solid var(--brand-line);
   background: radial-gradient(ellipse 42% 92% at 56% 0%, color-mix(in srgb, var(--service-light) 28%, transparent), transparent);
 }
 .heroBody { min-width: 0; }
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--tone) 0, color-mix(in srgb, var(--tone) 35%, transparent) 30%, var(--brand-line) 70%);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero::after { animation: thread-draw 1.4s var(--brand-ease) .15s both; }
+  @keyframes thread-draw { from { transform: scaleX(0); } }
+}
 
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0 0 .9rem; padding: 0; list-style: none; font-size: var(--fs-small); }
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 32px; color: #c2b7bf; }

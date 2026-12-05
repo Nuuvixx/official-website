@@ -15,28 +15,46 @@
 }
 
 .hero {
+  position: relative;
   padding-block: var(--route-hero-start) var(--route-hero-end);
-  border-bottom: 1px solid var(--line-subtle);
   background: radial-gradient(ellipse 44% 92% at 55% 0%, color-mix(in srgb, var(--section-light) 28%, transparent), transparent);
+}
+
+/* The homepage thread arrives on every route: a short lead-in before the section name and a line
+   of light along the bottom of the hero that draws in once on load. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--section-accent) 0, color-mix(in srgb, var(--section-accent) 35%, transparent) 30%, var(--line-subtle) 70%);
+  transform-origin: left;
 }
 
 .group {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
+  gap: .65rem;
   margin-bottom: .9rem;
   color: var(--section-accent);
-  font: 600 var(--fs-label)/1.4 var(--font-code, monospace);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-ui);
 }
 
 .group::before {
-  width: .5rem;
-  height: .5rem;
+  width: 1.75rem;
+  height: 1px;
   content: "";
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
+  background: currentColor;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero::after { animation: thread-draw 1.4s var(--brand-ease) .15s both; }
+  .group::before { animation: thread-draw .8s var(--brand-ease) both; }
+  @keyframes thread-draw { from { transform: scaleX(0); } }
 }
 
 .group > a {
@@ -68,7 +86,10 @@
 
 .introduction h1 em {
   color: var(--section-accent);
-  font-style: normal;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
 }
 
 .introduction p {
@@ -203,8 +224,6 @@
   margin-bottom: .4rem;
   color: var(--section-accent);
   font: var(--fs-label)/1 var(--font-code, monospace);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 .quote {
@@ -249,3 +268,12 @@
     grid-row: 1 / 3;
   }
 }
+
+
+/* Editorial routes (About, Manifesto, Careers, Community): one reading column instead of the
+   label-and-content split, so long-form pages read as writing rather than a form. */
+.editorial .introduction { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.editorial .introduction h1 { max-width: 16ch; }
+.editorial .introduction p { max-width: var(--measure-lead); }
+.editorial .section { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding-inline-start: clamp(0rem, 14vw, 13rem); }
+.editorial .section h2 { max-width: 24ch; font-size: var(--fs-h3); letter-spacing: var(--tracking-snug); }

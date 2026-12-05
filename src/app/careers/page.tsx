@@ -4,12 +4,12 @@ import PublicPage, { PublicAction, PublicSection } from "@/components/public-inf
 
 export const metadata: Metadata = pageMetadata("/careers", {
   title: "Careers — Nuuvixx",
-  description: "Hiring information and ways to contribute to Nuuvixx projects.",
+  description: "Hiring information at Nuuvixx and practical ways to contribute to Nuuvixx projects, from code and documentation to issue reports.",
 });
 
 export default function CareersPage() {
   return (
-    <PublicPage
+    <PublicPage variant="editorial"
       group="Company"
       title={<>Careers at <em>Nuuvixx.</em></>}
       intro="We care about how software behaves under pressure and how clearly its engineers can explain what they built."

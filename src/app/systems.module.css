@@ -25,9 +25,25 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, .72fr);
   align-items: end;
   gap: clamp(1.25rem, 5vw, 5rem);
+  position: relative;
   padding-block: var(--route-hero-start) var(--route-hero-end);
-  border-bottom: 1px solid var(--system-line);
   background: radial-gradient(ellipse 43% 92% at 55% 0%, color-mix(in srgb, var(--system-light) 28%, transparent), transparent);
+}
+
+/* The thread arrives: a line of light along the bottom of the hero (see public-page.module.css). */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--brand-signal) 0, #ffbe7359 30%, var(--system-line) 70%);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero::after { animation: thread-draw 1.4s var(--brand-ease) .15s both; }
+  @keyframes thread-draw { from { transform: scaleX(0); } }
 }
 
 .hero > *,
@@ -49,7 +65,10 @@
 .hero h1 em,
 .display em {
   color: var(--system-accent);
-  font-style: normal;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
 }
 
 .hero p {
@@ -66,8 +85,6 @@
   align-items: center;
   color: var(--system-accent);
   font: 500 var(--fs-label)/1.5 var(--font-code);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 .label { margin-bottom: .9rem; }

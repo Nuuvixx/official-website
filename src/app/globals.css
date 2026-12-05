@@ -233,6 +233,14 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
+
+/* Accent words in headings use the italic serif everywhere; colour stays with each template. */
+:is(h1, h2) em {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
+}
 h3 { line-height: var(--lh-snug); letter-spacing: var(--tracking-snug); }
 h4, h5, h6 { line-height: var(--lh-snug); letter-spacing: 0; }
 

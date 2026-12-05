@@ -9,6 +9,8 @@ interface PublicPageProps {
   intro: string;
   actions?: ReactNode;
   theme?: "company" | "labs";
+  /** "editorial" sets long-form pages in a single reading column. */
+  variant?: "index" | "editorial";
   children?: ReactNode;
 }
 
@@ -68,9 +70,10 @@ export function PublicDirectory({ items }: { items: DirectoryItem[] }) {
   );
 }
 
-export default function PublicPage({ group, title, intro, actions, theme = "company", children }: PublicPageProps) {
+export default function PublicPage({ group, title, intro, actions, theme = "company", variant = "index", children }: PublicPageProps) {
+  const className = [styles.page, theme === "labs" && styles.labs, variant === "editorial" && styles.editorial].filter(Boolean).join(" ");
   return (
-    <div className={theme === "labs" ? `${styles.page} ${styles.labs}` : styles.page}>
+    <div className={className}>
       <header className={styles.hero}>
         <div className={styles.inner}>
           {group && <div className={styles.group}>{group}</div>}

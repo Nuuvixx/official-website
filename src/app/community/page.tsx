@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata("/community", {
 
 export default function CommunityPage() {
   return (
-    <PublicPage
+    <PublicPage variant="editorial"
       group="Community"
       title={<>Work in <em>the open.</em></>}
       intro="Share a reproducible issue, give feedback on a project, or tell us what you’re building."

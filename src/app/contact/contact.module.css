@@ -158,7 +158,6 @@
   font-family: var(--font-code);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
 }
