@@ -135,12 +135,16 @@ export default function SystemCore() {
     // always describe the same scroll position. Returns true while the scene is still settling.
     function tick(now: number): boolean {
       if (!inView || document.hidden) { last = 0; return false; }
-      const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+      const dt = last ? Math.min(.3, (now - last) / 1000) : 1 / 60;
       if (last && engine) {
         sampledFrames++;
         if (dt > .026) slowFrames++;
-        if (sampledFrames >= 40) {
-          if (slowFrames > 16 && engine.pixelRatio > 1) { engine.setPixelRatio(Math.max(1, engine.pixelRatio - .25)); dirty = true; }
+        if (sampledFrames >= 12) {
+          // Reduce fill cost earlier on devices that miss most frames, including software WebGL.
+          if (slowFrames >= 8 && engine.pixelRatio > .75) {
+            engine.setPixelRatio(Math.max(.75, engine.pixelRatio - .25));
+            dirty = true;
+          }
           sampledFrames = slowFrames = 0;
         }
       }
