@@ -1,38 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
-import { Pool, PoolConfig } from "pg";
+import { Pool, type PoolConfig } from "pg";
+import { postgresConnection } from "./postgres-config.mjs";
 import { CommercialInquiryRecord, LeadPersistenceResult, LeadStorageAdapter } from "./types";
 
 let poolInstance: Pool | null = null;
-
-function getSslConfig(connectionString: string): PoolConfig["ssl"] {
-  const isRemote = !connectionString.includes("localhost") && !connectionString.includes("127.0.0.1");
-  if (!isRemote) return undefined;
-
-  let ca = process.env.DATABASE_CA_CERT;
-  if (!ca && process.env.DATABASE_CA_FILE) {
-    try {
-      ca = fs.readFileSync(process.env.DATABASE_CA_FILE, "utf-8");
-    } catch (e) {
-      console.error("[PostgresPool CA File Read Error]:", (e as Error).message);
-    }
-  }
-
-  // Automatic trusted Supabase Root CA resolution if connecting to Supabase
-  if (!ca && (connectionString.includes("supabase.co") || connectionString.includes("supabase.com"))) {
-    try {
-      const defaultCertPath = path.join(process.cwd(), "src", "lib", "leads", "certs", "supabase-root-ca.crt");
-      if (fs.existsSync(defaultCertPath)) {
-        ca = fs.readFileSync(defaultCertPath, "utf-8");
-      }
-    } catch {}
-  }
-
-  return {
-    rejectUnauthorized: true,
-    ca: ca || undefined,
-  };
-}
 
 function getPool(): Pool {
   if (poolInstance) return poolInstance;
@@ -43,18 +13,16 @@ function getPool(): Pool {
   }
 
   const config: PoolConfig = {
-    connectionString,
+    ...postgresConnection(connectionString),
     max: 5, // Serverless-friendly max connection pool size
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 5000,
-    ssl: getSslConfig(connectionString),
   };
 
   poolInstance = new Pool(config);
 
-  poolInstance.on("error", (err) => {
-    // Avoid leaking connection strings or credentials
-    console.error("[PostgresPool Client Error]:", err.message);
+  poolInstance.on("error", () => {
+    console.error("[Postgres] Idle client connection failed.");
   });
 
   return poolInstance;
@@ -99,10 +67,8 @@ export class PostgresLeadAdapter implements LeadStorageAdapter {
         allowed: count < maxRequests,
         count,
       };
-    } catch (err: unknown) {
-      console.warn("[PostgresLeadAdapter Distributed Rate Check Fallback]:", (err as Error).message);
-      // Fallback to allowing request if rate check query fails, so DB transient issue doesn't block users
-      return { allowed: true, count: 0 };
+    } catch {
+      throw new Error("Inquiry rate check unavailable.");
     }
   }
 
@@ -167,19 +133,17 @@ export class PostgresLeadAdapter implements LeadStorageAdapter {
       }
 
       return {
-        success: true,
+        success: false,
         id: record.id,
         inquiryRef: record.inquiryRef,
-        isDuplicate: true,
       };
-    } catch (err: unknown) {
-      const errorMessage = (err as Error).message;
-      console.error("[PostgresLeadAdapter Save Error]:", errorMessage);
+    } catch {
+      console.error("[Postgres] Inquiry persistence failed.");
       return {
         success: false,
         id: record.id,
         inquiryRef: record.inquiryRef,
-        error: errorMessage,
+        error: "Inquiry persistence failed.",
       };
     }
   }

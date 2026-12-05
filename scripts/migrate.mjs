@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
+import { postgresConnection } from "../src/lib/leads/postgres-config.mjs";
 const { Client } = pg;
 
 async function runMigration() {
@@ -10,29 +11,9 @@ async function runMigration() {
     process.exit(1);
   }
 
-  const isRemote = !connectionString.includes("localhost") && !connectionString.includes("127.0.0.1");
-  let sslConfig = undefined;
-
-  if (isRemote) {
-    let ca = process.env.DATABASE_CA_CERT;
-    if (!ca) {
-      try {
-        const caPath = path.join(process.cwd(), "src", "lib", "leads", "certs", "supabase-root-ca.crt");
-        ca = await fs.readFile(caPath, "utf-8");
-      } catch {}
-    }
-    sslConfig = {
-      rejectUnauthorized: true,
-      ca,
-    };
-  }
-
-  const client = new Client({
-    connectionString,
-    ssl: sslConfig,
-  });
-
+  let client;
   try {
+    client = new Client(postgresConnection(connectionString));
     console.log("[MIGRATE] Connecting to PostgreSQL with strict TLS verification...");
     await client.connect();
 
@@ -57,14 +38,11 @@ async function runMigration() {
 
     console.log("[MIGRATE] ✓ Verified table 'commercial_inquiries' exists.");
 
-    await client.end();
-    process.exit(0);
-  } catch (err) {
-    console.error("[MIGRATE FAILED]:", err.message);
-    try {
-      await client.end();
-    } catch {}
-    process.exit(1);
+  } catch {
+    console.error("[MIGRATE] Failed. Check schema permissions, database connectivity and CA configuration.");
+    process.exitCode = 1;
+  } finally {
+    await client?.end().catch(() => {});
   }
 }
 

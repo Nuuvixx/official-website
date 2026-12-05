@@ -1,14 +1,10 @@
 import crypto from "node:crypto";
 
-const IP_SALT = process.env.LEADS_IP_SALT || "nuuvixx-inquiry-salt-v1";
+const IP_SALT = process.env.LEADS_IP_SALT?.trim() || crypto.randomBytes(32);
 
-/**
- * Anonymizes client IP address using SHA-256 HMAC with server-side salt.
- * Ensures zero plaintext IP storage, complying with GDPR/CCPA data minimization.
- */
+/** Pseudonymize the edge-provided address before storing it. */
 export function anonymizeIp(ip: string): string {
-  const cleanIp = ip.split(",")[0].trim().replace(/:\d+$/, "");
-  return crypto.createHmac("sha256", IP_SALT).update(cleanIp).digest("hex").slice(0, 32);
+  return crypto.createHmac("sha256", IP_SALT).update(ip).digest("hex").slice(0, 32);
 }
 
 /**

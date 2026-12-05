@@ -16,7 +16,7 @@ export function getLeadStorageAdapter(): {
   }
 
   // If in production and no database is configured
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEV_LOCAL_STORAGE !== "true") {
+  if (process.env.NODE_ENV === "production" && (process.env.VERCEL_ENV === "production" || process.env.ALLOW_DEV_LOCAL_STORAGE !== "true")) {
     return { adapter: null, mode: "unconfigured_production" };
   }
 

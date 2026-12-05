@@ -1,39 +1,18 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import pg from "pg";
+import { postgresConnection } from "../src/lib/leads/postgres-config.mjs";
 const { Client } = pg;
 
 async function runRetentionCleanup() {
-  const connectionString =
-    process.env.RETENTION_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const connectionString = process.env.RETENTION_DATABASE_URL;
   if (!connectionString) {
-    console.error("[ERROR] Neither RETENTION_DATABASE_URL nor DATABASE_URL is defined.");
-    process.exit(1);
+    console.error("[RETENTION] RETENTION_DATABASE_URL is required.");
+    process.exitCode = 1;
+    return;
   }
 
-  const isRemote = !connectionString.includes("localhost") && !connectionString.includes("127.0.0.1");
-  let sslConfig = undefined;
-
-  if (isRemote) {
-    let ca = process.env.DATABASE_CA_CERT;
-    if (!ca) {
-      try {
-        const caPath = path.join(process.cwd(), "src", "lib", "leads", "certs", "supabase-root-ca.crt");
-        ca = await fs.readFile(caPath, "utf-8");
-      } catch {}
-    }
-    sslConfig = {
-      rejectUnauthorized: true,
-      ca,
-    };
-  }
-
-  const client = new Client({
-    connectionString,
-    ssl: sslConfig,
-  });
-
+  let client;
   try {
+    client = new Client(postgresConnection(connectionString));
     console.log("[RETENTION] Connecting to PostgreSQL with strict TLS validation...");
     await client.connect();
 
@@ -66,14 +45,11 @@ async function runRetentionCleanup() {
       console.log("[RETENTION] Zero inquiries require retention redaction at this time.");
     }
 
-    await client.end();
-    process.exit(0);
-  } catch (err) {
-    console.error("[RETENTION CLEANUP ERROR]:", err.message);
-    try {
-      await client.end();
-    } catch {}
-    process.exit(1);
+  } catch {
+    console.error("[RETENTION] Cleanup failed. Check the restricted role, database connectivity and CA configuration.");
+    process.exitCode = 1;
+  } finally {
+    await client?.end().catch(() => {});
   }
 }
 

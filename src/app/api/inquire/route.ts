@@ -1,62 +1,17 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { CommercialInquiryInput, CommercialInquiryRecord } from "@/lib/leads/types";
+import type { CommercialInquiryRecord } from "@/lib/leads/types";
 import { anonymizeIp, computeIdempotencyHash } from "@/lib/leads/security";
 import { getLeadStorageAdapter } from "@/lib/leads/storage";
 import { dispatchLeadNotification } from "@/lib/leads/webhookNotifier";
 import { STUDIO_SERVICES } from "@/data/studioServices";
 import { CONTACT_EMAIL } from "@/data/contact";
+import { clientIp, createFormLimiter, readFormRequest } from "@/lib/leads/form-request";
 
 const ALLOWED_SERVICES = new Set([...STUDIO_SERVICES.map(({ id }) => id), "custom-enterprise"]);
 
-// In-memory sliding-window IP rate limiter (pre-filter)
-const ipRequestTimestamps = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const RATE_LIMIT_MAX = 5; // 5 inquiries per 10 minutes
+const limitRequest = createFormLimiter();
 
-function checkMemoryRateLimit(ipHash: string): { allowed: boolean; retryAfterSeconds: number } {
-  const now = Date.now();
-  const timestamps = ipRequestTimestamps.get(ipHash) || [];
-  const validTimestamps = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-
-  if (validTimestamps.length >= RATE_LIMIT_MAX) {
-    const oldest = validTimestamps[0];
-    const retryAfterSeconds = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
-    ipRequestTimestamps.set(ipHash, validTimestamps);
-    return { allowed: false, retryAfterSeconds };
-  }
-
-  validTimestamps.push(now);
-  ipRequestTimestamps.set(ipHash, validTimestamps);
-
-  // Periodic garbage collection
-  if (ipRequestTimestamps.size > 2000) {
-    for (const [key, val] of ipRequestTimestamps.entries()) {
-      if (val.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) {
-        ipRequestTimestamps.delete(key);
-      }
-    }
-  }
-
-  return { allowed: true, retryAfterSeconds: 0 };
-}
-
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const firstIp = forwarded.split(",")[0].trim();
-    if (firstIp) return firstIp;
-  }
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp && realIp.trim()) return realIp.trim();
-  const cfIp = request.headers.get("cf-connecting-ip");
-  if (cfIp && cfIp.trim()) return cfIp.trim();
-  return "127.0.0.1";
-}
-
-// -----------------------------------------------------------------------------
-// Explicitly reject non-POST methods to prevent public discovery or retrieval
-// -----------------------------------------------------------------------------
 export async function GET() {
   return NextResponse.json(
     { success: false, error: "Method not allowed. Use POST to submit commercial inquiries." },
@@ -66,64 +21,20 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    // 1. Content-Type and Payload Size Validation
-    const contentType = request.headers.get("content-type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) {
+    const ipHash = anonymizeIp(clientIp(request));
+    const retryAfter = limitRequest(ipHash);
+    if (retryAfter) {
       return NextResponse.json(
-        { success: false, error: "Unsupported Media Type. Content-Type must be application/json." },
-        { status: 415 }
+        { success: false, error: `Too many inquiries from this network. Please try again later or email ${CONTACT_EMAIL}.` },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } },
       );
     }
 
-    const contentLengthHeader = request.headers.get("content-length");
-    if (contentLengthHeader) {
-      const contentLength = parseInt(contentLengthHeader, 10);
-      if (!isNaN(contentLength) && contentLength > 65536) { // 64KB max
-        return NextResponse.json(
-          { success: false, error: "Payload Too Large. Inquiries must not exceed 64KB." },
-          { status: 413 }
-        );
-      }
+    const parsed = await readFormRequest(request);
+    if ("error" in parsed) {
+      return NextResponse.json({ success: false, error: parsed.error }, { status: parsed.status });
     }
-
-    // 2. Client Identity & Abuse Protection
-    const rawIp = getClientIp(request);
-    const ipHash = anonymizeIp(rawIp);
-
-    // In-memory rate limiting check (fast pre-filter)
-    const memRateCheck = checkMemoryRateLimit(ipHash);
-    if (!memRateCheck.allowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Too many inquiries submitted from this network. Please wait a few minutes before trying again or email us directly at ${CONTACT_EMAIL}.`,
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(memRateCheck.retryAfterSeconds) },
-        }
-      );
-    }
-
-    // 3. Safe JSON Body Parsing
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { success: false, error: "Invalid JSON request payload." },
-        { status: 400 }
-      );
-    }
-
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json(
-        { success: false, error: "Request payload must be a JSON object." },
-        { status: 400 }
-      );
-    }
-
-    const payload = body as Partial<CommercialInquiryInput>;
+    const payload = parsed.body;
 
     // 4. Anti-spam Honeypot Check (Silently drop bots without processing)
     if (payload.honeypot && typeof payload.honeypot === "string" && payload.honeypot.trim() !== "") {
@@ -242,19 +153,25 @@ export async function POST(request: Request) {
     // 7. Resolve Durable Storage Adapter
     const { adapter, mode } = getLeadStorageAdapter();
 
-    if (mode === "unconfigured_production" || !adapter) {
-      console.error("[Inquiry Storage Critical] Production durable storage is unconfigured. DATABASE_URL is missing.");
+    if (!adapter || (mode === "postgres" && process.env.NODE_ENV === "production" && !process.env.LEADS_IP_SALT?.trim())) {
+      console.error("[Inquiry] Durable storage or the IP hashing secret is unconfigured.");
       return NextResponse.json(
         {
           success: false,
-          error: `Inquiry intake is currently undergoing scheduled infrastructure updates. Please email our engineering desk directly at ${CONTACT_EMAIL}.`,
+          error: `Project intake is temporarily unavailable. Please email our engineering desk at ${CONTACT_EMAIL}.`,
         },
         { status: 503 }
       );
     }
 
     // 8. Distributed Rate Limit Check (Multi-instance Cross-Container)
-    const distRateCheck = await adapter.checkDistributedRateLimit(ipHash, 10, 5);
+    const distRateCheck = await adapter.checkDistributedRateLimit(ipHash, 10, 5).catch(() => null);
+    if (!distRateCheck) {
+      return NextResponse.json({
+        success: false,
+        error: `Project intake is temporarily unavailable. Please email ${CONTACT_EMAIL}.`,
+      }, { status: 503 });
+    }
     if (!distRateCheck.allowed) {
       return NextResponse.json(
         {
@@ -282,21 +199,17 @@ export async function POST(request: Request) {
     // 10. Privacy-Sanitized Operational Logging (ZERO PII leaked in logs)
     console.log(`[LEAD_PROCESSED] ref=${saveResult.inquiryRef} service=${inquiryRecord.service} isDuplicate=${Boolean(saveResult.isDuplicate)} status=PERSISTED`);
 
-    // 11. Asynchronous Webhook Notification Dispatch
-    if (!saveResult.isDuplicate) {
-      // Fire notification in background; do not block or fail client response if remote webhook is slow
-      dispatchLeadNotification(inquiryRecord).catch((webhookErr) => {
-        console.warn(`[Webhook Background Error] Non-fatal notification failure for ref: ${saveResult.inquiryRef}:`, (webhookErr as Error).message);
-      });
+    if (!saveResult.isDuplicate && process.env.LEADS_WEBHOOK_URL) {
+      after(async () => { await dispatchLeadNotification(inquiryRecord); });
     }
 
     return NextResponse.json({
       success: true,
-      message: "Thank you for reaching out. A Nuuvixx engineering lead will review your submission and reply within 24 business hours.",
+      message: "Thank you for reaching out. A Nuuvixx engineering lead will review your submission and follow up.",
       inquiryId: saveResult.inquiryRef,
     });
-  } catch (err: unknown) {
-    console.error("[Inquiry API Unhandled Error]:", (err as Error).message);
+  } catch {
+    console.error("[Inquiry] Unexpected server error.");
     return NextResponse.json(
       {
         success: false,
