@@ -381,7 +381,7 @@
 }
 
 .statusBadge {
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
@@ -434,7 +434,7 @@
 }
 
 .severityTag {
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 3px;
