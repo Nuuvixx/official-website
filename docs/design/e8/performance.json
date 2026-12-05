@@ -1,38 +1,38 @@
 {
   "heroExit": {
-    "frames": 120,
+    "frames": 128,
     "p50": 17,
-    "p95": 100,
-    "p99": 133,
-    "over33": 41,
-    "over50": 20,
+    "p95": 83,
+    "p99": 117,
+    "over33": 34,
+    "over50": 14,
     "longAnimationFrames": [
-      131,
-      89,
-      81,
-      164
+      119,
+      298,
+      69,
+      160
     ],
     "running": [],
     "atFooter": false
   },
   "coreEntry": {
-    "frames": 137,
+    "frames": 138,
     "p50": 17,
     "p95": 50,
-    "p99": 67,
-    "over33": 36,
-    "over50": 9,
+    "p99": 50,
+    "over33": 37,
+    "over50": 6,
     "longAnimationFrames": [],
     "running": [],
     "atFooter": false
   },
   "coreExit": {
-    "frames": 185,
+    "frames": 187,
     "p50": 17,
     "p95": 50,
     "p99": 50,
-    "over33": 16,
-    "over50": 3,
+    "over33": 17,
+    "over50": 2,
     "longAnimationFrames": [],
     "running": [],
     "atFooter": false
@@ -49,7 +49,7 @@
     "atFooter": true
   },
   "ringActivation": {
-    "frames": 203,
+    "frames": 204,
     "p50": 17,
     "p95": 17,
     "p99": 17,
@@ -60,7 +60,7 @@
     "atFooter": true
   },
   "landscapeToFooter": {
-    "frames": 199,
+    "frames": 196,
     "p50": 17,
     "p95": 17,
     "p99": 17,
