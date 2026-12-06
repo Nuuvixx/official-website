@@ -26,23 +26,23 @@
   --brand-ease: cubic-bezier(.22, 1, .36, 1);
 
   /* Shared type roles, from cinematic display to dense technical labels. */
-  --fs-display: clamp(2.25rem, 1.4rem + 5vw, 5rem);
-  --fs-title: clamp(1.875rem, 1.38rem + 2.05vw, 3.5rem);
-  --fs-h2: clamp(1.625rem, 1.37rem + 1vw, 2.5rem);
-  --fs-h3: clamp(1.125rem, 1.032rem + .43vw, 1.5rem);
+  --fs-display: clamp(2.5rem, 1.85rem + 2.65vw, 4rem);
+  --fs-title: clamp(1.875rem, 1.61rem + 1.1vw, 2.5rem);
+  --fs-h2: var(--fs-title);
+  --fs-h3: clamp(1.25rem, 1.14rem + .45vw, 1.5rem);
   --fs-h4: var(--fs-h3);
-  --fs-lead: clamp(1rem, .94rem + .28vw, 1.125rem);
+  --fs-lead: var(--fs-body);
   --fs-body: 1rem;
   --fs-body-lg: var(--fs-lead);
   --fs-small: .875rem;
-  --fs-caption: .8125rem;
+  --fs-caption: var(--fs-small);
   --fs-label: .75rem;
-  --fs-nav: .9375rem;
+  --fs-nav: var(--fs-body);
   --fs-button: var(--fs-nav);
   --fs-footer: var(--fs-small);
 
-  --lh-display: 1.05;
-  --lh-title: 1.13;
+  --lh-display: 1.08;
+  --lh-title: var(--lh-heading);
   --lh-heading: 1.2;
   --lh-snug: 1.3;
   --lh-body: 1.6;

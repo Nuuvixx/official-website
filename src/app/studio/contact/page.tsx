@@ -3,7 +3,8 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
-import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
+import { STUDIO_SERVICES } from "@/data/studioServices";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import system from "../../systems.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio/contact", {
@@ -11,7 +12,9 @@ export const metadata: Metadata = pageMetadata("/studio/contact", {
   description: "Tell Nuuvixx Studio what you need to launch, fix, or build. Get a scoped proposal before work begins.",
 });
 
-export default function StudioContactPage() {
+export default async function StudioContactPage({ searchParams }: { searchParams: Promise<{ service?: string | string[] }> }) {
+  const { service } = await searchParams;
+  const selected = STUDIO_SERVICES.find(item => item.id === service)?.id;
   return (
     <div className={system.page}>
       <section className={system.formLayout} aria-labelledby="studio-intake">
@@ -20,13 +23,10 @@ export default function StudioContactPage() {
           <h1 id="studio-intake" className={system.display}>Start a <em>project.</em></h1>
           <p>Tell us what you need to launch, fix, or build. We’ll review your brief and confirm the scope before quoting.</p>
           <ul className={system.routeList}>
-            <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
-            {CONTACT_EMAIL !== FALLBACK_EMAIL && (
-              <li><a href={`mailto:${FALLBACK_EMAIL}`}>Fallback email <ArrowUpRight aria-hidden size={16} /></a></li>
-            )}
+            <li><a href={`mailto:${FALLBACK_EMAIL}`}>{FALLBACK_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
           </ul>
         </div>
-        <CommercialInquiryForm headingLevel={2} sourceContext="Dedicated Studio Contact Page" />
+        <CommercialInquiryForm defaultService={selected} headingLevel={2} sourceContext="Dedicated Studio Contact Page" />
       </section>
 
       <section className={system.section} aria-labelledby="intake-next">

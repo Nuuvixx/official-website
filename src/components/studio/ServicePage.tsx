@@ -2,16 +2,13 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, CaretRight, CheckCircle, MinusCircle, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import type { CommercialService } from "@/data/studioServices";
 import { breadcrumbJsonLd, JsonLd, serviceJsonLd } from "@/lib/structured-data";
+import { currentAmount, formatRate, SERVICE_PACKAGES } from "@/data/commercialPricing";
+import { getDecemberOffer } from "@/lib/commercial-offer";
+import DecemberOffer from "./DecemberOffer";
 import styles from "./service-page.module.css";
-
-/** The lowest published price in a range such as "$99 – $249", if there is one. */
-function priceFrom(range: string) {
-  const match = range.match(/\$(\d+)/);
-  return match ? Number(match[1]) : undefined;
-}
 
 export interface ServicePageConfig {
   service: CommercialService;
@@ -26,7 +23,7 @@ export interface ServicePageConfig {
   scope: { title: string; intro: string };
   boundary: { title: string; body: string };
   process: { title: string; intro: string };
-  pricing: { headline?: string; cta: string };
+  pricing: { cta: string };
   faqTitle: string;
   intake: { title: string; intro: string; defaultService: string; sourceContext: string };
 }
@@ -41,9 +38,12 @@ const SECTIONS = [
   ["intake", "Inquiry"],
 ] as const;
 
-export default function ServicePage(config: ServicePageConfig) {
+export default async function ServicePage(config: ServicePageConfig) {
   const { service, tone, icon, hero, flow, demo, scope, boundary, process, pricing, intake } = config;
-  const price = pricing.headline ?? service.introPricing.range;
+  const december = await getDecemberOffer();
+  const entry = SERVICE_PACKAGES[service.slug][0];
+  const amount = currentAmount(entry, december);
+  const price = formatRate(amount, entry.startingAt);
   const serviceName = service.name.replace(/^Nuuvixx (?!Secure)/, "");
   const servicePath = `/studio/${service.slug}`;
 
@@ -51,7 +51,7 @@ export default function ServicePage(config: ServicePageConfig) {
     <article className={styles.page} data-tone={tone}>
       <JsonLd data={[
         breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Studio", path: "/studio" }, { name: serviceName, path: servicePath }]),
-        serviceJsonLd({ name: service.name, description: service.tagline, path: servicePath, priceFrom: priceFrom(service.introPricing.range) }),
+        serviceJsonLd({ name: service.name, description: service.tagline, path: servicePath, priceFrom: amount ?? undefined }),
       ]} />
       <header className={styles.hero}>
         <div className={styles.heroBody}>
@@ -75,9 +75,9 @@ export default function ServicePage(config: ServicePageConfig) {
             <ol>{flow.steps.map(step => <li key={step}>{step}</li>)}</ol>
           </figure>
           <dl className={styles.priceChip}>
-            <dt>Introductory pricing</dt>
+            <dt>{december ? "December introductory rate" : "Starting scope"}</dt>
             <dd>{price}</dd>
-            <dd className={styles.priceModel}>{service.introPricing.model}</dd>
+            <dd className={styles.priceModel}>{entry.name}</dd>
           </dl>
         </aside>
       </header>
@@ -153,10 +153,14 @@ export default function ServicePage(config: ServicePageConfig) {
       <section id="pricing" className={styles.section} aria-labelledby="pricing-title">
         <div className={styles.pricing}>
           <div>
-            <p className={styles.label}>Introductory pricing</p>
+            <p className={styles.label}>{december ? "December introductory rate" : "Starting scope"}</p>
             <h2 id="pricing-title" className={styles.price}>{price}</h2>
-            <p className={styles.priceModelLarge}>{service.introPricing.model}</p>
-            <p className={styles.priceNote}>{service.introPricing.note}</p>
+            <p className={styles.priceModelLarge}>{entry.name}</p>
+            <p className={styles.priceNote}>{entry.scope}</p>
+            {december && <>
+              <p className={styles.priceNote}>{entry.standard === null ? "Standard engagements are custom-scoped." : `Planned standard rate: ${formatRate(entry.standard, entry.startingAt)}.`}</p>
+              <div className={styles.priceNote}><DecemberOffer /></div>
+            </>}
           </div>
           <div className={styles.pricingSide}>
             {service.futureRoadmap && (
@@ -187,7 +191,7 @@ export default function ServicePage(config: ServicePageConfig) {
         <div className={styles.intakeIntro}>
           <h2 id="intake-title">{intake.title}</h2>
           <p>{intake.intro}</p>
-          <p className={styles.intakeEmail}>Prefer email? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+          <p className={styles.intakeEmail}>Prefer email? <a href={`mailto:${FALLBACK_EMAIL}`}>{FALLBACK_EMAIL}</a></p>
           <p className={styles.intakeSafety}>Share descriptions or public links first. Keep credentials and private customer data out of the form.</p>
         </div>
         <CommercialInquiryForm defaultService={intake.defaultService} sourceContext={intake.sourceContext} />

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LAUNCH_RESCUE, STUDIO_SERVICES } from "@/data/studioServices";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
+import { serviceRate } from "@/data/commercialPricing";
+import { getDecemberOffer } from "@/lib/commercial-offer";
+import DecemberOffer from "@/components/studio/DecemberOffer";
 import system from "../systems.module.css";
 import styles from "./studio-index.module.css";
 
@@ -35,7 +38,8 @@ const briefs: Partial<Record<string, { problem: string; outcome: string }>> = {
   },
 };
 
-export default function StudioOverviewPage() {
+export default async function StudioOverviewPage() {
+  const december = await getDecemberOffer();
   return (
     <div className={system.page}>
       <header className={system.hero}>
@@ -59,7 +63,7 @@ export default function StudioOverviewPage() {
           <p>Bring an unfinished or unreliable application. We trace what is blocking the release, agree on the checks, and verify the repair.</p>
           <div className={system.actions}>
             <Link href="/studio/launch-rescue" className={system.button}>Explore Launch &amp; Rescue <ArrowRight aria-hidden size={16} /></Link>
-            <span className={styles.price}>{LAUNCH_RESCUE.introPricing.range}</span>
+            <span className={styles.price}>{serviceRate("launch-rescue", december)}{december && " · December rate"}</span>
           </div>
         </div>
         <ol className={styles.featurePath} aria-label="Launch and Rescue process">
@@ -74,13 +78,14 @@ export default function StudioOverviewPage() {
           <h2 id="studio-services">Where we can help.</h2>
           <p>Each service addresses an operational problem. Find the one that matches what your team needs to deliver.</p>
         </div>
+        {december && <DecemberOffer />}
         <ul className={styles.services}>
           {STUDIO_SERVICES.filter(service => service.id !== LAUNCH_RESCUE.id).map(service => (
             <li key={service.id}>
               <Link href={`/studio/${service.slug}`} className={styles.service}>
                 <div>
                   <h3>{service.name.replace(/^Nuuvixx /, "")}</h3>
-                  <div className={styles.price}>{service.introPricing.range}</div>
+                  <div className={styles.price}>{serviceRate(service.slug, december)}</div>
                 </div>
                 <div className={styles.serviceCopy}>
                   <p>{briefs[service.id]?.problem ?? service.tagline}</p>

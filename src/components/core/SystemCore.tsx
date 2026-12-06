@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ArcMotion from "./ArcMotion";
 import { SignalHead, SignalPiece } from "@/components/motion/signal-parts";
 import styles from "./system-core.module.css";
@@ -50,6 +51,12 @@ export default function SystemCore() {
                 <h3 id={`core-${id}-title`}>{title}</h3>
                 <p>{description}</p>
               </div>
+              {id === "release" && (
+                <div className={styles.releaseActions} data-arc-actions>
+                  <Link className={styles.primary} href="/studio/launch-rescue" prefetch={false}>Launch &amp; Rescue</Link>
+                  <Link className={styles.secondary} href="/studio/contact?service=launch-rescue" prefetch={false}>Project inquiry</Link>
+                </div>
+              )}
               {/* Original transparent vectors retain crisp interface labels at every pixel density. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className={styles.visual} data-arc-visual={id} width="760" height="440" alt={alt} src={`/cinema/arc/${id}.svg`} loading="lazy" decoding="async" />

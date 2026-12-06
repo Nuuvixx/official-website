@@ -5,7 +5,7 @@ import { anonymizeIp, computeIdempotencyHash } from "@/lib/leads/security";
 import { getLeadStorageAdapter } from "@/lib/leads/storage";
 import { dispatchLeadNotification } from "@/lib/leads/webhookNotifier";
 import { STUDIO_SERVICES } from "@/data/studioServices";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import { clientIp, createFormLimiter, readFormRequest } from "@/lib/leads/form-request";
 
 const ALLOWED_SERVICES = new Set([...STUDIO_SERVICES.map(({ id }) => id), "custom-enterprise"]);
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const retryAfter = limitRequest(ipHash);
     if (retryAfter) {
       return NextResponse.json(
-        { success: false, error: `Too many inquiries from this network. Please try again later or email ${CONTACT_EMAIL}.` },
+        { success: false, error: `Too many inquiries from this network. Please try again later or email ${FALLBACK_EMAIL}.` },
         { status: 429, headers: { "Retry-After": String(retryAfter) } },
       );
     }
@@ -158,7 +158,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `Project intake is temporarily unavailable. Please email our engineering desk at ${CONTACT_EMAIL}.`,
+          error: `Project intake is temporarily unavailable. Please email our engineering desk at ${FALLBACK_EMAIL}.`,
         },
         { status: 503 }
       );
@@ -169,14 +169,14 @@ export async function POST(request: Request) {
     if (!distRateCheck) {
       return NextResponse.json({
         success: false,
-        error: `Project intake is temporarily unavailable. Please email ${CONTACT_EMAIL}.`,
+        error: `Project intake is temporarily unavailable. Please email ${FALLBACK_EMAIL}.`,
       }, { status: 503 });
     }
     if (!distRateCheck.allowed) {
       return NextResponse.json(
         {
           success: false,
-          error: `Too many inquiries submitted from this network. Please wait a few minutes before trying again or email us directly at ${CONTACT_EMAIL}.`,
+          error: `Too many inquiries submitted from this network. Please wait a few minutes before trying again or email us directly at ${FALLBACK_EMAIL}.`,
         },
         { status: 429, headers: { "Retry-After": "600" } }
       );
@@ -190,7 +190,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `An unexpected storage failure occurred while recording your inquiry. Please email our founding engineers directly at ${CONTACT_EMAIL}.`,
+          error: `An unexpected storage failure occurred while recording your inquiry. Please email our founding engineers directly at ${FALLBACK_EMAIL}.`,
         },
         { status: 503 }
       );
@@ -213,7 +213,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: `An unexpected server error occurred while processing your request. Please email us directly at ${CONTACT_EMAIL}.`,
+        error: `An unexpected server error occurred while processing your request. Please email us directly at ${FALLBACK_EMAIL}.`,
       },
       { status: 500 }
     );
