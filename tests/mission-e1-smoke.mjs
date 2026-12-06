@@ -69,7 +69,7 @@ try {
   await page.getByRole("checkbox").check();
   await submit.click();
   await page.getByRole("alert").getByText("Inquiry service is unavailable.").waitFor();
-  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), `mailto:${process.env.NUUVIXX_EXPECTED_EMAIL || "hello@nuuvixx.com"}`);
+  assert.equal(await page.getByRole("link", { name: "Email Nuuvixx" }).getAttribute("href"), `mailto:${process.env.NUUVIXX_EXPECTED_EMAIL || "nuuvixx@gmail.com"}`);
   await submit.click();
   const confirmation = page.getByRole("heading", { name: "Inquiry confirmed" });
   await confirmation.waitFor();

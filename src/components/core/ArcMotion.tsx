@@ -37,6 +37,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
     const visuals = [...root.querySelectorAll<HTMLImageElement>("[data-arc-visual]")];
     const ids = visuals.map(image => image.dataset.arcVisual!);
     const captions = [...root.querySelectorAll<HTMLElement>("[data-arc-copy]")];
+    const actions = root.querySelector<HTMLElement>("[data-arc-actions]")!;
     const route = root.querySelector<SVGSVGElement>("[data-core-signal-path]")!;
     const inlet = route.querySelector<SVGGElement>("[data-piece='core-in']")!;
     const outlet = route.querySelector<SVGGElement>("[data-piece='core-out']")!;
@@ -55,6 +56,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       if (!motion.matches) {
         for (const visual of visuals) visual.style.removeProperty("transform");
         for (const caption of captions) caption.style.removeProperty("opacity");
+        actions.inert = false;
         delete root.dataset.chapter;
       }
       const width = stage.clientWidth;
@@ -111,6 +113,8 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
         const opening = i === 0 && progress <= hold(0);
         captions[i].style.opacity = opening ? "1" : String(1 - smooth(Math.abs(distance) / .48));
       }
+      const hideActions = previous[visuals.length - 1] > .10;
+      if (actions.inert !== hideActions) actions.inert = hideActions;
       if (root.dataset.chapter !== ids[current]) root.dataset.chapter = ids[current];
       const enter = windowProgress(scrollY, coreEntryScroll(top, viewportHeight), start);
       const release = start + hold(ids.length - 1) * span;

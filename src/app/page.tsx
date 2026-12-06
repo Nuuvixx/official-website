@@ -9,6 +9,9 @@ import Thread from "@/components/motion/Thread";
 import { HeroSignal, PortalSignal, SkySignal } from "./signal-art";
 import { LAUNCH_RESCUE, STUDIO_SERVICES } from "@/data/studioServices";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/structured-data";
+import { serviceRate } from "@/data/commercialPricing";
+import { getDecemberOffer } from "@/lib/commercial-offer";
+import DecemberOffer from "@/components/studio/DecemberOffer";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = pageMetadata("/", {
@@ -27,15 +30,6 @@ const SERVICE_PROBLEMS: Record<(typeof SERVICE_ORDER)[number], string> = {
   trade: "Shipping documents that disagree with each other.",
 };
 
-const services = SERVICE_ORDER.map(slug => {
-  const service = slug === "launch-rescue" ? LAUNCH_RESCUE : STUDIO_SERVICES.find(item => item.slug === slug)!;
-  return {
-    href: `/studio/${slug}`,
-    name: service.name.replace(/^Nuuvixx (?!Secure)/, ""),
-    problem: SERVICE_PROBLEMS[slug],
-    price: service.introPricing.range.replace("Validation Pilot / Custom Scope", "Pilot · custom scope"),
-  };
-});
 
 const projects = [
   { href: "https://agentverse.nuuvixx.com", name: "AgentVerse", role: "Agent execution", status: "Public site" },
@@ -44,7 +38,17 @@ const projects = [
   { href: "https://github.com/Nuuvixx/AgentChaos", name: "AgentChaos", role: "Fault injection for agents", status: "Research repository" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const december = await getDecemberOffer();
+  const services = SERVICE_ORDER.map(slug => {
+    const service = slug === "launch-rescue" ? LAUNCH_RESCUE : STUDIO_SERVICES.find(item => item.slug === slug)!;
+    return {
+      href: `/studio/${slug}`,
+      name: service.name.replace(/^Nuuvixx (?!Secure)/, ""),
+      problem: SERVICE_PROBLEMS[slug],
+      price: serviceRate(slug, december),
+    };
+  });
   return (
     <div className={styles.home} data-home-page>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }])} />
@@ -89,6 +93,7 @@ export default function Home() {
               Studio. <em>Built to deliver.</em>
             </h2>
             <p className={styles.divisionIntro}>Fixed-scope engineering for the work between prototype and production.</p>
+            {december && <div className={styles.decemberOffer}><DecemberOffer /></div>}
             <ol className={styles.index} data-signal-anchor="studio-rule">
               {services.map((service, index) => (
                 <li key={service.href} data-thread-node>

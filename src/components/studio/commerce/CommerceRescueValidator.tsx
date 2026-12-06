@@ -330,7 +330,7 @@ export default function CommerceRescueValidator() {
               href="#intake"
               className={styles.remediationCta}
             >
-              Request Human Feed Remediation ($99 – $249)
+              Request scoped feed remediation
               <ArrowRight size={14} weight="bold" />
             </a>
           </div>

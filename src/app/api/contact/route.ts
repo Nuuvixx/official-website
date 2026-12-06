@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import { clientIp, createFormLimiter, readFormRequest } from "@/lib/leads/form-request";
 import { siteOrigin } from "@/lib/site-origin";
 
 const limitRequest = createFormLimiter();
 const unavailable = () => NextResponse.json(
-  { error: `Message delivery is temporarily unavailable. Please email ${CONTACT_EMAIL} directly.` },
+  { error: `Message delivery is temporarily unavailable. Please email ${FALLBACK_EMAIL} directly.` },
   { status: 503 },
 );
 

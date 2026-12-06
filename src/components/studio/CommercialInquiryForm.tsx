@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { PaperPlaneRight, CheckCircle, WarningCircle, CircleNotch } from "@phosphor-icons/react";
+import { BUDGET_OPTIONS } from "@/data/commercialPricing";
 import styles from "./commercial-inquiry.module.css";
 import { STUDIO_SERVICES } from "@/data/studioServices";
-import { CONTACT_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 
 interface CommercialInquiryFormProps {
   defaultService?: string;
@@ -219,7 +220,7 @@ export default function CommercialInquiryForm({
             >
               {STUDIO_SERVICES.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.introPricing.range})
+                  {s.name}
                 </option>
               ))}
               <option value="custom-enterprise">Custom Architecture / Enterprise Advisory</option>
@@ -255,11 +256,8 @@ export default function CommercialInquiryForm({
               onChange={handleChange}
               className={styles.select}
             >
-              <option value="">Select an introductory tier...</option>
-              <option value="intro-100-250">$99 – $250 (Fixed-Scope Pilot / Diagnostic)</option>
-              <option value="tier-250-500">$250 – $500 (Comprehensive Remediation)</option>
-              <option value="tier-500-1500">$500 – $1,500 (Complex Multi-System Engagement)</option>
-              <option value="custom">Custom / Retainer</option>
+              <option value="">Select an estimated budget</option>
+              {BUDGET_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </div>
 
@@ -302,7 +300,7 @@ export default function CommercialInquiryForm({
           <div role="alert" className={`${styles.statusMessage} ${styles.errorMessage}`}>
             <WarningCircle size={18} weight="fill" style={{ marginRight: 6, verticalAlign: "middle" }} />
             {errorMessage}
-            {status === "error" && <> <a href={`mailto:${CONTACT_EMAIL}`}>Email Nuuvixx</a></>}
+            {status === "error" && <> <a href={`mailto:${FALLBACK_EMAIL}`}>Email Nuuvixx</a></>}
           </div>
         )}
 

@@ -122,7 +122,7 @@
   letter-spacing: var(--tracking-display);
 }
 
-.hero h1 em { font-size: 1.08em; letter-spacing: -.02em; }
+.hero h1 em { font-size: 1em; letter-spacing: -.02em; }
 
 .line { display: block; overflow: clip; padding-bottom: .06em; }
 .line > span { display: inline-block; }
@@ -668,3 +668,6 @@
   }
   .closingFrame:focus-within { opacity: 1; transform: none; }
 }
+
+.decemberOffer { margin-block: var(--space-4); color: var(--brand-muted); font-size: var(--fs-small); }
+.decemberOffer strong { color: var(--brand-text); }

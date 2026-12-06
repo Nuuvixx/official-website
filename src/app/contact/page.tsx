@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
-import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
+import { FALLBACK_EMAIL } from "@/data/contact";
 import system from "../systems.module.css";
 
 export const metadata: Metadata = pageMetadata("/contact", {
@@ -20,10 +20,7 @@ export default function ContactPage() {
           <h1 id="nuuvixx-contact" className={system.display}>Let’s talk <em>engineering.</em></h1>
           <p>Describe a commercial project, share an open-source idea, or ask about working together.</p>
           <ul className={system.routeList}>
-            <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
-            {CONTACT_EMAIL !== FALLBACK_EMAIL && (
-              <li><a href={`mailto:${FALLBACK_EMAIL}`}>Fallback email <ArrowUpRight aria-hidden size={16} /></a></li>
-            )}
+            <li><a href={`mailto:${FALLBACK_EMAIL}`}>{FALLBACK_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
             <li><a href="https://github.com/Nuuvixx">Nuuvixx on GitHub <ArrowUpRight aria-hidden size={16} /></a></li>
             <li><a href="https://x.com/nuuvixx">Nuuvixx on X <ArrowUpRight aria-hidden size={16} /></a></li>
           </ul>

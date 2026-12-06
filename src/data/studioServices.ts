@@ -1,6 +1,8 @@
+import type { PricedService } from "./commercialPricing";
+
 export interface CommercialService {
   id: string;
-  slug: string;
+  slug: PricedService;
   name: string;
   division: string;
   tagline: string;
@@ -17,11 +19,6 @@ export interface CommercialService {
     title: string;
     description: string;
   }[];
-  introPricing: {
-    range: string;
-    model: string;
-    note: string;
-  };
   futureRoadmap: string;
   faqs: {
     question: string;
@@ -70,11 +67,6 @@ export const LAUNCH_RESCUE = {
     { step: "03", title: "Repair", description: "Implement the agreed changes and run focused checks on the affected flows." },
     { step: "04", title: "Hand over", description: "Share the evidence, remaining risks, and instructions for deploying or rolling back." },
   ],
-  introPricing: {
-    range: "Proposed from $99",
-    model: "Assessment and scoped implementation",
-    note: "Indicative USD pricing for review. We confirm the scope and quote before work starts.",
-  },
   futureRoadmap: "",
   faqs: [],
   badge: "APPLICATION LAUNCH",
@@ -144,11 +136,6 @@ export const STUDIO_SERVICES: CommercialService[] = [
         description: "We verify clean ingestion in Merchant Center, provide documentation for your team, and establish ongoing health checks."
       }
     ],
-    introPricing: {
-      range: "$99 – $249",
-      model: "Fixed-Scope Audit & Remediation",
-      note: "Tiered by catalog size (Under 1,000 SKUs: $99 | 1,000–10,000 SKUs: $179 | 10,000+ SKUs: $249). Subject to initial catalog review."
-    },
     futureRoadmap: "Continuous automated feed validation, real-time inventory anomaly alerts, and automated policy linting SaaS.",
     faqs: [
       {
@@ -228,11 +215,6 @@ export const STUDIO_SERVICES: CommercialService[] = [
         description: "We deliver an actionable Markdown/PDF security report along with ready-to-merge SQL policies and code fixes."
       }
     ],
-    introPricing: {
-      range: "$149 – $399",
-      model: "Targeted Security Audit & Fix Blueprint",
-      note: "Small single-purpose SaaS: $149 | Multi-tenant SaaS with complex RBAC: $279 | Full stack + PR remediation: $399."
-    },
     futureRoadmap: "Automated GitHub Action security linter for AI-generated code, continuous Supabase RLS posture monitoring, and API boundary probes.",
     faqs: [
       {
@@ -257,7 +239,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
     name: "Nuuvixx Creative",
     division: "AI-Augmented Commercial Video & Motion",
     tagline: "Commercial video ads, product demonstrations, and high-converting campaign variations.",
-    description: "Creating engaging video advertising shouldn't cost $15,000 per shoot or require months of post-production. We combine cutting-edge generative video pipelines with human creative direction, professional typography, and motion design to produce high-performing social ads and product videos.",
+    description: "We help teams produce a scoped creative deliverable or set up a repeatable workflow for briefs, storyboards and campaign variants.",
     targetAudience: [
       "Direct-to-consumer ecommerce brands scaling TikTok, Reels, and YouTube Shorts",
       "Marketing agencies requiring rapid creative testing variations",
@@ -311,11 +293,6 @@ export const STUDIO_SERVICES: CommercialService[] = [
         description: "You review the drafts via interactive preview, request refinements, and receive production ad packages."
       }
     ],
-    introPricing: {
-      range: "$149 – $299",
-      model: "Fixed Commercial Creative Package",
-      note: "Starter Package (2 hooks, 1 master video): $149 | Growth Package (5 hooks, 2 master creatives, multi-aspect): $299."
-    },
     futureRoadmap: "Cloud creative workflow platform allowing brands to self-generate variations based on approved master brand guidelines.",
     faqs: [
       {
@@ -395,11 +372,6 @@ export const STUDIO_SERVICES: CommercialService[] = [
         description: "Receive a clear exception brief highlighting every discrepancy before shipping documents reach customs brokers."
       }
     ],
-    introPricing: {
-      range: "Validation Pilot / Custom Scope",
-      model: "Document Pilot & Batch Processing",
-      note: "Introductory validation pilot: $99 for up to 10 shipment document sets. Enterprise monthly volume tiers available upon request."
-    },
     futureRoadmap: "Cloud-native trade document validation SaaS with direct integration into CargoWise, Flexport, and enterprise ERPs.",
     faqs: [
       {
@@ -479,11 +451,6 @@ export const STUDIO_SERVICES: CommercialService[] = [
         description: "You receive your complete Opportunity Brief, Compliance Matrix, and go/no-go qualification verdict."
       }
     ],
-    introPricing: {
-      range: "$49 – $149",
-      model: "Per Tender Research Brief",
-      note: "Standard RFP Brief (Under 50 pages): $49 | Complex Multi-Part Tender (50–200 pages): $99 | Full Compliance Matrix & Risk Extraction: $149."
-    },
     futureRoadmap: "Automated municipal and national portal opportunity discovery with personalized relevance scoring and automated addendum delta alerts.",
     faqs: [
       {
