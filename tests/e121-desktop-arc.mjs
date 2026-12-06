@@ -47,7 +47,7 @@ async function readChapter(page, progress) {
       size: getComputedStyle(el.querySelector("h3")).fontSize,
     }));
     const art = image.map(el => ({
-      box: box(el), id: el.dataset.arcVisual, width: el.offsetWidth,
+      box: box(el), id: el.dataset.arcVisual, width: el.offsetWidth, anchor: el.offsetLeft,
       transform: el.style.transform, decoded: el.complete && el.naturalWidth > 0,
     }));
     const controls = action.inert ? [] : [...action.querySelectorAll("a")].map(box);
@@ -61,7 +61,7 @@ async function readChapter(page, progress) {
       return [];
     });
     return {
-      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), controls,
+      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), rim:box(platform.querySelector("ellipse:last-child")), controls,
       arcs: ["core-in","arc","core-out"].map(endpoints), track:track.getAttribute("d"), signalHits,
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
@@ -98,7 +98,9 @@ try {
       assert.equal(state.active,art[i].id);
       assert.ok(art[i].decoded && within(picture,stage), `${size} ${art[i].id} artwork fits`);
       assert.ok(text.right<picture.left && Math.abs(midpoint(text)[1]-midpoint(picture)[1])<(i===5 ? 40 : 8),`${size} aligned split composition`);
-      assert.ok(within(platform,stage) && close(midpoint(platform)[0],midpoint(picture)[0],8),"complete platform beneath the artwork");
+      assert.ok(within(platform,stage) && within(state.rim,platform), `${size} complete platform and rim`);
+      assert.ok(close(midpoint(platform)[0],art[i].anchor,1) &&
+        close(midpoint(platform)[0],midpoint(picture)[0],picture.width*.02), `${size} platform aligns beneath the perspective artwork`);
       floor??=platform;
       assert.deepEqual(platform,floor,"platform stays fixed across chapters");
       for(let k=0;k<6;k++){
