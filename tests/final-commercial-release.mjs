@@ -55,6 +55,24 @@ try {
   await verifyPrices(page, origin, decemberOfferActive(Date.now()));
   if (futureOrigin) await verifyPrices(page, futureOrigin, false);
 
+  // Simulate an open Studio tab crossing the deadline, then serve its refresh from the expired build.
+  if (futureOrigin && decemberOfferActive(Date.now())) {
+    await page.goto(origin + "/studio", { waitUntil: "networkidle" });
+    const notice = page.getByText(DECEMBER_OFFER.deadline, { exact:false });
+    await notice.waitFor();
+    await page.route("**/studio?_rsc=*", async route => {
+      const requestUrl = new URL(route.request().url());
+      const response = await route.fetch({ url: new URL(requestUrl.pathname + requestUrl.search, futureOrigin).href });
+      await route.fulfill({ response });
+    });
+    await page.clock.setFixedTime(new Date(end));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await notice.waitFor({ state: "hidden" });
+    assert.ok(await page.getByText("$79 USD", { exact:true }).count());
+    await page.unroute("**/studio?_rsc=*");
+    await page.clock.setFixedTime(new Date());
+  }
+
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(origin + "/studio/launch-rescue");
