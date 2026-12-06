@@ -168,7 +168,16 @@
   .releaseActions :is(.primary, .secondary) { padding-inline: .45rem; }
 }
 
+.orbits { display: none; }
+
 @media (min-width: 1200px) {
+  .signal :is([data-arc-track], [data-arc-halo], [data-piece="arc"]) { display: none; }
+  .platform > :not(defs, [data-floor-light], [data-static-rim]) { display: none; }
+  .core[data-arc-orbits] .platform > [data-static-rim] { display: none; }
+  .core[data-arc-orbits] .orbits { display: inline; }
+  .orbits [data-piece] path:first-child { stroke-opacity: var(--orbit-halo, .2); }
+  .orbits [data-converged] path:first-child { stroke-opacity: .35; }
+
   .core[data-arc-mode="motion"] .stage {
     --arc-desktop: 1;
     --arc-gutter: max(var(--page-gutter), calc((100% - 120rem) / 2));
@@ -177,7 +186,7 @@
     --arc-art-centre: calc(100% - var(--arc-gutter) - var(--arc-art-width) / 2);
     --arc-composition-y: 42.5%;
     --floor: 88%;
-    background: radial-gradient(ellipse 54% 43% at var(--arc-art-centre) 66%, #80604721, transparent 90%);
+    background: radial-gradient(ellipse 54% 43% at 50% 77%, #80604721, transparent 90%);
   }
 
   .core[data-arc-mode="motion"] .copy {
@@ -194,7 +203,7 @@
   }
 
   .core[data-arc-mode="motion"] .platform {
-    left: var(--arc-art-centre);
+    left: 50%;
     width: min(calc(var(--arc-art-width) * .94), calc(var(--stage-h) * 1.02));
   }
 

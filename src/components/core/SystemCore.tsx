@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArcMotion from "./ArcMotion";
+import { ORBIT_RADII } from "./desktop-orbits";
 import { SignalHead, SignalPiece } from "@/components/motion/signal-parts";
 import styles from "./system-core.module.css";
 
@@ -20,12 +21,12 @@ function Platform() {
       <linearGradient id="arc-rim" x2=".24" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#bd855b" /><stop offset=".48" stopColor="#df9b61" /><stop offset=".84" stopColor="#ffe2ad" /><stop offset="1" stopColor="#edb37d" /></linearGradient>
       <radialGradient id="arc-contact"><stop stopColor="#100e12" stopOpacity=".8" /><stop offset="1" stopColor="#100e12" stopOpacity="0" /></radialGradient>
     </defs>
-    <ellipse cx="360" cy="80" rx="358" ry="77" fill="url(#arc-floor)" />
+    <ellipse data-floor-light cx="360" cy="80" rx="358" ry="77" fill="url(#arc-floor)" />
     <g fill="none" stroke="#a88363" strokeWidth=".85" opacity=".48">
       <ellipse cx="360" cy="80" rx="276" ry="54" /><ellipse cx="360" cy="80" rx="175" ry="34" />
     </g>
     <ellipse cx="360" cy="80" rx="232" ry="45" fill="url(#arc-contact)" stroke="#ffac6b" strokeWidth="7" strokeOpacity=".11" />
-    <ellipse cx="360" cy="80" rx="232" ry="45" fill="none" stroke="url(#arc-rim)" strokeWidth="2.3" />
+    <ellipse data-static-rim cx="360" cy="80" rx="232" ry="45" fill="none" stroke="url(#arc-rim)" strokeWidth="2.3" />
   </svg>;
 }
 
@@ -41,6 +42,10 @@ export default function SystemCore() {
           <path className={styles.halo} data-arc-halo />
           <path className={styles.track} d="M40 975 Q500 997 960 975" data-arc-track />
           <SignalPiece name="arc" />
+          <g className={styles.orbits} data-orbits>
+            {ORBIT_RADII.slice(1).map((_, i) => <SignalPiece key={i} name={`orbit-join-${i}`} />)}
+            {ORBIT_RADII.map((_, i) => <SignalPiece key={i} name={`orbit-${i}`} />)}
+          </g>
           <SignalPiece name="core-out" />
           <SignalHead />
         </svg>

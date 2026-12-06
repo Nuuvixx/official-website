@@ -51,10 +51,11 @@ function snapshot(page) {
     });
     const track = system.querySelector("[data-arc-track]");
     const platform = system.querySelector("[data-arc-platform]");
-    const trackCentre = track.getPointAtLength(track.getTotalLength() / 2).matrixTransform(track.getScreenCTM());
+    const orbital = system.hasAttribute("data-arc-orbits");
+    const trackCentre = orbital ? null : track.getPointAtLength(track.getTotalLength() / 2).matrixTransform(track.getScreenCTM());
     return {
       art, copy, current: system.dataset.chapter, stage: rect(system.querySelector("[data-core-stage]")),
-      platform: rect(platform), rim: rect(platform.querySelector("ellipse:last-child")), trackCentreY: trackCentre.y, platformOpacity: opacity(platform),
+      platform: rect(platform), rim: rect(platform.querySelector("ellipse:last-child")), trackCentreY: trackCentre?.y, orbital, platformOpacity: opacity(platform),
       track: { length: track.getTotalLength(), opacity: opacity(track) * Number(getComputedStyle(track).strokeOpacity), stroke: getComputedStyle(track).stroke },
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
@@ -83,9 +84,14 @@ function stable(s, i, inset) {
   }
   near(s.stage.top, inset, "sticky inset");
   assert.equal(s.overflow, 0);
-  assert.ok(s.track.length > s.stage.width * .65 && s.track.stroke !== "none" && s.track.opacity >= .45, "persistent gold path");
+  if (s.orbital) {
+    assert.equal(s.track.opacity, 0, "desktop omits the horizontal arc stroke");
+    near(s.platform.left + s.platform.width / 2, s.stage.left + s.stage.width / 2, "centered orbital platform");
+  } else {
+    assert.ok(s.track.length > s.stage.width * .65 && s.track.stroke !== "none" && s.track.opacity >= .45, "persistent gold path");
+    assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
+  }
   assert.ok(s.platformOpacity > .5 && s.platform.height > 5 && inside(s.platform, s.stage), "complete platform in view");
-  assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
 }
 
 async function signal(page, pieceNames) {
@@ -174,13 +180,19 @@ async function walkthrough(viewport, touch = false) {
     const s = await snapshot(page);
     stable(s, i, range.inset);
     assert.ok(await signalClearsCopy(page, i), "signal clears the chapter heading and description");
-    const [inlet, arc, outlet] = await signal(page, ["core-in", "arc", "core-out"]);
-    joins(inlet.ends[1], arc.ends[0], "inlet to permanent arc");
-    joins(arc.ends[1], outlet.ends[0], "permanent arc to outlet");
-    near(inlet.progress, 1, "entry complete while riding arc", .001);
-    assert.ok(arc.progress >= previousArc, "signal travels forward");
-    if (outlet.progress > 0) near(arc.progress, 1, "arc complete before exit", .001);
-    previousArc = arc.progress;
+    if (s.orbital) {
+      const [inlet, orbit] = await signal(page, ["core-in", "orbit-0"]);
+      joins(inlet.ends[1], orbit.ends[0], "inlet enters the outer orbit");
+      near(inlet.progress, 1, "entry complete while riding orbits", .001);
+    } else {
+      const [inlet, arc, outlet] = await signal(page, ["core-in", "arc", "core-out"]);
+      joins(inlet.ends[1], arc.ends[0], "inlet to permanent arc");
+      joins(arc.ends[1], outlet.ends[0], "permanent arc to outlet");
+      near(inlet.progress, 1, "entry complete while riding arc", .001);
+      assert.ok(arc.progress >= previousArc, "signal travels forward");
+      if (outlet.progress > 0) near(arc.progress, 1, "arc complete before exit", .001);
+      previousArc = arc.progress;
+    }
     base ??= s.platform;
     for (const key of ["left", "top", "width", "height"]) near(s.platform[key], base[key], "platform stays fixed");
     for (const offset of [-.008, .008]) {
@@ -203,7 +215,7 @@ async function walkthrough(viewport, touch = false) {
       }
       if (overlaps(mid.art[i], mid.stage)) arcDepth = Math.max(arcDepth, mid.art[i].top - s.art[i].top);
       assert.ok(!overlaps(mid.art[i], mid.art[i + 1]), "artwork does not overlap during handoff");
-      assert.ok(mid.track.opacity >= .45 && mid.platformOpacity > .5, "base and arc survive transitions");
+      assert.ok(mid.platformOpacity > .5 && (mid.orbital || mid.track.opacity >= .45), "floor and mobile arc survive transitions");
       if (step === 7) samples.push({ p, x: mid.art[i].left, i });
       previous = mid.art;
     }

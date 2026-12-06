@@ -52,7 +52,9 @@ async function readChapter(page, progress) {
     }));
     const controls = action.inert ? [] : [...action.querySelectorAll("a")].map(box);
     const lines = [...caption.filter(c=>c.opacity > .01).flatMap(c=>c.text), ...controls];
-    const signalHits = ["core-in","arc","core-out"].flatMap(name=>{
+    const orbital = root.hasAttribute("data-arc-orbits");
+    const routeNames = ["core-in", orbital ? "orbit-0" : "arc", "core-out"];
+    const signalHits = routeNames.flatMap(name=>{
       const p=path(name);
       for(let length=0;length<p.getTotalLength();length+=4){
         const t=pathPoint(p,length);
@@ -61,8 +63,8 @@ async function readChapter(page, progress) {
       return [];
     });
     return {
-      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), rim:box(platform.querySelector("ellipse:last-child")), controls,
-      arcs: ["core-in","arc","core-out"].map(endpoints), track:track.getAttribute("d"), signalHits,
+      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), rim:box(orbital ? path("orbit-0") : platform.querySelector("ellipse:last-child")), controls,
+      arcs: routeNames.map(endpoints), track:track.getAttribute("d"), signalHits,
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   },progress);
@@ -93,14 +95,20 @@ try {
     for(let i=0;i<6;i++){
       const state=await readChapter(page,hold(i));
       const {art,caption,stage,platform,controls,arcs}=state;
+      if (comparison) {
+        const before = await readChapter(comparison, hold(i));
+        assert.deepEqual(art, before.art, `${size} artwork sizing, framing and transform match the approved baseline`);
+        assert.deepEqual(caption, before.caption, `${size} editorial composition and type match the approved baseline`);
+        assert.deepEqual(controls, before.controls, `${size} final actions match the approved baseline`);
+        assert.equal(state.span, before.span, "scroll duration remains unchanged");
+      }
       const picture=art[i].box;
       const text=caption[i].box;
       assert.equal(state.active,art[i].id);
       assert.ok(art[i].decoded && within(picture,stage), `${size} ${art[i].id} artwork fits`);
       assert.ok(text.right<picture.left && Math.abs(midpoint(text)[1]-midpoint(picture)[1])<(i===5 ? 40 : 8),`${size} aligned split composition`);
       assert.ok(within(platform,stage) && within(state.rim,platform), `${size} complete platform and rim`);
-      assert.ok(close(midpoint(platform)[0],art[i].anchor,1) &&
-        close(midpoint(platform)[0],midpoint(picture)[0],picture.width*.02), `${size} platform aligns beneath the perspective artwork`);
+      assert.ok(close(midpoint(platform)[0],midpoint(stage)[0],1), `${size} platform is centered in the full scene`);
       floor??=platform;
       assert.deepEqual(platform,floor,"platform stays fixed across chapters");
       for(let k=0;k<6;k++){
@@ -109,7 +117,7 @@ try {
       }
       assert.equal(state.overflow,0);
       assert.deepEqual(state.signalHits,[]);
-      assert.ok(joined(arcs[0][1],arcs[1][0]) && joined(arcs[1][1],arcs[2][0]));
+      assert.ok(joined(arcs[0][1],arcs[1][0]), "entry connects to the outer orbit");
       assert.equal(controls.length,i===5?2:0);
       for(const control of controls){
         assert.ok(within(control,stage) && !overlaps(control,picture) && !overlaps(control,text));
@@ -126,13 +134,8 @@ try {
     await readChapter(page,.9);
     const reverse=await readChapter(page,.5);
     assert.deepEqual(reverse.art.map(a=>a.transform),forward.art.map(a=>a.transform));
-    if(comparison){
-      const now=(await readChapter(page,hold(0))).art[0].width;
-      const old=(await readChapter(comparison,hold(0))).art[0].width;
-      assert.ok(now>old,`${size} increases illustration size`);
-      console.log(`${size.join("×")} artwork ${old}→${now}px (+${Math.round((now/old-1)*100)}% width)`);
-      await comparison.close();
-    }
+    if (comparison) await comparison.close();
+    console.log(`${size.join("×")} centered platform, editorial and artwork parity, transition clearance`);
     await readChapter(page,hold(5));
     await page.locator("[data-arc-actions]").getByRole("link",{name:"Project inquiry"}).click();
     await page.waitForURL("**/studio/contact?service=launch-rescue");

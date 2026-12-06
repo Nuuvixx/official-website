@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { kick, subscribe, type Frame } from "@/components/motion/conductor";
 import { clamp01, coreEntryScroll, coreExitScroll, windowProgress } from "@/components/motion/signal";
 import { drawPiece, placeHead, shapePiece } from "@/components/motion/signal-parts";
+import { configureDesktopOrbits, ORBIT_EXIT } from "./desktop-orbits";
 import styles from "./system-core.module.css";
 
 const hold = (index: number) => .07 + .172 * index;
@@ -45,6 +46,9 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
     const head = route.querySelector<SVGGElement>("[data-signal-head]")!;
     const track = route.querySelector<SVGPathElement>("[data-arc-track]")!;
     const halo = route.querySelector<SVGPathElement>("[data-arc-halo]")!;
+    const platform = root.querySelector<SVGSVGElement>("[data-arc-platform]")!;
+    const wide = matchMedia("(min-width: 1200px)");
+    let paintOrbits: ReturnType<typeof configureDesktopOrbits> | undefined;
     const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 500px)");
     let top = 0, height = 0, start = 0, span = 1, travel = 0, rise = 0;
     let fadeIn = .48, fadeOut = .48;
@@ -85,8 +89,36 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       rise = Math.min(height * .065, 55);
       const entry = Number(root.dataset.signalIn ?? (width <= 730 ? .43 : .65)) * width;
       const exit = Number(root.dataset.signalOut ?? .8) * width;
+      root.toggleAttribute("data-arc-orbits", wide.matches);
+      if (wide.matches) {
+        if (root.dataset.signalPortOut !== ".5") root.dataset.signalPortOut = ".5";
+        const still = !motion.matches;
+        const outerWidth = platform.clientWidth;
+        const copyEnd = captions[0].offsetLeft + captions[0].offsetWidth;
+        paintOrbits = configureDesktopOrbits({
+          width, height, entryX: entry, exitX: exit,
+          floorY: still ? height - platform.clientHeight / 2 : height * .88,
+          radius: outerWidth * .46,
+          passageX: still ? width * .12 : (copyEnd + artCentre - halfArt) / 2,
+        }, {
+          inlet, outlet, head,
+          orbits: [...route.querySelectorAll<SVGGElement>('[data-piece^="orbit-"]:not([data-piece^="orbit-join-"])')],
+          joins: [...route.querySelectorAll<SVGGElement>('[data-piece^="orbit-join-"]')],
+        }, hold);
+      } else {
+        delete root.dataset.signalPortOut;
+        paintOrbits = undefined;
+        shapeMobileSignal(width, entry, exit);
+      }
+      lastY = NaN;
+      previous.fill(NaN);
+      paint({ scrollY: window.scrollY, viewportHeight: window.innerHeight });
+      kick();
+    }
+
+    function shapeMobileSignal(width: number, entry: number, exit: number) {
       const left = width * .04, right = width - left;
-      const centreY = motion.matches ? height * (desktop ? .8 : width < 600 ? .705 : .735) : height - 55;
+      const centreY = motion.matches ? height * (width < 600 ? .705 : .735) : height - 55;
       const edgeY = centreY + rise;
       // Both endpoints are fixed in the scene. Thread supplies the actual tower and Studio gutters.
       const path = `M ${left} ${edgeY} Q ${width / 2} ${centreY - rise} ${right} ${edgeY}`;
@@ -97,16 +129,14 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       const shoulder = Math.min(height * .016, 12);
       shapePiece(inlet, `M ${entry} 0 C ${entry} ${shoulder} ${left - elbow} 0 ${left - elbow} ${shoulder * 2} V ${edgeY - elbow} Q ${left - elbow} ${edgeY + elbow * .14} ${left} ${edgeY}`);
       shapePiece(outlet, `M ${right} ${edgeY} Q ${right + elbow} ${edgeY + elbow * .14} ${right + elbow} ${edgeY + elbow} C ${right + elbow} ${edgeY + (height - edgeY) * .58} ${exit} ${height - elbow} ${exit} ${height}`);
-      lastY = NaN;
-      previous.fill(NaN);
-      paint({ scrollY: window.scrollY, viewportHeight: window.innerHeight });
-      kick();
+
     }
 
     function paint({ scrollY, viewportHeight }: Pick<Frame, "scrollY" | "viewportHeight">) {
       if (lastY === scrollY) return;
       lastY = scrollY;
       if (!motion.matches) {
+        if (paintOrbits) { paintOrbits(1, 1, 1, true); return; }
         for (const piece of [inlet, rail, outlet]) drawPiece(piece, 1);
         placeHead(head, null, null);
         return;
@@ -131,9 +161,10 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       if (actions.inert !== hideActions) actions.inert = hideActions;
       if (root.dataset.chapter !== ids[current]) root.dataset.chapter = ids[current];
       const enter = windowProgress(scrollY, coreEntryScroll(top, viewportHeight), start);
-      const release = start + hold(ids.length - 1) * span;
+      const release = start + (paintOrbits ? ORBIT_EXIT : hold(ids.length - 1)) * span;
       const along = windowProgress(scrollY, start, release);
       const out = windowProgress(scrollY, release, coreExitScroll(top + span + height, viewportHeight));
+      if (paintOrbits) { paintOrbits(progress, enter, out); return; }
       drawPiece(inlet, enter);
       drawPiece(rail, along);
       drawPiece(outlet, out);
