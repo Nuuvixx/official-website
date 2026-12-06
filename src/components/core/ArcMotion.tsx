@@ -91,6 +91,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       const entry = Number(root.dataset.signalIn ?? (width <= 730 ? .43 : .65)) * width;
       const exit = Number(root.dataset.signalOut ?? .8) * width;
       const left = width * .04, right = width - left;
+      const approachSlope = .14;
       const centreY = motion.matches ? height * (width < 600 ? .705 : .735) : height - 55;
       let edgeY = centreY + rise;
       // Both endpoints are fixed in the scene. Thread supplies the actual tower and Studio gutters.
@@ -106,7 +107,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
         const drop = height - ringY;
         edgeY = ringTop + Math.min(26, height * .035);
         // The approach, quarter sweep and drop share tangents at the rim.
-        path = `M ${left} ${edgeY} C ${left + lead} ${edgeY - lead * .14} ${ringX - lead} ${ringTop} ${ringX} ${ringTop}`;
+        path = `M ${left} ${edgeY} C ${left + lead} ${edgeY - lead * approachSlope} ${ringX - lead} ${ringTop} ${ringX} ${ringTop}`;
         shapePiece(orbit, `M ${ringX} ${ringTop} A ${ring.width / 2} ${ring.height / 2} 0 0 1 ${ringRight} ${ringY}`);
         shapePiece(outlet, `M ${ringRight} ${ringY} C ${ringRight} ${ringY + drop * .48} ${exit} ${height - drop * .42} ${exit} ${height}`);
       } else {
@@ -125,9 +126,24 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
         }
       }
       const elbow = Math.min(36, left * .65);
-      // Keep the turn above the upper-left chapter title, including the stroke halo.
-      const shoulder = Math.min(height * .016, 12);
-      shapePiece(inlet, `M ${entry} 0 C ${entry} ${shoulder} ${left - elbow} 0 ${left - elbow} ${shoulder * 2} V ${edgeY - elbow} Q ${left - elbow} ${edgeY + elbow * .14} ${left} ${edgeY}`);
+      if (desktop && motion.matches) {
+        const margin = Math.min(left * .36, 36);
+        const sweep = Math.min(width * .075, 104);
+        const shoulderX = margin + sweep;
+        const shoulderY = height * .135;
+        const shoulderDrop = height * .068;
+        const turnY = edgeY - height * .23;
+        const turnHandle = (left - margin) * .62;
+        // Match the tower's downward tangent, then join the rail's rising tangent from the margin.
+        shapePiece(inlet, `M ${entry} 0
+          C ${entry} ${height * .083} ${shoulderX + sweep * 1.6} ${shoulderY - shoulderDrop * 1.6} ${shoulderX} ${shoulderY}
+          C ${margin} ${shoulderY + shoulderDrop} ${margin} ${turnY - height * .2} ${margin} ${turnY}
+          C ${margin} ${edgeY - height * .085} ${left - turnHandle} ${edgeY + turnHandle * approachSlope} ${left} ${edgeY}`);
+      } else {
+        // Keep the turn above the upper-left chapter title, including the stroke halo.
+        const shoulder = Math.min(height * .016, 12);
+        shapePiece(inlet, `M ${entry} 0 C ${entry} ${shoulder} ${left - elbow} 0 ${left - elbow} ${shoulder * 2} V ${edgeY - elbow} Q ${left - elbow} ${edgeY + elbow * .14} ${left} ${edgeY}`);
+      }
       if (!desktop) {
         shapePiece(outlet, `M ${right} ${edgeY} Q ${right + elbow} ${edgeY + elbow * .14} ${right + elbow} ${edgeY + elbow} C ${right + elbow} ${edgeY + (height - edgeY) * .58} ${exit} ${height - elbow} ${exit} ${height}`);
       }
