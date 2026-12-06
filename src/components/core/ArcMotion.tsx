@@ -98,7 +98,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       const progress = (scrollY - start) / span;
       let current = 0;
       let nearest = Infinity;
-      const approach = (top - viewportHeight * .9 - start) / span;
+      const approach = (Math.max(0, top - viewportHeight * .9) - start) / span;
       for (let i = 0; i < visuals.length; i++) {
         const distance = position(i, progress, visuals.length - 1, approach);
         const proximity = Math.abs(progress - hold(i));
