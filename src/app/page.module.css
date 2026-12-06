@@ -22,8 +22,7 @@
   margin-inline: auto;
 }
 
-.srOnly,
-.workbenchControls input {
+.srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -421,9 +420,6 @@
     var(--closing-seam) 100%);
 }
 
-/* The workbench's frame warms once the signal has run past it. */
-.workbench[data-lit] { border-color: color-mix(in srgb, var(--brand-signal) 30%, #ffffff1f); }
-
 .evidenceHead {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
@@ -434,86 +430,6 @@
 .evidenceHead h2 { grid-area: title; max-width: 13ch; font-size: var(--fs-title); letter-spacing: var(--tracking-title); line-height: var(--lh-title); }
 .evidenceHead p { grid-area: copy; align-self: end; max-width: 36ch; color: var(--brand-muted); line-height: 1.55; }
 .evidenceHead .textLink { grid-column: 2; }
-
-.workbench {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #ffffff1f;
-  border-radius: var(--radius-card);
-  background: linear-gradient(180deg, #1d1b23, #16151c);
-  overflow: hidden;
-  transition: border-color var(--dur-slow) ease;
-}
-
-.workbenchControls {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid #ffffff17;
-}
-.workbenchControls > div + div label { border-left: 1px solid #ffffff12; }
-.workbenchControls label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  min-height: 52px;
-  padding: .5rem .75rem;
-  color: #d9cfd3;
-  font-size: var(--fs-small);
-  font-weight: var(--weight-ui);
-  cursor: pointer;
-  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-.workbenchControls label::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--brand-signal);
-  transform: scaleX(0);
-  transition: transform var(--dur-base) var(--brand-ease);
-}
-.workbenchControls label:hover { color: var(--brand-text); background: #ffffff08; }
-.workbenchControls input:checked + label { color: var(--brand-text); }
-.workbenchControls input:checked + label::after { transform: scaleX(1); }
-.workbenchControls input:focus-visible + label { outline: 2px solid var(--brand-focus); outline-offset: -4px; }
-
-.workbenchPanel {
-  display: none;
-  position: relative;
-  z-index: 1;
-  min-height: 12rem;
-  padding: clamp(1.25rem, 3vw, 2rem);
-}
-.workbench:has(input[value="diagnostics"]:checked) [data-view="diagnostics"] { display: grid; }
-.workbench:has(input[value="release"]:checked) [data-view="release"],
-.workbench:has(input[value="security"]:checked) [data-view="security"],
-.workbench:has(input[value="agents"]:checked) [data-view="agents"] { display: flex; }
-.diagnostics { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); }
-.terminal { min-width: 0; color: #e8dbe1; font: var(--fs-small)/1.7 var(--font-code); }
-.terminal p { color: #f5ccaa; }
-.terminal ol { margin: .5rem 0 0; padding-inline-start: 1.55rem; }
-.workbenchPanel a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: .4rem;
-  color: var(--brand-signal);
-  font-weight: var(--weight-strong);
-}
-.workbenchPanel a:hover { text-decoration: underline; }
-.guide { flex-direction: column; justify-content: center; gap: .25rem; max-width: 52ch; color: #e8dbe1; font-size: var(--fs-body-lg); }
-.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 1px; margin: 0; background: #ffffff14; border: 1px solid #ffffff14; }
-.metrics div { min-width: 0; padding: 1rem; background: #1a1920; }
-.metrics dt { color: #cdbfc4; font-size: var(--fs-small); }
-.metrics dd { margin: .5rem 0 0; color: #ffd5ab; font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
-.workbenchTrace { display: block; width: 100%; height: 3rem; overflow: visible; }
-.workbenchTrace path { fill: none; stroke: var(--brand-warm-neutral); stroke-opacity: .4; }
-.workbenchTrace path:first-child { stroke: #f9aa74; stroke-opacity: .8; }
-.workbenchTrace circle { fill: #ffc69d; }
 
 /* ---------- Act VII: the horizon ---------- */
 
@@ -736,11 +652,6 @@
   .specimens li + li { border-left: 0; border-top: 1px solid var(--line-muted); }
   .specimens a { min-height: 0; padding-inline: .25rem; grid-template-rows: auto; }
   .specimenStatus { margin-top: .5rem; }
-  .workbenchControls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .workbenchControls > div:nth-child(3) label { border-left: 0; }
-  .workbenchControls > div:nth-child(n + 3) label { border-top: 1px solid #ffffff12; }
-  .diagnostics { grid-template-columns: 1fr; }
-  .workbenchPanel { min-height: 15rem; align-content: start; }
   .closing { height: 140vh; min-height: 48rem; }
   .closingStage { min-height: 38rem; }
   /* Portrait crop: keep the painted portal centred. */
