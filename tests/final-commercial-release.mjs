@@ -97,6 +97,21 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
 
+  // The last chapter's two actions fit even in the shortest pinned phone layout.
+  await page.setViewportSize({ width: 320, height: 500 });
+  await page.goto(origin + "/#core-release");
+  await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "release");
+  const compact = await page.locator("[data-arc-actions]").evaluate(group => {
+    const art = group.parentElement.querySelector("img").getBoundingClientRect();
+    const stage = group.closest("[data-core-stage]").getBoundingClientRect();
+    return [...group.querySelectorAll("a")].every(link => {
+      const box = link.getBoundingClientRect();
+      return box.left >= stage.left && box.right <= stage.right && box.top >= art.bottom && box.bottom <= stage.bottom;
+    });
+  });
+  assert.ok(compact, "the final actions fit beneath the artwork on a short phone");
+
+  await page.setViewportSize({ width: 1440, height: 844 });
   await page.goto(origin + "/");
   await page.waitForSelector("#system[data-arc-mode='motion']", {state:"attached"});
   const actions = page.locator("[data-arc-actions]");

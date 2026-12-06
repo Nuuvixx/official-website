@@ -164,3 +164,6 @@
 @media (prefers-reduced-motion: reduce) {
   .releaseActions { transition: none; }
 }
+@media (max-width: 360px) {
+  .releaseActions :is(.primary, .secondary) { padding-inline: .45rem; }
+}
