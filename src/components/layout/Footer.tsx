@@ -4,19 +4,14 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { FALLBACK_EMAIL } from "@/data/contact";
 import styles from "./footer.module.css";
 
-type FooterLink = { href: string; label: string };
-
-const COLUMNS: { title: string; links: FooterLink[] }[] = [
+const columns = [
   {
     title: "Studio",
     links: [
       { href: "/studio/launch-rescue", label: "Launch & Rescue" },
       { href: "/studio/secure", label: "Nuuvixx Secure" },
       { href: "/studio/commerce", label: "Commerce Rescue" },
-      { href: "/studio/creative", label: "Nuuvixx Creative" },
-      { href: "/studio/bids", label: "Bid Intelligence" },
-      { href: "/studio/trade", label: "Trade Intelligence" },
-      { href: "/studio/work", label: "Proof of work" },
+      { href: "/studio", label: "Explore Studio" },
     ],
   },
   {
@@ -25,70 +20,61 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/labs", label: "Labs overview" },
       { href: "/projects", label: "Products" },
       { href: "/open-source", label: "Open source" },
-      { href: "/research", label: "Research" },
-      { href: "https://agentverse.nuuvixx.com", label: "AgentVerse" },
-      { href: "https://agentstore.nuuvixx.com", label: "AgentStore" },
-      { href: "https://bugpulse.nuuvixx.com", label: "BugPulse" },
-      { href: "https://github.com/ritinpaul/CareerOS", label: "CareerOS" },
+      { href: "https://github.com/Nuuvixx", label: "GitHub" },
     ],
   },
   {
     title: "Company",
     links: [
-      { href: "/manifesto", label: "Manifesto" },
       { href: "/about", label: "About" },
-      { href: "/roadmap", label: "Roadmap" },
-      { href: "/careers", label: "Careers" },
-      { href: "/blog", label: "Blog" },
+      { href: "/manifesto", label: "Manifesto" },
+      { href: "/studio/work", label: "Proof of work" },
     ],
   },
   {
     title: "Connect",
     links: [
-      { href: "/contact", label: "General contact" },
+      { href: "/contact", label: "Contact" },
       { href: "/community", label: "Community" },
-      { href: "/contact#privacy", label: "Inquiry privacy" },
+      { href: `mailto:${FALLBACK_EMAIL}`, label: FALLBACK_EMAIL },
     ],
   },
 ];
 
-function FooterLinkItem({ href, label }: FooterLink) {
-  const external = href.startsWith("http");
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.link}>
-      {label} <ArrowUpRight size={12} aria-hidden /><span className={styles.srOnly}> (opens in a new tab)</span>
-    </a>
-  ) : (
-    <Link href={href} className={styles.link} prefetch={false}>{label}</Link>
-  );
-}
-
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={styles.masthead}>
+      <div className={styles.container}>
         <Link href="/" className={styles.logo} aria-label="Nuuvixx home" prefetch={false}>
-          <Image src="/logo.png" alt="" width={40} height={40} className={styles.logoImage} />
+          <Image src="/logo.png" alt="" width={32} height={32} className={styles.logoImage} />
           <span>Nuuvixx</span>
         </Link>
-        <div className={styles.contact}>
-          <a href={`mailto:${FALLBACK_EMAIL}`} className={styles.email}>{FALLBACK_EMAIL}</a>
-          <a className={styles.link} href="https://github.com/Nuuvixx">GitHub <ArrowUpRight size={14} aria-hidden /></a>
-        </div>
-      </div>
-      <div className={styles.container}>
-        {COLUMNS.map(column => (
-          <nav key={column.title} className={styles.col} aria-label={`${column.title} links`}>
-            <h2 className={styles.colTitle}>{column.title}</h2>
-            <ul className={styles.links}>
-              {column.links.map(link => <li key={link.href}><FooterLinkItem {...link} /></li>)}
-            </ul>
-          </nav>
-        ))}
+
+        <nav className={styles.navigation} aria-label="Footer">
+          {columns.map(({ title, links }) => (
+            <div key={title}>
+              <h2 className={styles.colTitle}>{title}</h2>
+              <ul className={styles.links} role="list">
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    {href.startsWith("/") ? (
+                      <Link href={href} className={styles.link} prefetch={false}>{label}</Link>
+                    ) : (
+                      <a href={href} className={styles.link}>
+                        {label}{href.startsWith("https:") && <ArrowUpRight size={14} aria-hidden />}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
 
       <div className={styles.bottomBar}>
-        <p>© {new Date().getFullYear()} Nuuvixx. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Nuuvixx</p>
+        <Link href="/contact#privacy" className={styles.link} prefetch={false}>Inquiry privacy</Link>
       </div>
     </footer>
   );
