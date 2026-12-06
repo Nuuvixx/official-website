@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { kick, subscribe, type Frame } from "@/components/motion/conductor";
 import { clamp01, coreEntryScroll, coreExitScroll, windowProgress } from "@/components/motion/signal";
 import { drawPiece, placeHead, shapePiece } from "@/components/motion/signal-parts";
+import { createArcOrbits, orbitEntry, settledOrbitScale } from "./arc-orbits";
 import styles from "./system-core.module.css";
 
 const hold = (index: number) => .07 + .172 * index;
@@ -42,10 +43,8 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
     const inlet = route.querySelector<SVGGElement>("[data-piece='core-in']")!;
     const outlet = route.querySelector<SVGGElement>("[data-piece='core-out']")!;
     const rail = route.querySelector<SVGGElement>("[data-piece='arc']")!;
-    const orbit = route.querySelector<SVGGElement>("[data-piece='arc-orbit']")!;
     const rim = stage.querySelector<SVGEllipseElement>("[data-arc-rim]")!;
-    const beats = [...route.querySelectorAll<SVGCircleElement>("[data-arc-beat]")];
-    const orbitStart = hold(beats.length - 1) + rest;
+    const orbits = createArcOrbits(route, hold, rest);
     const head = route.querySelector<SVGGElement>("[data-signal-head]")!;
     const track = route.querySelector<SVGPathElement>("[data-arc-track]")!;
     const halo = route.querySelector<SVGPathElement>("[data-arc-halo]")!;
@@ -56,6 +55,11 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
     let lastY = NaN;
     let inView = true;
     const previous = visuals.map(() => NaN);
+
+    function shapeApproach(path: string) {
+      for (const line of [track, halo]) line.setAttribute("d", path);
+      shapePiece(rail, path);
+    }
 
     function measure() {
       root.dataset.arcMode = motion.matches ? "motion" : "static";
@@ -95,35 +99,24 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       const centreY = motion.matches ? height * (width < 600 ? .705 : .735) : height - 55;
       let edgeY = centreY + rise;
       // Both endpoints are fixed in the scene. Thread supplies the actual tower and Studio gutters.
-      let path: string;
       if (desktop) {
         const stageBox = stage.getBoundingClientRect();
         const ring = rim.getBoundingClientRect();
-        const ringX = ring.left - stageBox.left + ring.width / 2;
+        const ringX = width / 2;
         const ringTop = ring.top - stageBox.top;
         const ringY = ringTop + ring.height / 2;
-        const ringRight = ringX + ring.width / 2;
+        const rx = ring.width / 2;
+        const ringRight = ringX + rx * (motion.matches ? settledOrbitScale : 1);
         const lead = (ringX - left) / 3;
         const drop = height - ringY;
         edgeY = ringTop + Math.min(26, height * .035);
-        // The approach, quarter sweep and drop share tangents at the rim.
-        path = `M ${left} ${edgeY} C ${left + lead} ${edgeY - lead * approachSlope} ${ringX - lead} ${ringTop} ${ringX} ${ringTop}`;
-        shapePiece(orbit, `M ${ringX} ${ringTop} A ${ring.width / 2} ${ring.height / 2} 0 0 1 ${ringRight} ${ringY}`);
+        // Approach tangentially at the outer apex. The drop leaves the settled ring's right edge.
+        orbits.measure({ x: ringX, y: ringY, rx, ry: ring.height / 2 }, apexY => {
+          shapeApproach(`M ${left} ${edgeY} C ${left + lead} ${edgeY - lead * approachSlope} ${ringX - lead} ${apexY} ${ringX} ${apexY}`);
+        });
         shapePiece(outlet, `M ${ringRight} ${ringY} C ${ringRight} ${ringY + drop * .48} ${exit} ${height - drop * .42} ${exit} ${height}`);
       } else {
-        path = `M ${left} ${edgeY} Q ${width / 2} ${centreY - rise} ${right} ${edgeY}`;
-        shapePiece(orbit, "");
-      }
-      for (const line of [track, halo]) line.setAttribute("d", path);
-      shapePiece(rail, path);
-      if (desktop) {
-        const line = rail.children[1] as SVGPathElement;
-        const length = line.getTotalLength();
-        for (const [index, beat] of beats.entries()) {
-          const point = line.getPointAtLength(length * hold(index) / orbitStart);
-          beat.setAttribute("cx", String(point.x));
-          beat.setAttribute("cy", String(point.y));
-        }
+        shapeApproach(`M ${left} ${edgeY} Q ${width / 2} ${centreY - rise} ${right} ${edgeY}`);
       }
       const elbow = Math.min(36, left * .65);
       if (desktop && motion.matches) {
@@ -158,8 +151,6 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       lastY = scrollY;
       if (!motion.matches) {
         for (const piece of [inlet, rail, outlet]) drawPiece(piece, 1);
-        drawPiece(orbit, 0);
-        for (const beat of beats) beat.setAttribute("data-lit", "");
         placeHead(head, null, null);
         return;
       }
@@ -183,24 +174,17 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       if (actions.inert !== hideActions) actions.inert = hideActions;
       if (root.dataset.chapter !== ids[current]) root.dataset.chapter = ids[current];
       const enter = windowProgress(scrollY, coreEntryScroll(top, viewportHeight), start);
-      const release = start + hold(beats.length) * span;
-      const orbitEntry = desktop ? start + orbitStart * span : release;
-      const along = windowProgress(scrollY, start, orbitEntry);
-      const orbitProgress = desktop ? windowProgress(scrollY, orbitEntry, release) : 0;
-      // Ease the sweep while keeping the signal moving at both joins.
-      const sweep = .7 * orbitProgress + .3 * smooth(orbitProgress);
+      const release = start + (desktop ? orbits.mergeEnd : hold(ids.length - 1)) * span;
+      const approachEnd = desktop ? start + orbitEntry * span : release;
+      const along = windowProgress(scrollY, start, approachEnd);
       const out = windowProgress(scrollY, release, coreExitScroll(top + span + height, viewportHeight));
+      const orbitLead = desktop ? orbits.paint(progress) : undefined;
       drawPiece(inlet, enter);
       drawPiece(rail, along);
-      drawPiece(orbit, sweep);
       drawPiece(outlet, out);
-      if (desktop) {
-        orbit.style.opacity = String(1 - smooth(out * 3));
-        for (const [index, beat] of beats.entries()) beat.toggleAttribute("data-lit", progress >= hold(index));
-      }
       if (enter > 0 && enter < 1) placeHead(head, inlet, enter);
       else if (enter === 1 && along < 1) placeHead(head, rail, along);
-      else if (desktop && along === 1 && sweep < 1) placeHead(head, orbit, sweep);
+      else if (orbitLead) placeHead(head, orbitLead.piece, orbitLead.progress);
       else if (along === 1 && out < 1) placeHead(head, outlet, out);
       else placeHead(head, null, null);
     }

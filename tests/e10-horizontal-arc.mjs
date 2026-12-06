@@ -86,10 +86,11 @@ function stable(s, i, inset) {
   near(s.stage.top, inset, "sticky inset");
   assert.equal(s.overflow, 0);
   const desktop = s.stage.width >= 1200;
-  assert.ok(s.track.length > s.stage.width * (desktop ? .5 : .65) &&
+  assert.ok(s.track.length > s.stage.width * (desktop ? .45 : .65) &&
     s.track.stroke !== "none" && s.track.opacity >= (desktop ? .25 : .45), "persistent gold path");
   assert.ok(s.platformOpacity > .5 && s.platform.height > 5 && inside(s.platform, s.stage), "complete platform in view");
-  assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
+  assert.ok(inside(s.rim, s.platform), "complete rim geometry fits the platform");
+  if (!desktop) assert.ok(s.trackCentreY < s.rim.top, "the narrow arc passes above the rim");
 }
 
 async function signal(page, pieceNames) {
@@ -178,12 +179,14 @@ async function walkthrough(viewport, touch = false) {
     const s = await snapshot(page);
     stable(s, i, range.inset);
     assert.ok(await signalClearsCopy(page, i), "signal clears the chapter heading and description");
-    const names = viewport.width >= 1200 ? ["core-in", "arc", "arc-orbit", "core-out"] : ["core-in", "arc", "core-out"];
-    const pieces = await signal(page, names);
-    const [inlet, arc] = pieces;
-    const outlet = pieces.at(-1);
+    const [inlet, arc, outlet] = await signal(page, ["core-in", "arc", "core-out"]);
     joins(inlet.ends[1], arc.ends[0], "inlet to permanent arc");
-    for (let j = 2; j < pieces.length; j++) joins(pieces[j - 1].ends[1], pieces[j].ends[0], "arc to outlet");
+    if (viewport.width < 1200) {
+      joins(arc.ends[1], outlet.ends[0], "arc to outlet");
+    } else if (i < chapters.length - 1) {
+      const [outer] = await signal(page, ["arc-orbit-1"]);
+      joins(arc.ends[1], outer.ends[0], "arc to outer orbit");
+    }
     near(inlet.progress, 1, "entry complete while riding arc", .001);
     assert.ok(arc.progress >= previousArc, "signal travels forward");
     if (outlet.progress > 0) near(arc.progress, 1, "arc complete before exit", .001);

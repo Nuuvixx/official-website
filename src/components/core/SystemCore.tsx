@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArcMotion from "./ArcMotion";
 import { SignalHead, SignalPiece } from "@/components/motion/signal-parts";
+import { orbitScales } from "./arc-orbits";
 import styles from "./system-core.module.css";
 
 const chapters = [
@@ -11,8 +12,6 @@ const chapters = [
   ["delivery", "Prove it works.", "Test, verify and prepare for production.", "A sample release moves through checks and deployment, with monitoring and a rollback path."],
   ["release", "Ready to ship.", "One connected software system.", "The finished order workspace brings checkout, services, access, records and delivery together."],
 ] as const;
-
-const stages = chapters.slice(0, -1);
 
 function Platform() {
   return <svg aria-hidden="true" className={styles.platform} data-arc-platform viewBox="0 0 720 160">
@@ -42,10 +41,10 @@ export default function SystemCore() {
           <path className={styles.halo} data-arc-halo />
           <path className={styles.track} d="M40 975 Q500 997 960 975" data-arc-track />
           <SignalPiece name="arc" />
-          <g className={styles.beats}>
-            {stages.map(([id]) => <circle key={id} r="3" data-arc-beat={id} />)}
+          <g className={styles.orbits} data-arc-orbits>
+            {orbitScales.map((scale, index) => <SignalPiece key={scale} name={`arc-orbit-${index + 1}`} />)}
+            <SignalPiece name="arc-transfer" />
           </g>
-          <SignalPiece name="arc-orbit" />
           <SignalPiece name="core-out" />
           <SignalHead />
         </svg>

@@ -80,7 +80,7 @@
   vector-effect: non-scaling-stroke;
 }
 .halo { stroke: #ff9d55; stroke-width: 7; stroke-opacity: .13; }
-.beats, .signal [data-piece="arc-orbit"] { display: none; }
+.orbits { display: none; }
 .platform {
   position: absolute;
   left: 50%;
@@ -185,16 +185,8 @@
 
   .track { stroke-width: 1.5; stroke-opacity: .28; }
   .halo { stroke-opacity: .06; }
-  .signal [data-piece="arc-orbit"] { display: inline; }
-  .beats {
-    display: inline;
-    fill: #b5906d;
-  }
-  .beats circle[data-lit] { fill: #ffce94; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .beats circle { transition: fill 180ms ease-out; }
-  }
+  .core[data-arc-mode="motion"] .orbits { display: inline; }
+  .core[data-arc-mode="motion"] .rim { visibility: hidden; }
 
   .core[data-arc-mode="motion"] .stage {
     --arc-gutter: max(var(--page-gutter), calc((100% - 120rem) / 2));
@@ -220,7 +212,6 @@
   }
 
   .core[data-arc-mode="motion"] .platform {
-    left: var(--arc-art-centre);
     width: min(calc(var(--arc-art-width) * .94), calc(var(--stage-h) * 1.02));
   }
 
