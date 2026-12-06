@@ -96,15 +96,19 @@ try {
   await visit(basic, "/");
   await basic.getByRole("heading", { name: /intelligent software\. that ships/i }).waitFor();
   await basic.getByRole("link", { name: "Explore Studio" }).first().waitFor();
-  // System Core walkthrough: every chapter is readable and reachable without JavaScript or WebGL.
-  await basic.getByRole("heading", { name: "Build the experience." }).waitFor();
-  const chapters = basic.getByRole("navigation", { name: "System walkthrough chapters" });
-  assert.equal(await chapters.getByRole("link").count(), 6);
-  for (const name of ["Connect everything.", "Establish trust.", "Protect the data.", "Prove it works.", "Ready to ship."]) {
-    assert.equal(await basic.getByRole("heading", { name }).isVisible(), true, name);
+  // Every sample chapter remains in document order without JavaScript.
+  const chapters = basic.locator("#system [data-core-chapter]");
+  assert.deepEqual(await chapters.getByRole("heading").allTextContents(), [
+    "Build the experience.", "Connect everything.", "Establish trust.",
+    "Protect what matters.", "Prove it works.", "Ready to ship.",
+  ]);
+  for (const chapter of await chapters.all()) {
+    await chapter.scrollIntoViewIfNeeded();
+    assert.equal(await chapter.getByRole("heading").isVisible(), true);
+    const art = chapter.locator("img[data-arc-visual]");
+    assert.equal(await art.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }), true);
   }
-  assert.equal(await basic.getByRole("link", { name: "See Launch & Rescue" }).getAttribute("href"), "/studio/launch-rescue");
-  assert.equal(await basic.locator("#system").getAttribute("data-engine"), "idle");
+  assert.equal(await basic.locator("#studio-labs a[href='/studio/launch-rescue']").count(), 1);
 
   const workbench = basic.getByRole("group", { name: "Explore the workbench" });
   const diagnostics = workbench.getByRole("radio", { name: "Diagnostics" });

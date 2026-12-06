@@ -1,21 +1,25 @@
 // WCAG 2.1 A/AA automated checks (axe-core) across public routes, plus keyboard checks for the walkthrough.
+import assert from "node:assert/strict";
 import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const origin = process.env.NUUVIXX_TEST_ORIGIN || "http://127.0.0.1:3002";
 const routes = ["/", "/studio", "/studio/launch-rescue", "/studio/work", "/studio/commerce", "/studio/secure", "/studio/creative", "/studio/trade", "/studio/bids", "/studio/contact", "/labs", "/about", "/manifesto", "/roadmap", "/contact", "/products", "/open-source", "/research", "/blog", "/careers", "/community", "/contributors", "/projects", "/missing-page-check"];
-const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const results = [];
 for (const width of [1440, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   for (const route of routes) {
     const response = await page.goto(origin + route, { waitUntil: "load" });
     if (route === "/") {
-      // Load the scene and park mid-sequence so labels, rail state and canvas are all present.
-      await page.mouse.wheel(0, 1500);
-      await page.waitForFunction(() => ["ready", "poster"].includes(document.querySelector("#system").dataset.engine), null, { timeout: 20000 });
-      await page.waitForTimeout(800);
+      await page.locator("#system[data-arc-mode='motion']").waitFor();
+      await page.locator("#system").evaluate(section => {
+        const stage = section.querySelector("[data-core-stage]");
+        const pin = parseFloat(getComputedStyle(stage).top);
+        scrollTo(0, scrollY + section.getBoundingClientRect().top - pin + (section.offsetHeight - stage.offsetHeight) * .58);
+      });
+      await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "data");
     }
     await page.addScriptTag({ path: path.resolve("node_modules/axe-core/axe.min.js") });
     const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map(v => ({ id: v.id, impact: v.impact, count: v.nodes.length, sample: v.nodes.slice(0, 3).map(n => n.target.join(" ")) })));
@@ -26,7 +30,7 @@ for (const width of [1440, 390]) {
   await page.close();
 }
 
-// Keyboard: skip link reaches the next section; rail links move focus/scroll to chapters; release CTAs focusable.
+// Keyboard users can skip the walkthrough or progress through it with native page scrolling.
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(origin + "/", { waitUntil: "load" });
 const skip = page.getByRole("link", { name: "Skip the walkthrough" });
@@ -36,16 +40,20 @@ await page.keyboard.press("Enter");
 await page.waitForTimeout(400);
 const afterSkip = await page.evaluate(() => location.hash);
 await page.goto(origin + "/", { waitUntil: "load" });
-// E7.1: the chapter list appears only while focused, so operate it the way a keyboard user does.
-const verifyLink = page.getByRole("navigation", { name: "System walkthrough chapters" }).getByRole("link", { name: /Verify/ });
-await verifyLink.focus();
-await verifyLink.press("Enter");
-await page.waitForTimeout(1500);
-const railChapter = await page.evaluate(() => document.querySelector("#system").dataset.chapter);
-const cta = page.getByRole("link", { name: "See Launch & Rescue" });
-await cta.focus();
-await page.waitForTimeout(1200);
-const ctaVisible = await cta.evaluate(el => +getComputedStyle(el.closest("div")).opacity > .95);
+await page.locator("#system[data-arc-mode='motion']").waitFor();
+await page.locator("#system").evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" }));
+await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "interface");
+await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+// Wait for the browser's native key scroll to settle before applying the reverse input.
+await page.evaluate(() => document.addEventListener("scrollend", () => { window.keyScrollSettled = true; }, { once: true }));
+await page.keyboard.press("PageDown");
+await page.waitForFunction(() => window.keyScrollSettled);
+await page.waitForFunction(() => document.querySelector("#system").dataset.chapter !== "interface");
+const forwardChapter = await page.locator("#system").getAttribute("data-chapter");
+await page.keyboard.press("PageUp");
+await page.waitForFunction(() => document.querySelector("#system").dataset.chapter === "interface");
+assert.ok(skipVisible);
+assert.equal(afterSkip, "#studio-labs");
 // Launch & Rescue process model: radio group with arrow keys and a live legend.
 await page.goto(origin + "/studio/launch-rescue", { waitUntil: "load" });
 const group = page.getByRole("radiogroup", { name: /Engagement steps/ });
@@ -55,7 +63,7 @@ const processScopeChecked = await group.getByRole("radio", { name: "Scope" }).ge
 const processFocus = await page.evaluate(() => document.activeElement?.textContent);
 await page.keyboard.press("End");
 const processLegend = await page.locator("figcaption [aria-live]").textContent();
-const keyboard = { skipVisible, afterSkip, railChapter, ctaVisibleWhenFocused: ctaVisible, processScopeChecked, processFocus, processLegend };
+const keyboard = { skipVisible, afterSkip, forwardChapter, processScopeChecked, processFocus, processLegend };
 console.log(JSON.stringify(keyboard));
 writeFileSync("docs/design/e4/axe-keyboard.json", JSON.stringify({ results, keyboard }, null, 2));
 await browser.close();

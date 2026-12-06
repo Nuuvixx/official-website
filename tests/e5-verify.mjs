@@ -206,54 +206,38 @@ for (const width of WIDTHS) {
   console.log("Service pages: sections, breadcrumbs, exclusive FAQ, no inline styling, no unsupported claims, intake present; back/forward verified");
 }
 
-// 6. System Core scene preserved ------------------------------------------------------------------
+// 6. Homepage walkthrough ----------------------------------------------------------------------
 {
-  async function chapters(page, points) {
-    const seen = [];
-    for (const f of points) {
-      await page.evaluate(f => {
-        const centres = [...document.querySelectorAll("[data-core-chapter]")].map(c => { const r = c.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
-        const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height")) || 0;
-        const k = Math.min(centres.length - 2, Math.floor(f));
-        const centre = f >= centres.length - 1 ? centres.at(-1) : centres[k] + (centres[k + 1] - centres[k]) * (f - k);
-        scrollTo(0, centre - nav - (innerHeight - nav) / 2);
-      }, f);
-      await page.waitForFunction(f => {
-        const chapter = document.querySelectorAll("[data-core-chapter]")[Math.round(f)];
-        return chapter.id === `core-${document.querySelector("#system").dataset.chapter}`;
-      }, f);
-      seen.push(await page.evaluate(() => document.querySelector("#system").dataset.chapter));
-    }
-    return seen;
-  }
   const order = ["interface", "integrations", "access", "data", "delivery", "release"];
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(origin + "/", { waitUntil: "load" });
-  const before = await page.evaluate(() => ({ engine: document.querySelector("#system").dataset.engine, three: performance.getEntriesByType("resource").some(r => /three|core-engine/.test(r.name)) }));
-  assert.equal(before.engine, "idle", "Scene not loaded before scrolling");
-  const forward = await chapters(page, [0, 1, 2, 3, 4, 5]);
-  assert.deepEqual(forward, order, "Forward scroll visits every chapter in order");
-  await page.waitForFunction(() => document.querySelector("#system").dataset.engine === "ready");
-  const reverse = await chapters(page, [5, 4, 3, 2, 1, 0]);
-  assert.deepEqual(reverse, [...order].reverse(), "Reverse scroll returns through every chapter");
-  const stage = await page.evaluate(() => { const s = document.querySelector("[data-core-stage]").getBoundingClientRect(); return { top: Math.round(s.top), nav: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height")) }; });
-  assert.equal(stage.top, stage.nav, "Stage pinned directly under the navbar");
+  const core = page.locator("#system[data-arc-mode='motion']");
+  await core.waitFor();
+  assert.equal(await core.locator("canvas").count(), 0);
+  for (const chapter of [...order, ...order.toReversed()]) {
+    await core.evaluate((section, i) => {
+      const stage = section.querySelector("[data-core-stage]");
+      const start = scrollY + section.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top);
+      scrollTo(0, start + (.07 + .172 * i) * (section.offsetHeight - stage.offsetHeight));
+    }, order.indexOf(chapter));
+    await page.waitForFunction(id => {
+      const section = document.querySelector("#system");
+      const r = section.querySelector(`img[data-arc-visual='${id}']`).getBoundingClientRect();
+      return section.dataset.chapter === id && Math.abs((r.left + r.right - innerWidth) / 2) < innerWidth * .02 &&
+        r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+    }, chapter);
+  }
   await page.close();
-  const fallback = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  const p2 = await fallback.newPage();
-  await p2.goto(origin + "/", { waitUntil: "load" });
-  const reduced = await chapters(p2, [0, 2, 5]);
-  assert.deepEqual(reduced, ["interface", "access", "release"]);
+
+  const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await fallback.goto(origin + "/", { waitUntil: "load" });
+  const images = fallback.locator("#system[data-arc-mode='static'] img[data-arc-visual]");
+  await images.last().waitFor();
+  const positions = await images.evaluateAll(items => items.map(img => img.getBoundingClientRect().top));
+  assert.equal(positions.length, 6);
+  assert.ok(positions.every((top, i) => i === 0 || top > positions[i - 1]), "Reduced motion uses document order");
   await fallback.close();
-  const noGl = await chromium.launch({ executablePath, args: ["--disable-webgl", "--disable-webgl2"] });
-  const p3 = await noGl.newPage({ viewport: { width: 1280, height: 800 } });
-  await p3.goto(origin + "/", { waitUntil: "load" });
-  await chapters(p3, [1]);
-  await p3.waitForFunction(() => document.querySelector("#system").dataset.engine === "poster");
-  await p3.locator("[data-poster='integrations'] img").evaluate(img => img.decode());
-  assert.equal(await p3.locator("[data-poster='integrations'] img").evaluate(img => img.complete && img.naturalWidth > 0), true, "No-WebGL shows the matching chapter still");
-  await noGl.close();
-  console.log("System Core: deferred load, forward and reverse chapters, pinning, reduced motion and no-WebGL fallback verified");
+  console.log("Homepage walkthrough verified in both scroll directions and reduced motion");
 }
 
 await browser.close();
