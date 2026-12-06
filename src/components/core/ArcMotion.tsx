@@ -47,6 +47,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
     const halo = route.querySelector<SVGPathElement>("[data-arc-halo]")!;
     const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 500px)");
     let top = 0, height = 0, start = 0, span = 1, travel = 0, rise = 0;
+    let fadeIn = .48, fadeOut = .48;
     let lastY = NaN;
     let inView = true;
     const previous = visuals.map(() => NaN);
@@ -64,15 +65,28 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
       route.setAttribute("viewBox", `0 0 ${width} ${height}`);
       const box = root.getBoundingClientRect();
       top = box.top + window.scrollY;
-      const inset = parseFloat(getComputedStyle(stage).top) || 0;
+      const stageStyle = getComputedStyle(stage);
+      const inset = parseFloat(stageStyle.top) || 0;
+      const desktop = stageStyle.getPropertyValue("--arc-desktop").trim() === "1";
       start = top - inset;
       span = Math.max(1, box.height - height);
-      travel = (width + visuals[0].offsetWidth) / 2 + 8;
+      const halfArt = visuals[0].offsetWidth / 2;
+      const artCentre = desktop ? visuals[0].offsetLeft : width / 2;
+      travel = Math.max(artCentre, width - artCentre) + halfArt + 8;
+      fadeIn = fadeOut = .48;
+      if (desktop) {
+        // Clear the editorial column before the departing illustration crosses it.
+        const copyLeft = captions[0].offsetLeft;
+        const copyRight = copyLeft + captions[0].offsetWidth;
+        const clearance = 12;
+        fadeOut = Math.max(.01, (artCentre - halfArt - copyRight - clearance) / travel);
+        fadeIn = Math.max(.01, 1 - (artCentre + halfArt - copyLeft + clearance) / travel);
+      }
       rise = Math.min(height * .065, 55);
       const entry = Number(root.dataset.signalIn ?? (width <= 730 ? .43 : .65)) * width;
       const exit = Number(root.dataset.signalOut ?? .8) * width;
       const left = width * .04, right = width - left;
-      const centreY = motion.matches ? height * (width < 600 ? .705 : .735) : height - 55;
+      const centreY = motion.matches ? height * (desktop ? .8 : width < 600 ? .705 : .735) : height - 55;
       const edgeY = centreY + rise;
       // Both endpoints are fixed in the scene. Thread supplies the actual tower and Studio gutters.
       const path = `M ${left} ${edgeY} Q ${width / 2} ${centreY - rise} ${right} ${edgeY}`;
@@ -111,7 +125,7 @@ export default function ArcMotion({ children }: { children: ReactNode }) {
         const y = rise * distance ** 2;
         visuals[i].style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) perspective(1400px) rotateY(${(-3 - distance * 4).toFixed(2)}deg) rotateX(2deg)`;
         const opening = i === 0 && progress <= hold(0);
-        captions[i].style.opacity = opening ? "1" : String(1 - smooth(Math.abs(distance) / .48));
+        captions[i].style.opacity = opening ? "1" : String(1 - smooth(Math.abs(distance) / (distance > 0 ? fadeIn : fadeOut)));
       }
       const hideActions = previous[visuals.length - 1] > .10;
       if (actions.inert !== hideActions) actions.inert = hideActions;
