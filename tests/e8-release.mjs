@@ -82,18 +82,14 @@ try {
       if (/content security policy/i.test(message.text()) && message.type() === "error") errors.push(message.text());
     });
     await page.goto(origin.href);
-    await page.locator("#core-release").evaluate(chapter => {
-      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navigation-height"));
-      const box = chapter.getBoundingClientRect();
-      scrollTo(0, scrollY + box.top + box.height / 2 - (innerHeight + nav) / 2);
+    const release = page.locator("#system[data-arc-mode='static'] img[data-arc-visual='release']");
+    await release.scrollIntoViewIfNeeded();
+    const artwork = await release.evaluate(async img => {
+      await img.decode();
+      const r = img.getBoundingClientRect();
+      return { loaded: img.naturalWidth > 0, onScreen: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight };
     });
-    const release = page.locator("[data-poster='release'] img");
-    await page.waitForFunction(() => {
-      const img = document.querySelector("[data-poster='release'] img");
-      return document.querySelector("#system").dataset.chapter === "release" && img.complete && img.naturalWidth > 0;
-    });
-    assert.equal(await release.evaluate(img => getComputedStyle(img).objectFit), "contain");
-    assert.equal(await release.evaluate(img => img.naturalWidth), width <= 730 ? 500 : 1280);
+    assert.deepEqual(artwork, { loaded: true, onScreen: true });
     const floor = await page.locator("#system").evaluate(core => ({
       shared: core.parentElement === document.querySelector("#studio-labs").parentElement,
       background: getComputedStyle(core.parentElement).backgroundImage,
@@ -107,7 +103,7 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log("The floor and static handover poster, footer and CSP render at mobile, tablet and desktop widths");
+  console.log("The floor and completed-system artwork, footer and CSP render at mobile, tablet and desktop widths");
 } finally {
   await browser.close();
 }
