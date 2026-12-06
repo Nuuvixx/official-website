@@ -12,8 +12,9 @@ const chapters = [
   ["release", "Ready to ship.", "One connected software system.", "The finished order workspace brings checkout, services, access, records and delivery together."],
 ] as const;
 
+const stages = chapters.slice(0, -1);
+
 function Platform() {
-  // The original floor had a warm light pool, two engraved rings and an illuminated release rim.
   return <svg aria-hidden="true" className={styles.platform} data-arc-platform viewBox="0 0 720 160">
     <defs>
       <radialGradient id="arc-floor"><stop stopColor="#da9258" stopOpacity=".17" /><stop offset=".63" stopColor="#b77848" stopOpacity=".10" /><stop offset="1" stopColor="#ad653b" stopOpacity="0" /></radialGradient>
@@ -21,11 +22,11 @@ function Platform() {
       <radialGradient id="arc-contact"><stop stopColor="#100e12" stopOpacity=".8" /><stop offset="1" stopColor="#100e12" stopOpacity="0" /></radialGradient>
     </defs>
     <ellipse cx="360" cy="80" rx="358" ry="77" fill="url(#arc-floor)" />
-    <g fill="none" stroke="#a88363" strokeWidth=".85" opacity=".48">
+    <g className={styles.floorEtching} fill="none" stroke="#a88363" strokeWidth=".85" opacity=".48">
       <ellipse cx="360" cy="80" rx="276" ry="54" /><ellipse cx="360" cy="80" rx="175" ry="34" />
     </g>
-    <ellipse cx="360" cy="80" rx="232" ry="45" fill="url(#arc-contact)" stroke="#ffac6b" strokeWidth="7" strokeOpacity=".11" />
-    <ellipse cx="360" cy="80" rx="232" ry="45" fill="none" stroke="url(#arc-rim)" strokeWidth="2.3" />
+    <ellipse className={styles.rimHalo} cx="360" cy="80" rx="232" ry="45" fill="url(#arc-contact)" stroke="#ffac6b" strokeWidth="7" strokeOpacity=".11" />
+    <ellipse className={styles.rim} cx="360" cy="80" rx="232" ry="45" fill="none" stroke="url(#arc-rim)" strokeWidth="2.3" data-arc-rim />
   </svg>;
 }
 
@@ -41,6 +42,10 @@ export default function SystemCore() {
           <path className={styles.halo} data-arc-halo />
           <path className={styles.track} d="M40 975 Q500 997 960 975" data-arc-track />
           <SignalPiece name="arc" />
+          <g className={styles.beats}>
+            {stages.map(([id]) => <circle key={id} r="3" data-arc-beat={id} />)}
+          </g>
+          <SignalPiece name="arc-orbit" />
           <SignalPiece name="core-out" />
           <SignalHead />
         </svg>

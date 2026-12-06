@@ -80,6 +80,7 @@
   vector-effect: non-scaling-stroke;
 }
 .halo { stroke: #ff9d55; stroke-width: 7; stroke-opacity: .13; }
+.beats, .signal [data-piece="arc-orbit"] { display: none; }
 .platform {
   position: absolute;
   left: 50%;
@@ -169,8 +170,33 @@
 }
 
 @media (min-width: 1200px) {
-  .core[data-arc-mode="motion"] .stage {
+  .stage {
     --arc-desktop: 1;
+  }
+
+  .floorEtching, .rimHalo { display: none; }
+
+  .rim {
+    stroke-width: 1.5;
+    stroke-opacity: .74;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px #ff9d5552);
+  }
+
+  .track { stroke-width: 1.5; stroke-opacity: .28; }
+  .halo { stroke-opacity: .06; }
+  .signal [data-piece="arc-orbit"] { display: inline; }
+  .beats {
+    display: inline;
+    fill: #b5906d;
+  }
+  .beats circle[data-lit] { fill: #ffce94; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .beats circle { transition: fill 180ms ease-out; }
+  }
+
+  .core[data-arc-mode="motion"] .stage {
     --arc-gutter: max(var(--page-gutter), calc((100% - 120rem) / 2));
     --arc-width: calc(100% - 2 * var(--arc-gutter));
     --arc-art-width: min(calc(var(--arc-width) * .64), calc(var(--stage-h) * 1.22));

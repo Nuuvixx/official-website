@@ -3,6 +3,7 @@ import { chromium } from "playwright";
 
 const origin = process.env.NUUVIXX_TEST_ORIGIN || "http://127.0.0.1:3002";
 const baseline = process.env.NUUVIXX_BASELINE_ORIGIN;
+const narrowBaseline = process.env.NUUVIXX_NARROW_BASELINE_ORIGIN || baseline;
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 const desktopSizes = [[1200,768], [1280,640], [1440,900], [1920,1080], [2560,1440]];
 const narrowSizes = [[320,580], [390,844], [768,1024], [1024,768]];
@@ -33,6 +34,8 @@ async function readChapter(page, progress) {
     const platform = root.querySelector("[data-arc-platform]");
     const track = root.querySelector("[data-arc-track]");
     const action = root.querySelector("[data-arc-actions]");
+    const desktop = getComputedStyle(stage).getPropertyValue("--arc-desktop").trim() === "1";
+    const rim = platform.querySelector(":scope > ellipse:last-child");
     const pathPoint = (path, length) => path.getPointAtLength(length).matrixTransform(path.getScreenCTM());
     const path = name => root.querySelector(`[data-piece="${name}"] path:last-child`);
     const endpoints = name => {
@@ -52,7 +55,8 @@ async function readChapter(page, progress) {
     }));
     const controls = action.inert ? [] : [...action.querySelectorAll("a")].map(box);
     const lines = [...caption.filter(c=>c.opacity > .01).flatMap(c=>c.text), ...controls];
-    const signalHits = ["core-in","arc","core-out"].flatMap(name=>{
+    const pieces = desktop && path("arc-orbit") ? ["core-in","arc","arc-orbit","core-out"] : ["core-in","arc","core-out"];
+    const signalHits = pieces.flatMap(name=>{
       const p=path(name);
       for(let length=0;length<p.getTotalLength();length+=4){
         const t=pathPoint(p,length);
@@ -61,8 +65,17 @@ async function readChapter(page, progress) {
       return [];
     });
     return {
-      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), rim:box(platform.querySelector("ellipse:last-child")), controls,
-      arcs: ["core-in","arc","core-out"].map(endpoints), track:track.getAttribute("d"), signalHits,
+      active: root.dataset.chapter, inset, span, stage:stageBox, caption, art, platform:box(platform), rim:box(rim), controls,
+      arcs: pieces.map(endpoints), track:track.getAttribute("d"), signalHits,
+      convergence: desktop && path("arc-orbit") ? {
+        rings: [...platform.querySelectorAll("ellipse[stroke], g[stroke] ellipse")].filter(el => el.getBoundingClientRect().width).length,
+        beats: [...root.querySelectorAll("[data-arc-beat]")].map(el => ({
+          id: el.dataset.arcBeat, lit: el.hasAttribute("data-lit"), x: el.getBoundingClientRect().left,
+        })),
+        draw: pieces.map(name => 1 - Number(path(name).style.strokeDashoffset)),
+        sweepOpacity: Number(path("arc-orbit").parentElement.style.opacity),
+        head: root.querySelector("[data-core-signal-path] [data-signal-head]").getAttribute("transform"),
+      } : null,
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   },progress);
@@ -109,7 +122,10 @@ try {
       }
       assert.equal(state.overflow,0);
       assert.deepEqual(state.signalHits,[]);
-      assert.ok(joined(arcs[0][1],arcs[1][0]) && joined(arcs[1][1],arcs[2][0]));
+      assert.ok(arcs.slice(1).every((arc,j) => joined(arcs[j][1],arc[0])), "signal pieces join");
+      assert.equal(state.convergence.rings,1);
+      assert.ok(joined(arcs[2][0], {x: midpoint(state.rim)[0], y: state.rim.top}));
+      assert.ok(joined(arcs[2][1], {x: state.rim.right, y: midpoint(state.rim)[1]}));
       assert.equal(controls.length,i===5?2:0);
       for(const control of controls){
         assert.ok(within(control,stage) && !overlaps(control,picture) && !overlaps(control,text));
@@ -133,16 +149,31 @@ try {
       console.log(`${size.join("×")} artwork ${old}→${now}px (+${Math.round((now/old-1)*100)}% width)`);
       await comparison.close();
     }
+    for (let i=0; i<5; i++) {
+      const { art, convergence } = await readChapter(page,hold(i)+.001);
+      assert.deepEqual(convergence.beats.map(beat => beat.id), art.slice(0,5).map(chapter => chapter.id));
+      assert.deepEqual(convergence.beats.map(beat => beat.lit), Array.from({length:5},(_,j) => j<=i));
+      assert.ok(convergence.beats.slice(1).every((beat,j) => beat.x > convergence.beats[j].x));
+    }
+    const sweep = (await readChapter(page,.85)).convergence;
+    assert.equal(sweep.draw[1],1,"rail finishes before the orbit");
+    assert.ok(sweep.draw[2] > 0 && sweep.draw[2] < 1,"orbit traces the rim");
+    assert.equal(sweep.draw[3],0,"handoff waits for the orbit");
+    const handoff = (await readChapter(page,.98)).convergence;
+    assert.equal(handoff.draw[2],1);
+    assert.ok(handoff.draw[3] > 0 && handoff.sweepOpacity < sweep.sweepOpacity);
+    assert.deepEqual((await readChapter(page,.85)).convergence,sweep,"reverse scroll restores the sweep and head");
     await readChapter(page,hold(5));
     await page.locator("[data-arc-actions]").getByRole("link",{name:"Project inquiry"}).click();
     await page.waitForURL("**/studio/contact?service=launch-rescue");
     assert.equal(await page.locator("select#service").inputValue(),"launch-rescue");
     assert.deepEqual(errors,[]);
+    console.log(`${size.join("×")} single centered rim, five beats, orbit and handoff passed`);
     await page.close();
   }
 
-  if(baseline) for(const size of narrowSizes){
-    const before=await newPage(size,baseline);
+  if(narrowBaseline) for(const size of narrowSizes){
+    const before=await newPage(size,narrowBaseline);
     const after=await newPage(size);
     for(const progress of [0,.07,.14,.242,.31,.414,.586,.758,.93,1,.5,.07]){
       const base=await readChapter(before,progress);

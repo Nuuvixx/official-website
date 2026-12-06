@@ -51,10 +51,12 @@ function snapshot(page) {
     });
     const track = system.querySelector("[data-arc-track]");
     const platform = system.querySelector("[data-arc-platform]");
+    const stage = system.querySelector("[data-core-stage]");
+    const rim = platform.querySelector(":scope > ellipse:last-child");
     const trackCentre = track.getPointAtLength(track.getTotalLength() / 2).matrixTransform(track.getScreenCTM());
     return {
-      art, copy, current: system.dataset.chapter, stage: rect(system.querySelector("[data-core-stage]")),
-      platform: rect(platform), rim: rect(platform.querySelector("ellipse:last-child")), trackCentreY: trackCentre.y, platformOpacity: opacity(platform),
+      art, copy, current: system.dataset.chapter, stage: rect(stage),
+      platform: rect(platform), rim: rect(rim), trackCentreY: trackCentre.y, platformOpacity: opacity(platform),
       track: { length: track.getTotalLength(), opacity: opacity(track) * Number(getComputedStyle(track).strokeOpacity), stroke: getComputedStyle(track).stroke },
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
@@ -83,7 +85,9 @@ function stable(s, i, inset) {
   }
   near(s.stage.top, inset, "sticky inset");
   assert.equal(s.overflow, 0);
-  assert.ok(s.track.length > s.stage.width * .65 && s.track.stroke !== "none" && s.track.opacity >= .45, "persistent gold path");
+  const desktop = s.stage.width >= 1200;
+  assert.ok(s.track.length > s.stage.width * (desktop ? .5 : .65) &&
+    s.track.stroke !== "none" && s.track.opacity >= (desktop ? .25 : .45), "persistent gold path");
   assert.ok(s.platformOpacity > .5 && s.platform.height > 5 && inside(s.platform, s.stage), "complete platform in view");
   assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
 }
@@ -174,9 +178,12 @@ async function walkthrough(viewport, touch = false) {
     const s = await snapshot(page);
     stable(s, i, range.inset);
     assert.ok(await signalClearsCopy(page, i), "signal clears the chapter heading and description");
-    const [inlet, arc, outlet] = await signal(page, ["core-in", "arc", "core-out"]);
+    const names = viewport.width >= 1200 ? ["core-in", "arc", "arc-orbit", "core-out"] : ["core-in", "arc", "core-out"];
+    const pieces = await signal(page, names);
+    const [inlet, arc] = pieces;
+    const outlet = pieces.at(-1);
     joins(inlet.ends[1], arc.ends[0], "inlet to permanent arc");
-    joins(arc.ends[1], outlet.ends[0], "permanent arc to outlet");
+    for (let j = 2; j < pieces.length; j++) joins(pieces[j - 1].ends[1], pieces[j].ends[0], "arc to outlet");
     near(inlet.progress, 1, "entry complete while riding arc", .001);
     assert.ok(arc.progress >= previousArc, "signal travels forward");
     if (outlet.progress > 0) near(arc.progress, 1, "arc complete before exit", .001);
@@ -203,7 +210,7 @@ async function walkthrough(viewport, touch = false) {
       }
       if (overlaps(mid.art[i], mid.stage)) arcDepth = Math.max(arcDepth, mid.art[i].top - s.art[i].top);
       assert.ok(!overlaps(mid.art[i], mid.art[i + 1]), "artwork does not overlap during handoff");
-      assert.ok(mid.track.opacity >= .45 && mid.platformOpacity > .5, "base and arc survive transitions");
+      assert.ok(mid.track.opacity >= (viewport.width >= 1200 ? .25 : .45) && mid.platformOpacity > .5, "base and arc survive transitions");
       if (step === 7) samples.push({ p, x: mid.art[i].left, i });
       previous = mid.art;
     }
@@ -304,6 +311,7 @@ try {
   await walkthrough({ width: 768, height: 1024 }, true);
   await walkthrough({ width: 390, height: 844 }, true);
   await fallback({ reducedMotion: "reduce" });
+  await fallback({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await fallback({ javaScriptEnabled: false });
   await fallback({ viewport: { width: 844, height: 390 } });
   console.log("Six chapters, intermediate and reverse motion, responsive geometry, signal handoffs, portal and static fallbacks passed.");
