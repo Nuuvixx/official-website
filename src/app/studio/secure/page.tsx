@@ -24,7 +24,7 @@ export default function NuuvixxSecurePage() {
         kind: "Synthetic sample",
         title: "Inspect a sample access-control review",
         intro: "Run the checker against a deliberately vulnerable Next.js and Supabase snippet to see the kinds of access issues a review looks for. The code is a synthetic example, not a client project.",
-        node: <SecureCodeAuditorDemo />,
+        node: <SecureCodeAuditorDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="What we look for"

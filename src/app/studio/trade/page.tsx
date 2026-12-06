@@ -24,7 +24,7 @@ export default function TradeIntelligencePage() {
         kind: "Synthetic sample",
         title: "Compare a sample shipment's documents",
         intro: "Run the reconciliation check on a synthetic invoice, packing list and purchase order to see how weight, HS code and arithmetic differences are flagged.",
-        node: <TradeDiscrepancyDemo />,
+        node: <TradeDiscrepancyDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="Where document differences cost time"

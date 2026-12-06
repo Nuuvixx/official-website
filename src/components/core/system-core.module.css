@@ -45,7 +45,7 @@
 .copy { position: relative; z-index: 2; }
 .copy h3 {
   margin: 0;
-  font: var(--weight-heading) clamp(2rem, 5.1vw, 4.85rem)/var(--lh-heading) var(--font-body);
+  font: var(--weight-heading) clamp(2rem, 5.1vw, 4.85rem)/1.08 var(--font-body);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }

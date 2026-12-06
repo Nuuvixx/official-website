@@ -33,7 +33,8 @@ ON public.user_documents
 FOR ALL
 USING (true); -- CRITICAL: Allows ANY authenticated or public visitor to read all users' documents!`;
 
-export default function SecureCodeAuditorDemo() {
+export default function SecureCodeAuditorDemo({ headingLevel = 4 }: { headingLevel?: 3 | 4 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h4";
   const [analyzed, setAnalyzed] = useState(false);
   const [isAuditing, setIsAuditing] = useState(false);
 
@@ -50,7 +51,7 @@ export default function SecureCodeAuditorDemo() {
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
           <span className={styles.demoBadge}>Interactive Prototype</span>
-          <h4 className={styles.demoTitle}>Nuuvixx Secure: Static Application Security & RLS Analyzer</h4>
+          <Heading className={styles.demoTitle}>Nuuvixx Secure: Static Application Security & RLS Analyzer</Heading>
         </div>
         <div className={styles.demoControls}>
           <button

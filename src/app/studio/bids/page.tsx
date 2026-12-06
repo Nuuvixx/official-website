@@ -24,7 +24,7 @@ export default function BidIntelligencePage() {
         kind: "Synthetic sample",
         title: "Extract requirements from a sample tender",
         intro: "Run the parser on a sample transit-procurement excerpt to see how mandatory criteria and disqualification risks are surfaced. The excerpt is synthetic.",
-        node: <BidRequirementsDemo />,
+        node: <BidRequirementsDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="Where bid time goes"

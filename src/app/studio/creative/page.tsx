@@ -24,7 +24,7 @@ export default function NuuvixxCreativePage() {
         kind: "Synthetic sample",
         title: "From product brief to storyboard",
         intro: "See how a sample product brief becomes hooks, a storyboard and audio cues. The brief and the outputs are illustrative samples.",
-        node: <CreativeWorkflowDemo />,
+        node: <CreativeWorkflowDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="Creative bottlenecks we address"
