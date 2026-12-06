@@ -1,4 +1,4 @@
-// Run against a production build during the offer period, with an optional post-expiry loopback server.
+// Optionally set NUUVIXX_EXPIRED_ORIGIN to a second server running the same build with an expired clock.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { BUDGET_OPTIONS, DECEMBER_OFFER, SERVICE_PACKAGES, decemberOfferActive, serviceRate } from "../src/data/commercialPricing.ts";
