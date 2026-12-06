@@ -16,7 +16,8 @@ const PRODUCT_BRIEF_SAMPLE = `{
   "channels": ["TikTok", "Meta Reels", "YouTube Shorts (9:16)"]
 }`;
 
-export default function CreativeWorkflowDemo() {
+export default function CreativeWorkflowDemo({ headingLevel = 4 }: { headingLevel?: 3 | 4 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h4";
   const [generated, setGenerated] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -33,7 +34,7 @@ export default function CreativeWorkflowDemo() {
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
           <span className={styles.demoBadge}>Interactive Prototype</span>
-          <h4 className={styles.demoTitle}>Nuuvixx Creative: AI Commercial Ad & Storyboard Pipeline</h4>
+          <Heading className={styles.demoTitle}>Nuuvixx Creative: AI Commercial Ad & Storyboard Pipeline</Heading>
         </div>
         <div className={styles.demoControls}>
           <button

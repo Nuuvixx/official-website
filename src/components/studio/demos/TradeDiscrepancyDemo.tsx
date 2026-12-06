@@ -27,7 +27,8 @@ Item 2: Heavy-Duty IP67 Mounting Bracket (25 Pallets, 500 units)
         Actual Net Weight: 1,650 KGS | Actual Gross Weight: 2,120 KGS  <-- VARIANCE DETECTED (+320 KGS)
 Total Manifest Gross Weight: 4,570.00 KGS  <-- MISMATCH (+320 KGS over Commercial Invoice!)`;
 
-export default function TradeDiscrepancyDemo() {
+export default function TradeDiscrepancyDemo({ headingLevel = 4 }: { headingLevel?: 3 | 4 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h4";
   const [analyzed, setAnalyzed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
 
@@ -44,7 +45,7 @@ export default function TradeDiscrepancyDemo() {
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
           <span className={styles.demoBadge}>Interactive Prototype</span>
-          <h4 className={styles.demoTitle}>Trade Intelligence: Multi-Document Reconciliation Engine</h4>
+          <Heading className={styles.demoTitle}>Trade Intelligence: Multi-Document Reconciliation Engine</Heading>
         </div>
         <div className={styles.demoControls}>
           <button

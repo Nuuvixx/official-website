@@ -20,7 +20,8 @@ SECTION 3.2 - MINIMUM QUALIFICATIONS (PASS/FAIL CRITERIA):
 SECTION 7.4 - LIQUIDATED DAMAGES & PENALTIES:
 Vendor agrees to pay $2,500 USD per calendar day for unexcused deployment delays exceeding established project milestones. Cumulative damages capped at 20% of total contract value.`;
 
-export default function BidRequirementsDemo() {
+export default function BidRequirementsDemo({ headingLevel = 4 }: { headingLevel?: 3 | 4 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h4";
   const [analyzed, setAnalyzed] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
 
@@ -37,7 +38,7 @@ export default function BidRequirementsDemo() {
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
           <span className={styles.demoBadge}>Interactive Prototype</span>
-          <h4 className={styles.demoTitle}>Bid Intelligence: Tender Clause Parser & Compliance Matrix</h4>
+          <Heading className={styles.demoTitle}>Bid Intelligence: Tender Clause Parser & Compliance Matrix</Heading>
         </div>
         <div className={styles.demoControls}>
           <button

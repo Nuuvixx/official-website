@@ -203,7 +203,7 @@
   padding: .4rem 0 .45rem clamp(1rem, 4vw, 2.6rem);
   border-inline-start: 1px solid var(--section-accent);
   color: var(--brand-text, #f4eee6);
-  font-size: clamp(1.55rem, 3.1vw, 2.6rem);
+  font-size: var(--fs-h2);
   line-height: 1.24;
   letter-spacing: -.038em;
   text-wrap: balance;
