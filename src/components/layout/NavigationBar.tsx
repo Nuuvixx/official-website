@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, CaretDown, List, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { INQUIRY, NAV_GROUPS, NAV_LINKS, isCurrent, type NavGroup } from "@/data/navigation";
 import { subscribe } from "@/components/motion/conductor";
@@ -27,6 +27,14 @@ export default function NavigationBar() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
   const hoverTimer = useRef<number>(0);
+  const focusOnOpen = useRef<GroupId | null>(null);
+
+  useLayoutEffect(() => {
+    if (openGroup && focusOnOpen.current === openGroup) {
+      focusOnOpen.current = null;
+      panels.current[openGroup]?.querySelector("a")?.focus();
+    }
+  }, [openGroup]);
 
   // Close everything on navigation (also covers browser back and forward).
   useEffect(() => {
@@ -87,8 +95,12 @@ export default function NavigationBar() {
     if (event.key !== "ArrowDown") return;
     event.preventDefault();
     window.clearTimeout(hoverTimer.current);
-    setOpenGroup(id);
-    requestAnimationFrame(() => panels.current[id]?.querySelector("a")?.focus());
+    if (openGroup === id) {
+      panels.current[id]?.querySelector("a")?.focus();
+    } else {
+      focusOnOpen.current = id;
+      setOpenGroup(id);
+    }
   }
 
   // Arrow keys move between links inside an open panel.
