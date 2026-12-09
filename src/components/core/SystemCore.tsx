@@ -42,6 +42,14 @@ export default function SystemCore() {
           <path className={styles.track} d="M40 975 Q500 997 960 975" data-arc-track />
           <SignalPiece name="arc" />
           <SignalPiece name="core-out" />
+          <g className={styles.milestones}>
+            {chapters.map(([id]) => (
+              <g key={id} className={id === "release" ? styles.finalMilestone : styles.milestone} data-arc-milestone={id}>
+                {id === "release" && <circle className={styles.milestoneHalo} r="8.5" data-arc-milestone-halo />}
+                <circle className={styles.milestoneDot} r={id === "release" ? 5.1 : 3} />
+              </g>
+            ))}
+          </g>
           <SignalHead />
         </svg>
         <ol className={styles.chapters}>

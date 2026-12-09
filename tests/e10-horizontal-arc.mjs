@@ -84,8 +84,13 @@ function stable(s, i, inset) {
   near(s.stage.top, inset, "sticky inset");
   assert.equal(s.overflow, 0);
   assert.ok(s.track.length > s.stage.width * .65 && s.track.stroke !== "none" && s.track.opacity >= .45, "persistent gold path");
-  assert.ok(s.platformOpacity > .5 && s.platform.height > 5 && inside(s.platform, s.stage), "complete platform in view");
-  assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
+  if (s.stage.width >= 1200) {
+    assert.equal(s.platformOpacity, 0, "desktop floor stays hidden");
+    assert.ok(s.trackCentreY > s.art[i].bottom, "desktop signal sits below the artwork");
+  } else {
+    assert.ok(s.platformOpacity > .5 && s.platform.height > 5 && inside(s.platform, s.stage), "complete platform in view");
+    assert.ok(inside(s.rim, s.platform) && s.trackCentreY < s.rim.top, "the arc passes above the complete illuminated rim");
+  }
 }
 
 async function signal(page, pieceNames) {
@@ -181,8 +186,10 @@ async function walkthrough(viewport, touch = false) {
     assert.ok(arc.progress >= previousArc, "signal travels forward");
     if (outlet.progress > 0) near(arc.progress, 1, "arc complete before exit", .001);
     previousArc = arc.progress;
-    base ??= s.platform;
-    for (const key of ["left", "top", "width", "height"]) near(s.platform[key], base[key], "platform stays fixed");
+    if (viewport.width < 1200) {
+      base ??= s.platform;
+      for (const key of ["left", "top", "width", "height"]) near(s.platform[key], base[key], "platform stays fixed");
+    }
     for (const offset of [-.008, .008]) {
       await at(hold(i) + offset);
       const state = await snapshot(page);
@@ -203,7 +210,8 @@ async function walkthrough(viewport, touch = false) {
       }
       if (overlaps(mid.art[i], mid.stage)) arcDepth = Math.max(arcDepth, mid.art[i].top - s.art[i].top);
       assert.ok(!overlaps(mid.art[i], mid.art[i + 1]), "artwork does not overlap during handoff");
-      assert.ok(mid.track.opacity >= .45 && mid.platformOpacity > .5, "base and arc survive transitions");
+      assert.ok(mid.track.opacity >= .45, "arc survives transitions");
+      if (viewport.width < 1200) assert.ok(mid.platformOpacity > .5, "narrow platform survives transitions");
       if (step === 7) samples.push({ p, x: mid.art[i].left, i });
       previous = mid.art;
     }
@@ -295,6 +303,13 @@ async function fallback(options) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ...options });
   await page.goto(origin, { waitUntil: "networkidle" });
   await checkStaticChapters(page);
+  if (options.reducedMotion && page.viewportSize().width >= 1200) {
+    const marks = page.locator("[data-arc-milestone][data-lit]");
+    assert.equal(await marks.count(), 6, "reduced motion shows the complete desktop journey");
+    assert.ok(await marks.last().isVisible());
+    assert.equal(await page.locator("[data-core-signal-path] [data-signal-head][data-on]").count(), 0);
+    assert.equal(await page.locator("[data-arc-platform]").isVisible(), false);
+  }
   await page.close();
 }
 
@@ -304,6 +319,7 @@ try {
   await walkthrough({ width: 768, height: 1024 }, true);
   await walkthrough({ width: 390, height: 844 }, true);
   await fallback({ reducedMotion: "reduce" });
+  await fallback({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await fallback({ javaScriptEnabled: false });
   await fallback({ viewport: { width: 844, height: 390 } });
   console.log("Six chapters, intermediate and reverse motion, responsive geometry, signal handoffs, portal and static fallbacks passed.");

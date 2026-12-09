@@ -80,6 +80,7 @@
   vector-effect: non-scaling-stroke;
 }
 .halo { stroke: #ff9d55; stroke-width: 7; stroke-opacity: .13; }
+.milestones { display: none; }
 .platform {
   position: absolute;
   left: 50%;
@@ -169,14 +170,45 @@
 }
 
 @media (min-width: 1200px) {
+  .stage { --arc-desktop: 1; }
+  .platform { display: none; }
+
+  .core[data-arc-mode] .milestones { display: inline; }
+
+  .milestoneDot { fill: #a87550; }
+  .milestone[data-lit] .milestoneDot {
+    fill: #f8bd7f;
+    filter: drop-shadow(0 0 3px #e79b4b63);
+  }
+
+  .finalMilestone .milestoneDot { fill: #bc8d65; }
+  .finalMilestone[data-lit] .milestoneDot {
+    fill: #fff0d5;
+    filter: drop-shadow(0 0 5px #ffb96d);
+  }
+
+  .milestoneHalo {
+    fill: none;
+    stroke: #efad72;
+    stroke-width: .85;
+    opacity: .28;
+  }
+
+  .finalMilestone[data-lit] .milestoneHalo {
+    opacity: calc(.57 + .21 * var(--milestone-arrival, 1));
+    transform: scale(calc(1 + .12 * var(--milestone-arrival, 1)));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .milestoneDot { transition: fill 160ms ease-out; }
+  }
+
   .core[data-arc-mode="motion"] .stage {
-    --arc-desktop: 1;
     --arc-gutter: max(var(--page-gutter), calc((100% - 120rem) / 2));
     --arc-width: calc(100% - 2 * var(--arc-gutter));
     --arc-art-width: min(calc(var(--arc-width) * .64), calc(var(--stage-h) * 1.22));
     --arc-art-centre: calc(100% - var(--arc-gutter) - var(--arc-art-width) / 2);
     --arc-composition-y: 42.5%;
-    --floor: 88%;
     background: radial-gradient(ellipse 54% 43% at var(--arc-art-centre) 66%, #80604721, transparent 90%);
   }
 
@@ -191,11 +223,6 @@
     top: var(--arc-composition-y);
     left: var(--arc-art-centre);
     width: var(--arc-art-width);
-  }
-
-  .core[data-arc-mode="motion"] .platform {
-    left: var(--arc-art-centre);
-    width: min(calc(var(--arc-art-width) * .94), calc(var(--stage-h) * 1.02));
   }
 
   .core[data-arc-mode="motion"] [data-core-chapter]:has([data-arc-actions]) .copy {
