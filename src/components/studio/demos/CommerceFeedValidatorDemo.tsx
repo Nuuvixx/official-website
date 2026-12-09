@@ -51,8 +51,8 @@ export default function CommerceFeedValidatorDemo() {
     <div className={styles.demoContainer}>
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
-          <span className={styles.demoBadge}>Interactive Prototype</span>
-          <h4 className={styles.demoTitle}>Commerce Rescue: Feed Diagnostic & GMC Linter</h4>
+          <span className={styles.demoBadge}>Guided synthetic walkthrough</span>
+          <h4 className={styles.demoTitle}>Commerce Rescue: Example Feed Findings</h4>
         </div>
         <div className={styles.demoControls}>
           <button
@@ -60,7 +60,7 @@ export default function CommerceFeedValidatorDemo() {
             disabled={isAuditing}
             className={styles.actionBtn}
           >
-            {isAuditing ? "Auditing Feed..." : "Run Feed Diagnostic Audit"}
+            {isAuditing ? "Opening sample…" : "View sample findings"}
             <Play size={14} weight="bold" />
           </button>
         </div>
@@ -143,7 +143,7 @@ export default function CommerceFeedValidatorDemo() {
                 </div>
                 <div className={styles.issueTitle}>Automated Endpoint Normalizer Available</div>
                 <div className={styles.issueDetails}>
-                  Nuuvixx Commerce Rescue delivers a clean proxy feed endpoint that auto-sanitizes your Shopify feed in real-time before Google crawlers ingest it.
+                  A feed repair can address mappings like these when implementation is included in the scope.
                 </div>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { FALLBACK_EMAIL } from "@/data/contact";
+import { CONTACT_EMAIL } from "@/data/contact";
 import styles from "./footer.module.css";
 
 const columns = [
@@ -36,7 +36,7 @@ const columns = [
     links: [
       { href: "/contact", label: "Contact" },
       { href: "/community", label: "Community" },
-      { href: `mailto:${FALLBACK_EMAIL}`, label: FALLBACK_EMAIL },
+      { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL },
     ],
   },
 ];

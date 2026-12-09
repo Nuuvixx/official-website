@@ -19,8 +19,8 @@ export function computeIdempotencyHash(
 ): string {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedService = service.trim().toLowerCase();
-  // Normalize problem snippet (first 300 chars, collapse whitespace)
-  const normalizedProblem = problem.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 300);
+  // Include the entire validated brief, with whitespace normalized for retries.
+  const normalizedProblem = problem.trim().toLowerCase().replace(/\s+/g, " ");
   
   // Quantize time into windows (e.g. 10 minutes)
   const timeWindow = Math.floor(Date.now() / (windowMinutes * 60 * 1000));

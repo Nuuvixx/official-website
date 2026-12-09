@@ -48,7 +48,7 @@ export default async function StudioOverviewPage() {
           <h1>Build, repair,<br /> and <em>ship.</em></h1>
         </div>
         <div>
-          <p>Bring us the software or workflow that is holding you back. We agree on the scope, do the engineering, and show you what changed.</p>
+          <p>Work directly with a software specialist. We agree on the scope and price before work starts, then show how we verified what changed.</p>
           <div className={system.actions}>
             <Link href="/studio/contact" className={system.button}>Start an inquiry <ArrowUpRight aria-hidden size={17} /></Link>
             <a href="#divisions" className={system.buttonOutline}>Explore services <ArrowDown aria-hidden size={16} /></a>
@@ -84,7 +84,7 @@ export default async function StudioOverviewPage() {
             <li key={service.id}>
               <Link href={`/studio/${service.slug}`} className={styles.service}>
                 <div>
-                  <h3>{service.name.replace(/^Nuuvixx /, "")}</h3>
+                  <h3>{service.name}</h3>
                   <div className={styles.price}>{serviceRate(service.slug, december)}</div>
                 </div>
                 <div className={styles.serviceCopy}>
@@ -101,9 +101,9 @@ export default async function StudioOverviewPage() {
       <section className={`${system.section} ${system.split}`} aria-labelledby="studio-proof">
         <h2 id="studio-proof">Judge the work by the evidence.</h2>
         <div>
-          <p>Agree on acceptance checks at the start. A handover can include a patch, test results, operational notes, or a documented decision about what still needs work.</p>
+          <p>We start with discovery and a written scope. For implementation work, we review progress with you, check the result against the agreed criteria, then hand over the evidence, any remaining risks and next steps.</p>
           <div className={system.actions}>
-            <Link href="/studio/work" className={system.buttonOutline}>Open the workbenches <ArrowUpRight aria-hidden size={16} /></Link>
+            <Link href="/studio/work" className={system.buttonOutline}>See proof of work <ArrowUpRight aria-hidden size={16} /></Link>
             <Link href="/labs" className={system.link}>Explore Nuuvixx Labs <ArrowUpRight aria-hidden size={16} /></Link>
           </div>
         </div>

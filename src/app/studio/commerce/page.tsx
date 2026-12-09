@@ -18,7 +18,7 @@ export default function CommerceRescuePage() {
       service={service}
       tone="amber"
       icon={<ShoppingCart size={15} weight="duotone" aria-hidden />}
-      hero={{ lead: "Find the fault", accent: "in your product feed.", primaryCta: "Request feed remediation", secondaryCta: "Run the feed diagnostic" }}
+      hero={{ lead: "Find the fault", accent: "in your product feed.", primaryCta: "Request a feed diagnostic", secondaryCta: "Run the feed diagnostic" }}
       flow={{ label: "Product feed repair", steps: ["Catalog data","Field and link checks","Repair plan"] }}
       demo={{
         kind: "Working tool",
@@ -28,10 +28,10 @@ export default function CommerceRescuePage() {
       }}
       audienceTitle="Who it is for"
       problemsTitle="Problems we fix"
-      scope={{ title: "Documented fixes, clearly scoped", intro: "We deliver concrete fixes and documentation for the issues in scope. Here is what is included and what is not." }}
-      boundary={{ title: "Merchant Center decisions", body: "We fix documented feed and attribute errors. Approval and reinstatement decisions are made by Google; resolving the underlying data is the prerequisite, not a guarantee." }}
+      scope={{ title: "Documented fixes, clearly scoped", intro: "The diagnostic covers one bounded feed and prioritizes corrections. Implementation and larger catalogs are quoted separately." }}
+      boundary={{ title: "Merchant Center decisions", body: "Google decides approvals and reinstatements. Local checks can identify feed issues and guide what to verify in Merchant Center." }}
       process={{ title: "From feed export to corrected catalog", intro: "Timing depends on catalog size and the access you can share; we confirm it in the scope." }}
-      pricing={{ cta: "Request feed remediation" }}
+      pricing={{ cta: "Request a feed diagnostic" }}
       faqTitle="Feed remediation questions"
       intake={{ title: "Start a Commerce Rescue engagement", intro: "Share your store URL and the symptoms you see in Merchant Center. We reply to confirm scope before any work starts.", defaultService: "commerce-rescue", sourceContext: "Commerce Rescue Product Page" }}
     />

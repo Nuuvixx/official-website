@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import { STUDIO_SERVICES } from "@/data/studioServices";
-import { FALLBACK_EMAIL } from "@/data/contact";
+import { CONTACT_EMAIL, FALLBACK_EMAIL } from "@/data/contact";
 import system from "../../systems.module.css";
 
 export const metadata: Metadata = pageMetadata("/studio/contact", {
@@ -23,7 +23,8 @@ export default async function StudioContactPage({ searchParams }: { searchParams
           <h1 id="studio-intake" className={system.display}>Start a <em>project.</em></h1>
           <p>Tell us what you need to launch, fix, or build. We’ll review your brief and confirm the scope before quoting.</p>
           <ul className={system.routeList}>
-            <li><a href={`mailto:${FALLBACK_EMAIL}`}>{FALLBACK_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
+            <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>
+            {CONTACT_EMAIL !== FALLBACK_EMAIL && <li><a href={`mailto:${FALLBACK_EMAIL}`}>Fallback: {FALLBACK_EMAIL} <ArrowUpRight aria-hidden size={16} /></a></li>}
           </ul>
         </div>
         <CommercialInquiryForm defaultService={selected} headingLevel={2} sourceContext="Dedicated Studio Contact Page" />

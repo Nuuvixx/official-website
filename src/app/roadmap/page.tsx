@@ -21,7 +21,7 @@ export default function RoadmapPage() {
       <PublicSection title="Public work">
         <PublicDirectory items={[
           { name: "AgentChaos", description: "Fault injection and recovery experiments for multi-step agent workflows.", href: "https://github.com/Nuuvixx/agentchaos" },
-          { name: "BugPulse CLI", description: "Review and update bug reports from the terminal.", href: "https://github.com/Nuuvixx/BugPulse-CLI" },
+          { name: "BugPulse CLI", description: "Experimental terminal client requiring a compatible BugPulse server.", href: "https://github.com/Nuuvixx/BugPulse-CLI" },
         ]} />
       </PublicSection>
       <PublicSection title="Research directions">

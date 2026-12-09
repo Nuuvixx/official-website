@@ -18,12 +18,12 @@ export default function TradeIntelligencePage() {
       service={service}
       tone="ivory"
       icon={<Scales size={15} weight="duotone" aria-hidden />}
-      hero={{ lead: "Find where your", accent: "shipping records disagree.", primaryCta: "Start a reconciliation pilot", secondaryCta: "Try the document matcher" }}
+      hero={{ lead: "Find where your", accent: "shipping records disagree.", primaryCta: "Start a reconciliation pilot", secondaryCta: "See the reconciliation sample" }}
       flow={{ label: "Document reconciliation", steps: ["Trade and shipping records","Cross-document checks","Exceptions for review"] }}
       demo={{
-        kind: "Synthetic sample",
+        kind: "Guided synthetic walkthrough",
         title: "Compare a sample shipment's documents",
-        intro: "Run the reconciliation check on a synthetic invoice, packing list and purchase order to see how weight, HS code and arithmetic differences are flagged.",
+        intro: "Review an example of weight, classification and arithmetic differences across synthetic shipping documents.",
         node: <TradeDiscrepancyDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"

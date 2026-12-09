@@ -31,7 +31,7 @@ export interface CommercialService {
 export const LAUNCH_RESCUE = {
   id: "launch-rescue",
   slug: "launch-rescue",
-  name: "Nuuvixx Launch & Rescue",
+  name: "Launch & Rescue",
   division: "Application Launch & Recovery",
   tagline: "Turn an unfinished or unreliable application into software you can ship with confidence.",
   description: "For founders and small teams with a working prototype, an AI-built application, or a product stalled by reliability, deployment, or handover problems.",
@@ -78,13 +78,13 @@ export const STUDIO_SERVICES: CommercialService[] = [
   {
     id: "commerce-rescue",
     slug: "commerce",
-    name: "Nuuvixx Commerce Rescue",
+    name: "Commerce Rescue",
     division: "Ecommerce Systems & Catalog Engineering",
-    tagline: "Fix broken product feeds and Google Merchant Center disapprovals with engineering precision.",
-    description: "Shopify merchants and ecommerce brands lose thousands in ad spend due to feed disapprovals, missing variant attributes, and inventory desyncs. We diagnose catalog anomalies, repair XML/JSON feed architectures, and re-establish compliant merchant feeds.",
+    tagline: "Diagnose product-feed errors and scope repairs for Google Merchant Center.",
+    description: "Find missing attributes, variant mapping errors and inconsistent catalog data in a bounded product feed. We report what to fix and quote implementation separately.",
     targetAudience: [
-      "Shopify & Shopify Plus store owners with 100+ SKUs",
-      "Performance marketing agencies facing GMC account suspensions",
+      "Shopify store owners reviewing a catalog export or product feed",
+      "Teams investigating Merchant Center product errors",
       "Multi-channel ecommerce retailers managing complex variant matrices",
       "Direct-to-consumer brands migrating catalog architecture"
     ],
@@ -96,29 +96,29 @@ export const STUDIO_SERVICES: CommercialService[] = [
       "Truncated titles, policy compliance violations, and bad structured data"
     ],
     deliverables: [
-      "Full catalog feed diagnostic report (critical issues, warnings, policy risks)",
-      "Automated feed sanitization and attribute mapping script/endpoint",
-      "Google Merchant Center attribute compliance remediation plan",
-      "Direct fix implementation for Shopify / headless feed endpoints",
+      "Diagnostic report for the agreed feed or product sample",
+      "Prioritized attribute and mapping corrections",
+      "Suggested fixes and checks for the agreed attributes",
+      "Separately scoped feed repair where access and platform fit are confirmed",
       "Post-resolution feed audit and re-crawl verification guidance"
     ],
     scopeAndExclusions: {
       included: [
-        "In-depth feed XML/JSON schema validation against current GMC requirements",
-        "Direct remediation of feed templates, variant attributes, and sync logic",
-        "Assistance with GMC review submission and error verification"
+        "Local checks for supported CSV, TSV and XML feed attributes",
+        "Review of feed templates or mapping in an agreed repair scope",
+        "Handover of checks your team can repeat"
       ],
       excluded: [
         "Ad account management or PPC campaign optimization",
         "Legal dispute of trademark or counterfeit policy suspensions",
-        "Complete ecommerce store redesigns or payment processor disputes"
+        "Shopify checkout, discounts, or advertising attribution under the feed diagnostic"
       ]
     },
     processSteps: [
       {
         step: "01",
         title: "Feed Ingestion & Audit",
-        description: "We ingest your raw product feed and GMC error reports, running our automated diagnostic suite across all active SKUs."
+        description: "Share the agreed export and any relevant redacted Merchant Center diagnostics."
       },
       {
         step: "02",
@@ -128,12 +128,12 @@ export const STUDIO_SERVICES: CommercialService[] = [
       {
         step: "03",
         title: "Remediation & Testing",
-        description: "We patch the feed generation logic or provide corrected feed endpoints and test them against Google's Merchant validation sandbox."
+        description: "If remediation is in scope, implement the agreed feed fix and rerun the relevant checks."
       },
       {
         step: "04",
-        title: "Re-submission & Handover",
-        description: "We verify clean ingestion in Merchant Center, provide documentation for your team, and establish ongoing health checks."
+        title: "Handover",
+        description: "Receive findings, verification evidence and next steps for your Merchant Center account."
       }
     ],
     futureRoadmap: "Continuous automated feed validation, real-time inventory anomaly alerts, and automated policy linting SaaS.",
@@ -144,11 +144,11 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         question: "Do you need full store admin credentials?",
-        answer: "No. We prioritize zero-trust operations. We only require read access to your product feed URL or export file, and standard collaborator access if direct Shopify feed app modifications are needed."
+        answer: "The diagnostic starts with a feed export or authorized read access. For a separately scoped repair, we agree the minimum collaborator permissions required."
       },
       {
         question: "Can you guarantee Google will reinstate my account?",
-        answer: "No. Nuuvixx is an independent engineering firm and cannot guarantee account reinstatement or official Google approval, as final policy enforcement resides solely with Google LLC. We deliver technical remediation for underlying feed attribute errors, schema inconsistencies, and crawl discrepancies required for resubmission."
+        answer: "Google decides approval and reinstatement. We can identify and, where scoped, help correct feed-data issues and document what to verify."
       }
     ],
     badge: "ECOMMERCE RESCUE",
@@ -159,8 +159,8 @@ export const STUDIO_SERVICES: CommercialService[] = [
     slug: "secure",
     name: "Nuuvixx Secure",
     division: "AI Application & Full-Stack Security",
-    tagline: "Rigorous security audits and access-control reviews for AI-generated codebases.",
-    description: "Developers building fast with Cursor, Lovable, Bolt, Claude Code, and Replit frequently deploy critical vulnerabilities: broken Supabase RLS policies, leaked API keys, unauthorized server actions, and exposed database routes. We provide permissioned, targeted code security audits and concrete remediation.",
+    tagline: "Targeted access-control and permissioned static code reviews.",
+    description: "Review authentication or authorization in one agreed area of your application. Broader static and architecture reviews and implementation of fixes are quoted separately.",
     targetAudience: [
       "AI SaaS founders and indie hackers building with modern vibe-coding tools",
       "Early-stage engineering teams deploying Supabase, Next.js Server Actions, or FastAPI",
@@ -175,11 +175,11 @@ export const STUDIO_SERVICES: CommercialService[] = [
       "Database tenant isolation breaches in multi-tenant architectures"
     ],
     deliverables: [
-      "Targeted Application Security Assessment Report (Severity-ranked: Critical to Low)",
-      "Comprehensive Supabase RLS policy audit and copy-paste remediation SQL",
+      "Written findings, evidence and priorities for the agreed access boundary",
+      "Row-level security policy review when included in scope",
       "Server Action & API authorization matrix review",
       "Secret exposure and environment configuration analysis",
-      "Live remediation guidance session or direct PR with security patches"
+      "Implementation of fixes only when separately scoped"
     ],
     scopeAndExclusions: {
       included: [
@@ -206,13 +206,13 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         step: "03",
-        title: "Vulnerability Verification",
-        description: "We verify whether theoretical risks are exploitable in your specific application stack and assign severity."
+        title: "Evidence Review",
+        description: "We trace the relevant decisions in the agreed code or configuration and assign severity from the evidence."
       },
       {
         step: "04",
-        title: "Remediation Delivery",
-        description: "We deliver an actionable Markdown/PDF security report along with ready-to-merge SQL policies and code fixes."
+        title: "Findings and Handover",
+        description: "We deliver prioritized findings and recommended corrections. A separately scoped repair includes verification evidence."
       }
     ],
     futureRoadmap: "Automated GitHub Action security linter for AI-generated code, continuous Supabase RLS posture monitoring, and API boundary probes.",
@@ -227,7 +227,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         question: "How do you protect our proprietary codebase during the audit?",
-        answer: "We sign NDAs, work on dedicated secure offline workstations, never use your proprietary code to train external models, and purge local checkouts immediately after deliverable handover."
+        answer: "Before you share code, we agree who may access it, which tools may process it, and how it will be stored and deleted. We use AI-assisted tools on private code only with your written authorization and agreed data handling terms. We can agree an NDA where needed."
       }
     ],
     badge: "CODE SECURITY",
@@ -236,9 +236,9 @@ export const STUDIO_SERVICES: CommercialService[] = [
   {
     id: "nuuvixx-creative",
     slug: "creative",
-    name: "Nuuvixx Creative",
+    name: "Creative",
     division: "AI-Augmented Commercial Video & Motion",
-    tagline: "Commercial video ads, product demonstrations, and high-converting campaign variations.",
+    tagline: "Scoped product videos, storyboard work and campaign variations.",
     description: "We help teams produce a scoped creative deliverable or set up a repeatable workflow for briefs, storyboards and campaign variants.",
     targetAudience: [
       "Direct-to-consumer ecommerce brands scaling TikTok, Reels, and YouTube Shorts",
@@ -253,7 +253,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       "Lack of sound design, punchy captions, and editorial pacing in raw generative clips"
     ],
     deliverables: [
-      "3 to 5 high-resolution commercial ad concepts (1080x1920 9:16 and 1920x1080 16:9)",
+      "One small agreed creative deliverable at the entry scope",
       "A/B creative hooks and tailored script variations for performance testing",
       "Professional motion graphics, animated captions, and licensed sound design",
       "Brand-aligned color grading and product asset compositing",
@@ -263,7 +263,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       included: [
         "AI-assisted video generation, professional human editing, kinetic typography, audio mixing",
         "Compositing customer-supplied high-res logos, product packshots, and brand guidelines",
-        "Two rounds of editorial revisions per package"
+        "Editorial revisions as agreed in the quote"
       ],
       excluded: [
         "Physical on-location film crews or physical talent scouting",
@@ -280,7 +280,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       {
         step: "02",
         title: "Scripting & Storyboard Pipeline",
-        description: "Our creative directors engineer punchy hook scripts and generate visual styleboards for your review."
+        description: "We agree on the hook, script or storyboard needed for the scoped asset."
       },
       {
         step: "03",
@@ -297,11 +297,11 @@ export const STUDIO_SERVICES: CommercialService[] = [
     faqs: [
       {
         question: "Do you use licensed assets?",
-        answer: "Yes. All audio tracks, sound effects, typography, and visual assets are fully commercial-licensed or custom-synthesized. We never deliver unlicensed copyrighted material."
+        answer: "We agree on rights and intended use for your assets, fonts, audio and other media before production."
       },
       {
         question: "How do you ensure the product looks like our actual product?",
-        answer: "We composite genuine high-resolution photographic cutouts and vector assets of your real product into synthesized contextual environments, ensuring realistic brand fidelity."
+        answer: "Share approved, high-resolution product images and brand references. We agree how the product should appear before editing."
       },
       {
         question: "What is the turnaround time?",
@@ -314,10 +314,10 @@ export const STUDIO_SERVICES: CommercialService[] = [
   {
     id: "trade-intelligence",
     slug: "trade",
-    name: "Nuuvixx Trade Intelligence",
+    name: "Trade Intelligence",
     division: "Cross-Border Logistics & Documentation Systems",
-    tagline: "Automated document reconciliation and discrepancy detection across international trade records.",
-    description: "Cross-border trade operations are crippled by mismatches between commercial invoices, packing lists, bills of lading, and purchase orders. A single typo in HS code, gross weight, or consignee details leads to port demurrage fees and customs clearance holds. We provide automated multi-document reconciliation and structured exception reporting.",
+    tagline: "Bounded reconciliation and discrepancy reporting for trade documents.",
+    description: "Compare a small agreed set of invoices, packing lists or other shipping records. We document discrepancies for your operations team to review.",
     targetAudience: [
       "Export & import documentation teams handling 20+ shipments per month",
       "Freight forwarders and customs clearance brokers",
@@ -333,9 +333,9 @@ export const STUDIO_SERVICES: CommercialService[] = [
     ],
     deliverables: [
       "Multi-document side-by-side reconciliation matrix",
-      "Automated discrepancy audit identifying line-item, price, weight, and party mismatches",
-      "Standardized CSV/JSON structured data export for ERP/TMS ingestion",
-      "Pre-clearance documentation risk scorecard with severity indicators",
+      "Discrepancy findings for fields agreed in the pilot",
+      "Agreed report or export format",
+      "Prioritized findings for your team to verify",
       "Executive summary of exceptions requiring customs attention"
     ],
     scopeAndExclusions: {
@@ -354,29 +354,29 @@ export const STUDIO_SERVICES: CommercialService[] = [
       {
         step: "01",
         title: "Document Ingestion",
-        description: "Submit digital PDFs, scans, or spreadsheets of your shipment's Commercial Invoice, Packing List, and PO."
+        description: "Start with a redacted, machine-readable sample of your shipment documents."
       },
       {
         step: "02",
-        title: "Schema Extraction",
-        description: "Our pipeline parses non-standard table formats, line items, item descriptions, and metadata headers."
+        title: "Field Selection",
+        description: "Agree the fields, formats and comparison tolerances before work starts."
       },
       {
         step: "03",
         title: "Cross-Reconciliation",
-        description: "Algorithms cross-reference every SKU, total weight, quantity, currency, and consignee record for variance."
+        description: "Compare agreed fields across the documents and record any discrepancies."
       },
       {
         step: "04",
         title: "Exception Report Handover",
-        description: "Receive a clear exception brief highlighting every discrepancy before shipping documents reach customs brokers."
+        description: "Receive a brief with discrepancies, source references and items needing human review."
       }
     ],
     futureRoadmap: "Cloud-native trade document validation SaaS with direct integration into CargoWise, Flexport, and enterprise ERPs.",
     faqs: [
       {
         question: "Can your system handle scanned or messy PDF invoices?",
-        answer: "Yes. Our extraction pipeline combines high-accuracy OCR with spatial table analysis to accurately capture multi-page invoices with varied column configurations."
+        answer: "Machine-readable files are the starting scope. Share a redacted sample so we can assess whether scans or complex layouts can be included."
       },
       {
         question: "Does Nuuvixx provide legal customs clearance advice?",
@@ -384,7 +384,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       },
       {
         question: "Is our shipping data kept confidential?",
-        answer: "Strictly. Trade documents contain sensitive pricing and buyer information. We isolate customer data, enforce strict encryption in transit and at rest, and never share commercial data with third parties."
+        answer: "Share a redacted sample first. We agree authorized access, tools, storage and deletion before receiving any private documents."
       }
     ],
     badge: "TRADE SYSTEMS",
@@ -393,10 +393,10 @@ export const STUDIO_SERVICES: CommercialService[] = [
   {
     id: "bid-intelligence",
     slug: "bids",
-    name: "Nuuvixx Bid Intelligence",
+    name: "Bid Intelligence",
     division: "Procurement Technology & Tender Analysis",
-    tagline: "Turn complex 100-page tender documents into actionable qualification briefs in minutes.",
-    description: "Small suppliers, specialized contractors, and consulting firms miss lucrative public and commercial contracts because analyzing complex Request for Proposals (RFPs) and government tenders takes days of tedious reading. We parse tenders, extract strict mandatory qualification requirements, map compliance risks, and deliver verified bid qualification briefs.",
+    tagline: "Identify mandatory requirements and uncertainties in one scoped tender.",
+    description: "Get a concise qualification brief for one small tender. We map mandatory requirements to their source clauses and flag uncertainties your team should resolve before it bids.",
     targetAudience: [
       "Small-to-medium enterprise (SME) contractors and technology suppliers",
       "Specialized engineering, IT, and maintenance consulting firms",
@@ -415,7 +415,7 @@ export const STUDIO_SERVICES: CommercialService[] = [
       "Mandatory Qualification & Eligibility Checklist (pass/fail criteria)",
       "Technical Compliance Matrix template mapped to RFP clauses",
       "Risk analysis highlighting uncapped liabilities, SLA penalties, and submission traps",
-      "Tender Amendment & Addendum delta tracker"
+      "Addendum review when included in scope"
     ],
     scopeAndExclusions: {
       included: [
@@ -438,17 +438,17 @@ export const STUDIO_SERVICES: CommercialService[] = [
       {
         step: "02",
         title: "Clause Parsing & Risk Extraction",
-        description: "Our intelligence engine breaks down requirements, evaluation point schemes, financial thresholds, and timelines."
+        description: "We read the agreed documents and record the requirements, criteria and deadlines with source references."
       },
       {
         step: "03",
         title: "Engineering Verification",
-        description: "A senior analyst verifies ambiguous clauses, certification requirements, and submission formats."
+        description: "We review ambiguous clauses against the supplied documents and record unresolved questions."
       },
       {
         step: "04",
         title: "Brief & Matrix Delivery",
-        description: "You receive your complete Opportunity Brief, Compliance Matrix, and go/no-go qualification verdict."
+        description: "Receive an agreed brief or matrix for your team to use when making its bid decision."
       }
     ],
     futureRoadmap: "Automated municipal and national portal opportunity discovery with personalized relevance scoring and automated addendum delta alerts.",

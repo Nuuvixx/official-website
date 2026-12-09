@@ -37,8 +37,8 @@ export default function BidRequirementsDemo({ headingLevel = 4 }: { headingLevel
     <div className={styles.demoContainer}>
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
-          <span className={styles.demoBadge}>Interactive Prototype</span>
-          <Heading className={styles.demoTitle}>Bid Intelligence: Tender Clause Parser & Compliance Matrix</Heading>
+          <span className={styles.demoBadge}>Guided synthetic walkthrough</span>
+          <Heading className={styles.demoTitle}>Bid Intelligence: Example Qualification Brief</Heading>
         </div>
         <div className={styles.demoControls}>
           <button
@@ -46,7 +46,7 @@ export default function BidRequirementsDemo({ headingLevel = 4 }: { headingLevel
             disabled={isParsing}
             className={styles.actionBtn}
           >
-            {isParsing ? "Extracting Requirements..." : "Extract Mandatory Criteria"}
+            {isParsing ? "Opening sample…" : "View sample findings"}
             <Play size={14} weight="bold" />
           </button>
         </div>

@@ -200,12 +200,18 @@ export async function POST(request: Request) {
     console.log(`[LEAD_PROCESSED] ref=${saveResult.inquiryRef} service=${inquiryRecord.service} isDuplicate=${Boolean(saveResult.isDuplicate)} status=PERSISTED`);
 
     if (!saveResult.isDuplicate && process.env.LEADS_WEBHOOK_URL) {
-      after(async () => { await dispatchLeadNotification(inquiryRecord); });
+      after(async () => {
+        await dispatchLeadNotification({
+          inquiryRef: saveResult.inquiryRef,
+          service: inquiryRecord.service,
+          createdAt: inquiryRecord.createdAt,
+        });
+      });
     }
 
     return NextResponse.json({
       success: true,
-      message: "Thank you for reaching out. A Nuuvixx engineering lead will review your submission and follow up.",
+      message: "Your inquiry was recorded. Save the reference for follow-up.",
       inquiryId: saveResult.inquiryRef,
     });
   } catch {

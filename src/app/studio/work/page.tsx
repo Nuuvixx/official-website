@@ -21,7 +21,7 @@ const DEMOS: { id: string; name: string; href: string; summary: string; Demo: Co
   { id: "secure", name: "Nuuvixx Secure", href: "/studio/secure", summary: "Row-level security and unprotected server-action checks on a deliberately vulnerable snippet.", Demo: SecureCodeAuditorDemo },
   { id: "creative", name: "Nuuvixx Creative", href: "/studio/creative", summary: "A product brief turned into hooks, a storyboard outline and audio cues.", Demo: CreativeWorkflowDemo },
   { id: "trade", name: "Trade Intelligence", href: "/studio/trade", summary: "Cross-checks between an invoice, packing list and shipping record.", Demo: TradeDiscrepancyDemo },
-  { id: "bids", name: "Bid Intelligence", href: "/studio/bids", summary: "Mandatory-requirement extraction and a compliance matrix from a tender excerpt.", Demo: BidRequirementsDemo },
+  { id: "bids", name: "Bid Intelligence", href: "/studio/bids", summary: "A qualification brief and matrix for a sample tender excerpt.", Demo: BidRequirementsDemo },
 ];
 
 export default function StudioWorkPage() {
@@ -38,7 +38,7 @@ export default function StudioWorkPage() {
           </nav>
           <p className={styles.kicker}><Wrench size={15} weight="duotone" aria-hidden />Workbenches and demos</p>
           <h1 className={styles.title}>Engineering you <em>can inspect.</em></h1>
-          <p className={styles.lead}>Run sample versions of the checks behind each Studio service, then open the full Commerce Rescue workbench to test your own product feed.</p>
+          <p className={styles.lead}>Inspect a reproducible launch assessment and five guided examples. Use the full Commerce Rescue workbench to check your own product feed.</p>
           <div className={styles.actions}>
             <a href="#workbenches" className={styles.primary}>Open the demos <ArrowRight size={16} weight="bold" aria-hidden /></a>
             <Link href="/studio/commerce#demo" className={styles.secondary}>Full feed workbench <ArrowUpRight size={15} aria-hidden /></Link>
@@ -52,26 +52,27 @@ export default function StudioWorkPage() {
         </aside>
       </header>
 
-      <section className={styles.section} aria-labelledby="reading-title">
+      <section id="launch-assessment" className={styles.section} aria-labelledby="reading-title">
         <div className={styles.sectionHead}>
-          <p className={styles.label}>Reading these demos</p>
-          <h2 id="reading-title">What you are looking at.</h2>
+          <p className={styles.label}>Synthetic engineering evidence</p>
+          <h2 id="reading-title">Sample Launch Readiness Assessment</h2>
+          <p>One checkout workflow: reserve two units, then show the order outcome. The baseline confirms the order when only one unit is available, even though the reservation failed. We ranked this finding P1 for the sample release because an order could be confirmed without stock.</p>
         </div>
         <div className={styles.pair}>
           <div className={styles.panel}>
-            <h3><CheckCircle size={20} weight="duotone" aria-hidden className={styles.iconPositive} />What they show</h3>
+            <h3><CheckCircle size={20} weight="duotone" aria-hidden className={styles.iconPositive} />Reproduce and verify</h3>
             <ul className={styles.list}>
-              <li>The kinds of checks each service runs, on inputs prepared to include common problems.</li>
-              <li>Results you can read line by line, with the reason for each finding.</li>
-              <li>The Commerce Rescue page has the full workbench, which accepts your own feed file.</li>
+              <li><a href="/samples/launch-readiness.mjs" download className={work.serviceLink}>Download the checkout fixture <ArrowUpRight size={14} aria-hidden /></a></li>
+              <li>Run <code>node launch-readiness.mjs</code>. With two units available, checkout confirms and inventory falls to zero. With one unit available, reservation reports <code>OUT_OF_STOCK</code> and inventory stays at one, but checkout reports <code>ORDER_CONFIRMED</code>. The assertion exits with code 1.</li>
+              <li>Run <code>node launch-readiness.mjs --fixed</code>. The confirmation now depends on the reservation outcome. Both cases pass, including the stock warning and unchanged inventory when stock is short.</li>
             </ul>
           </div>
           <div className={styles.panel}>
-            <h3><MinusCircle size={20} weight="duotone" aria-hidden className={styles.iconNeutral} />What they are not</h3>
+            <h3><MinusCircle size={20} weight="duotone" aria-hidden className={styles.iconNeutral} />Scope and limits</h3>
             <ul className={`${styles.list} ${styles.listMuted}`}>
-              <li>Client projects. Every input on this page is a synthetic sample.</li>
-              <li>Predictions of decisions made by Google, customs authorities or procuring bodies.</li>
-              <li>Compliance certifications such as SOC 2.</li>
+              <li>This is an in-memory test on Node.js 24 with synthetic inputs.</li>
+              <li>The test covers one checkout decision. It does not exercise payment, databases, concurrent orders or browsers.</li>
+              <li>The examples below use fixed inputs and prepared results. The full Commerce Rescue workbench accepts your own feed file.</li>
             </ul>
           </div>
         </div>
@@ -80,8 +81,8 @@ export default function StudioWorkPage() {
       <section id="workbenches" className={styles.section} aria-labelledby="workbenches-title">
         <div className={styles.sectionHead}>
           <p className={styles.label}>Five sample workflows</p>
-          <h2 id="workbenches-title">Run the checks yourself.</h2>
-          <p>Each demo runs on a fixed synthetic input. Choose a run or sample option inside a demo to see its results.</p>
+          <h2 id="workbenches-title">Explore the guided examples.</h2>
+          <p>Each walkthrough presents a synthetic input and prepared findings.</p>
         </div>
         <ol className={work.demos}>
           {DEMOS.map(({ id, name, href, summary, Demo }, index) => (

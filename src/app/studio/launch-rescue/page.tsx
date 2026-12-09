@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
 import ProcessCore from "@/components/core/ProcessCore";
-import { FALLBACK_EMAIL } from "@/data/contact";
+import { CONTACT_EMAIL } from "@/data/contact";
 import { LAUNCH_RESCUE } from "@/data/studioServices";
 import { currentAmount, DECEMBER_OFFER, formatRate, SERVICE_PACKAGES } from "@/data/commercialPricing";
 import { getDecemberOffer } from "@/lib/commercial-offer";
@@ -67,7 +67,7 @@ export default async function LaunchRescuePage() {
           <div>
             <h3>Scope boundaries</h3>
             <p>We agree on the affected flows, environments, and access before starting. Third-party approvals, certifications, and ongoing operations are outside the engagement.</p>
-            <p>Share a description or public link first. Keep credentials and private customer data out of the form.</p>
+            <p>Feedback rounds cover changes within the agreed scope. New features and scope changes are estimated separately. Report any reproducible defect against the agreed acceptance checks; support terms are set in writing. Keep credentials and private customer data out of the form.</p>
           </div>
         </div>
       </section>
@@ -88,6 +88,7 @@ export default async function LaunchRescuePage() {
         {december && <p>The {formatRate(offers[0].december, false)} assessment fee can be credited toward a qualifying MVP Rescue Sprint booked within {DECEMBER_OFFER.assessmentCreditDays} days of the assessment, subject to agreed scope.</p>}
         <div className={system.actions}>
           <a href="#intake" className={system.button}>Ask about Launch &amp; Rescue <ArrowDown aria-hidden size={16} /></a>
+          <Link href="/studio/work#launch-assessment" className={system.link}>See a sample assessment <ArrowUpRight aria-hidden size={14} /></Link>
         </div>
       </section>
 
@@ -95,7 +96,7 @@ export default async function LaunchRescuePage() {
         <div>
           <h2 id="launch-intake">Tell us what you need to ship.</h2>
           <p>Describe the application, what is blocking launch, and the date you are working toward.</p>
-          <a href={`mailto:${FALLBACK_EMAIL}`} className={system.link}>{FALLBACK_EMAIL} <ArrowUpRight aria-hidden size={16} /></a>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={system.link}>{CONTACT_EMAIL} <ArrowUpRight aria-hidden size={16} /></a>
         </div>
         <CommercialInquiryForm defaultService={LAUNCH_RESCUE.id} sourceContext="Launch & Rescue service page" />
       </section>

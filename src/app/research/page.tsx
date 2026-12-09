@@ -26,7 +26,7 @@ export default function ResearchPage() {
         </dl>
       </PublicSection>
       <PublicSection title="A public experiment">
-        <p>AgentChaos documents a planner, executor, and verifier pipeline with controlled fault injection. The repository includes tasks for comparing baseline behavior, faults, and mitigation experiments.</p>
+        <p>AgentChaos documents a planner, executor, and verifier pipeline with controlled fault injection. The repository includes tasks for comparing baseline behavior, faults, and mitigations in simulation. Live-model results depend on provider, model and environment.</p>
         <PublicAction href="https://github.com/Nuuvixx/agentchaos">Read the source and methodology</PublicAction>
       </PublicSection>
     </PublicPage>

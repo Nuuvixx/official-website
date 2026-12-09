@@ -9,11 +9,11 @@ export const metadata: Metadata = pageMetadata("/open-source", {
 });
 
 const repos = [
-  { name: "AgentChaos", description: "A Python framework for measuring agent behavior under infrastructure faults.", category: "Python", href: "https://github.com/Nuuvixx/agentchaos" },
-  { name: "BugPulse CLI", description: "A terminal interface for reviewing and updating issues in a BugPulse instance.", category: "TypeScript", href: "https://github.com/Nuuvixx/BugPulse-CLI" },
-  { name: "BugPulse MCP", description: "A Model Context Protocol server that connects compatible clients to the BugPulse triage tools.", category: "TypeScript", href: "https://github.com/Nuuvixx/BugPulse-mcp" },
-  { name: "Synapse", description: "An active research project exploring connections between browsing, notes, and AI-assisted reasoning.", category: "JavaScript", href: "https://github.com/Nuuvixx/Synapse" },
-  { name: "DriveZen", description: "A Windows CLI for reclaiming disk space and relocating files, with protected paths and checksum verification.", category: "Python", href: "https://github.com/Nuuvixx/DriveZen" },
+  { name: "AgentChaos", description: "Python research for simulated faults and recovery in sample agent workflows.", category: "Python", href: "https://github.com/Nuuvixx/agentchaos" },
+  { name: "BugPulse CLI", description: "Experimental terminal client for a compatible BugPulse backend. The report command does not match the reviewed server contract.", category: "TypeScript", href: "https://github.com/Nuuvixx/BugPulse-CLI" },
+  { name: "BugPulse MCP", description: "Experimental MCP adapter for a compatible BugPulse backend. Tool registration is verified; the report tool does not match the reviewed server contract.", category: "TypeScript", href: "https://github.com/Nuuvixx/BugPulse-mcp" },
+  { name: "Synapse", description: "Research on browsing and notes. The published setup is incomplete for the full system.", category: "JavaScript", href: "https://github.com/Nuuvixx/Synapse" },
+  { name: "DriveZen", description: "Experimental Windows CLI for disk cleanup and relocation. Windows behavior and recovery remain unverified.", category: "Python", href: "https://github.com/Nuuvixx/DriveZen" },
 ];
 
 export default function OpenSourcePage() {
