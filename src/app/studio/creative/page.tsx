@@ -21,14 +21,14 @@ export default function NuuvixxCreativePage() {
       hero={{ lead: "Make commercial video", accent: "more repeatable.", primaryCta: "Commission a creative package", secondaryCta: "Explore the storyboard demo" }}
       flow={{ label: "Creative production", steps: ["Product brief","Storyboard","Campaign variants"] }}
       demo={{
-        kind: "Synthetic sample",
+        kind: "Guided synthetic walkthrough",
         title: "From product brief to storyboard",
         intro: "See how a sample product brief becomes hooks, a storyboard and audio cues. The brief and the outputs are illustrative samples.",
         node: <CreativeWorkflowDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="Creative bottlenecks we address"
-      scope={{ title: "Edited assets ready for your ad accounts", intro: "Packages are delivered edited, mixed and formatted for the placements agreed in scope." }}
+      scope={{ title: "Edited assets ready for your ad accounts", intro: "The starting scope covers one deliverable. We agree its format, asset rights, intended use and revisions in the quote." }}
       boundary={{ title: "Licensing", body: "The sources and licences for fonts, music, voice and media are agreed in scope before production starts." }}
       process={{ title: "From product brief to campaign variants", intro: "Timing depends on the package and the number of revisions; we confirm it in the scope." }}
       pricing={{ cta: "Commission a creative package" }}

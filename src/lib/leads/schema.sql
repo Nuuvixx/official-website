@@ -47,7 +47,7 @@ BEGIN
 END $$;
 
 -- ==============================================================================
--- Data Retention Policy (90-day post-resolution purge):
+-- Data Retention Policy (redact resolved or archived inquiries older than 90 days):
 --
 -- UPDATE commercial_inquiries
 -- SET name = 'REDACTED',

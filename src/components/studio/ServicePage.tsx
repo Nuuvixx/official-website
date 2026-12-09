@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, CaretRight, CheckCircle, MinusCircle, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import CommercialInquiryForm from "@/components/studio/CommercialInquiryForm";
-import { FALLBACK_EMAIL } from "@/data/contact";
+import { CONTACT_EMAIL } from "@/data/contact";
 import type { CommercialService } from "@/data/studioServices";
 import { breadcrumbJsonLd, JsonLd, serviceJsonLd } from "@/lib/structured-data";
 import { currentAmount, formatRate, SERVICE_PACKAGES } from "@/data/commercialPricing";
@@ -17,7 +17,7 @@ export interface ServicePageConfig {
   icon: ReactNode;
   hero: { lead: string; accent: string; primaryCta: string; secondaryCta: string };
   flow: { label: string; steps: string[] };
-  demo: { title: string; intro: string; kind: "Working tool" | "Synthetic sample"; node: ReactNode };
+  demo: { title: string; intro: string; kind: "Working tool" | "Guided synthetic walkthrough"; node: ReactNode };
   audienceTitle: string;
   problemsTitle: string;
   scope: { title: string; intro: string };
@@ -44,7 +44,7 @@ export default async function ServicePage(config: ServicePageConfig) {
   const entry = SERVICE_PACKAGES[service.slug][0];
   const amount = currentAmount(entry, december);
   const price = formatRate(amount, entry.startingAt);
-  const serviceName = service.name.replace(/^Nuuvixx (?!Secure)/, "");
+  const serviceName = service.name;
   const servicePath = `/studio/${service.slug}`;
 
   return (
@@ -116,7 +116,7 @@ export default async function ServicePage(config: ServicePageConfig) {
         </div>
         <div className={styles.pair}>
           <div className={styles.panel}>
-            <h3><CheckCircle size={20} weight="duotone" aria-hidden className={styles.iconPositive} />Included</h3>
+            <h3><CheckCircle size={20} weight="duotone" aria-hidden className={styles.iconPositive} />Available by scope</h3>
             <ul className={styles.list}>
               {[...service.deliverables, ...service.scopeAndExclusions.included].map(item => <li key={item}>{item}</li>)}
             </ul>
@@ -191,7 +191,7 @@ export default async function ServicePage(config: ServicePageConfig) {
         <div className={styles.intakeIntro}>
           <h2 id="intake-title">{intake.title}</h2>
           <p>{intake.intro}</p>
-          <p className={styles.intakeEmail}>Prefer email? <a href={`mailto:${FALLBACK_EMAIL}`}>{FALLBACK_EMAIL}</a></p>
+          <p className={styles.intakeEmail}>Prefer email? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
           <p className={styles.intakeSafety}>Share descriptions or public links first. Keep credentials and private customer data out of the form.</p>
         </div>
         <CommercialInquiryForm defaultService={intake.defaultService} sourceContext={intake.sourceContext} />

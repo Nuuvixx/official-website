@@ -32,10 +32,10 @@ const SERVICE_PROBLEMS: Record<(typeof SERVICE_ORDER)[number], string> = {
 
 
 const projects = [
-  { href: "https://agentverse.nuuvixx.com", name: "AgentVerse", role: "Agent execution", status: "Public site" },
-  { href: "https://agentstore.nuuvixx.com", name: "AgentStore", role: "Tool and agent discovery", status: "Public site" },
-  { href: "https://github.com/Nuuvixx/BugPulse-CLI", name: "BugPulse CLI", role: "Failure triage in the terminal", status: "Public source" },
-  { href: "https://github.com/Nuuvixx/AgentChaos", name: "AgentChaos", role: "Fault injection for agents", status: "Research repository" },
+  { href: "https://github.com/Nuuvixx/agentchaos", name: "AgentChaos", role: "Reliability simulations", status: "Research repository" },
+  { href: "/research", name: "Reliability research", role: "Faults and state recovery", status: "Labs research" },
+  { href: "/open-source", name: "Open source", role: "Tools and experiments", status: "Source directory" },
+  { href: "/projects", name: "Project index", role: "Projects in development", status: "Labs directory" },
 ];
 
 export default async function Home() {
@@ -44,7 +44,7 @@ export default async function Home() {
     const service = slug === "launch-rescue" ? LAUNCH_RESCUE : STUDIO_SERVICES.find(item => item.slug === slug)!;
     return {
       href: `/studio/${slug}`,
-      name: service.name.replace(/^Nuuvixx (?!Secure)/, ""),
+      name: service.name,
       problem: SERVICE_PROBLEMS[slug],
       price: serviceRate(slug, december),
     };
@@ -125,7 +125,7 @@ export default async function Home() {
                       <span className={styles.specimenRole}>{project.role}</span>
                       <span className={styles.specimenStatus}>{project.status}</span>
                       <ArrowUpRight size={18} aria-hidden />
-                      <span className={styles.srOnly}> (external site)</span>
+                      {!project.href.startsWith("/") && <span className={styles.srOnly}> (external site)</span>}
                     </a>
                   </li>
                 ))}

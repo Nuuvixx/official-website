@@ -4,7 +4,7 @@ import os from "node:os";
 import { CommercialInquiryRecord, LeadPersistenceResult, LeadStorageAdapter } from "./types";
 
 // In-memory idempotency store for local development / test runs
-const localIdempotencyMap = new Map<string, { id: string; inquiryRef: string }>();
+const localInquiries = new Map<string, Promise<LeadPersistenceResult>>();
 const localRateLimitMap = new Map<string, number[]>();
 
 export class LocalFileLeadAdapter implements LeadStorageAdapter {
@@ -34,29 +34,27 @@ export class LocalFileLeadAdapter implements LeadStorageAdapter {
   }
 
   async saveInquiry(record: CommercialInquiryRecord): Promise<LeadPersistenceResult> {
-    // 1. Idempotency deduplication check
-    const existing = localIdempotencyMap.get(record.idempotencyHash);
+    const existing = localInquiries.get(record.idempotencyHash);
     if (existing) {
-      return {
-        success: true,
-        id: existing.id,
-        inquiryRef: existing.inquiryRef,
-        isDuplicate: true,
-      };
+      const result = await existing;
+      return result.success ? { ...result, isDuplicate: true } : result;
     }
 
-    localIdempotencyMap.set(record.idempotencyHash, {
-      id: record.id,
-      inquiryRef: record.inquiryRef,
-    });
+    const pending = this.appendInquiry(record);
+    localInquiries.set(record.idempotencyHash, pending);
+    const result = await pending;
+    if (!result.success) localInquiries.delete(record.idempotencyHash);
+    return result;
+  }
 
+  private async appendInquiry(record: CommercialInquiryRecord): Promise<LeadPersistenceResult> {
     // 2. Local JSONL file storage with temporary directory fallback
     const primaryDir = path.join(process.cwd(), ".leads");
     const primaryFile = path.join(primaryDir, "inquiries.jsonl");
 
     try {
-      await fs.mkdir(primaryDir, { recursive: true });
-      await fs.appendFile(primaryFile, JSON.stringify(record) + "\n", "utf-8");
+      await fs.mkdir(primaryDir, { recursive: true, mode: 0o700 });
+      await fs.appendFile(primaryFile, JSON.stringify(record) + "\n", { encoding: "utf-8", mode: 0o600 });
       return {
         success: true,
         id: record.id,
@@ -66,9 +64,9 @@ export class LocalFileLeadAdapter implements LeadStorageAdapter {
     } catch {
       try {
         const fallbackDir = path.join(os.tmpdir(), "nuuvixx-leads");
-        await fs.mkdir(fallbackDir, { recursive: true });
+        await fs.mkdir(fallbackDir, { recursive: true, mode: 0o700 });
         const fallbackFile = path.join(fallbackDir, "inquiries.jsonl");
-        await fs.appendFile(fallbackFile, JSON.stringify(record) + "\n", "utf-8");
+        await fs.appendFile(fallbackFile, JSON.stringify(record) + "\n", { encoding: "utf-8", mode: 0o600 });
         return {
           success: true,
           id: record.id,

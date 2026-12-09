@@ -29,7 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/studio/bids", label: "Bid Intelligence", note: "Tender requirement briefs" },
       { href: "/studio/trade", label: "Trade Intelligence", note: "Shipping-document reconciliation" },
     ],
-    extra: { href: "/studio/work", label: "Proof of work", note: "Working demos with sample data" },
+    extra: { href: "/studio/work", label: "Proof of work", note: "Workbenches and sample evidence" },
   },
   {
     id: "labs",
@@ -37,7 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
     match: ["/labs", "/projects", "/products", "/open-source", "/research"],
     overview: { href: "/labs", label: "Labs overview", note: "Agent infrastructure and research" },
     items: [
-      { href: "/projects", label: "Products", note: "AgentVerse, AgentStore and BugPulse" },
+      { href: "/projects", label: "Products", note: "Research and tooling directory" },
       { href: "/open-source", label: "Open source", note: "Public repositories and tools" },
       { href: "/research", label: "Research", note: "How agents behave when things fail" },
     ],

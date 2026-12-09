@@ -18,17 +18,17 @@ export default function BidIntelligencePage() {
       service={service}
       tone="copper"
       icon={<FileText size={15} weight="duotone" aria-hidden />}
-      hero={{ lead: "Find the requirements", accent: "that decide the bid.", primaryCta: "Commission a tender brief", secondaryCta: "Try the tender parser" }}
+      hero={{ lead: "Find the requirements", accent: "that decide the bid.", primaryCta: "Commission a tender brief", secondaryCta: "See the sample tender brief" }}
       flow={{ label: "Tender review", steps: ["Tender documents","Qualification gates","Response brief"] }}
       demo={{
-        kind: "Synthetic sample",
-        title: "Extract requirements from a sample tender",
-        intro: "Run the parser on a sample transit-procurement excerpt to see how mandatory criteria and disqualification risks are surfaced. The excerpt is synthetic.",
+        kind: "Guided synthetic walkthrough",
+        title: "Read a sample tender analysis",
+        intro: "Read example findings on mandatory criteria and disqualification risks from a synthetic procurement excerpt.",
         node: <BidRequirementsDemo headingLevel={3} />,
       }}
       audienceTitle="Who it is for"
       problemsTitle="Where bid time goes"
-      scope={{ title: "Tender briefs and compliance matrices", intro: "We deliver a clause-by-clause requirement matrix and a go/no-go summary for the tender in scope." }}
+      scope={{ title: "Tender briefs and compliance matrices", intro: "The entry offer covers a concise qualification brief. A full matrix or addendum review can be scoped separately." }}
       boundary={{ title: "Award decisions", body: "Tender decisions are made by the procuring authority. We extract requirements and highlight risks; we do not guarantee awards." }}
       process={{ title: "From tender documents to a response brief", intro: "We confirm the turnaround for each tender once we have reviewed its documents and deadline." }}
       pricing={{ cta: "Commission a tender brief" }}

@@ -15,9 +15,9 @@ export const DECEMBER_OFFER = {
 
 export const SERVICE_PACKAGES = {
   "launch-rescue": [
-    { name: "Launch Readiness Assessment", standard: 79, december: 49, startingAt: false, scope: "An assessment of one application and one critical customer workflow, with prioritized blockers and actionable next steps." },
-    { name: "MVP Rescue Sprint", standard: 249, december: 199, startingAt: true, scope: "Implement and verify one agreed critical fix or a written, bounded set of fixes. Includes handover notes." },
-    { name: "Prototype-to-Production Engineering", standard: 699, december: 599, startingAt: true, scope: "An individually qualified implementation engagement. We confirm the deliverables, release checks and quote before work starts." },
+    { name: "Launch Readiness Assessment", standard: 79, december: 49, startingAt: false, scope: "One application and one critical customer workflow. Receive written findings, prioritized recommendations, and one round of clarification on the findings." },
+    { name: "MVP Rescue Sprint", standard: 249, december: 199, startingAt: true, scope: "One agreed critical fix or a bounded set of fixes, with written scope, acceptance checks, a midpoint progress review and a final acceptance review. Includes up to two consolidated feedback rounds within scope, verification evidence and handover notes." },
+    { name: "Prototype-to-Production Engineering", standard: 699, december: 599, startingAt: true, scope: "Milestone-based engineering with an agreed communication schedule, review checkpoints, testing and written acceptance criteria. The scope sets documentation, source handover where applicable, and any post-delivery support." },
   ],
   secure: [{ name: "Targeted access review", standard: 119, december: 79, startingAt: true, scope: "Review authentication or authorization in one agreed area. Broader reviews and remediation are quoted separately." }],
   commerce: [{ name: "Product-feed diagnostic", standard: 79, december: 49, startingAt: true, scope: "Diagnose one bounded product feed and prioritize the fixes. Implementation and larger catalogs are quoted separately." }],

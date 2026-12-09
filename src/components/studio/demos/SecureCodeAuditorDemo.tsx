@@ -50,8 +50,8 @@ export default function SecureCodeAuditorDemo({ headingLevel = 4 }: { headingLev
     <div className={styles.demoContainer}>
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
-          <span className={styles.demoBadge}>Interactive Prototype</span>
-          <Heading className={styles.demoTitle}>Nuuvixx Secure: Static Application Security & RLS Analyzer</Heading>
+          <span className={styles.demoBadge}>Guided synthetic walkthrough</span>
+          <Heading className={styles.demoTitle}>Nuuvixx Secure: Example Access Findings</Heading>
         </div>
         <div className={styles.demoControls}>
           <button
@@ -59,7 +59,7 @@ export default function SecureCodeAuditorDemo({ headingLevel = 4 }: { headingLev
             disabled={isAuditing}
             className={styles.actionBtn}
           >
-            {isAuditing ? "Scanning Stack..." : "Execute Security Audit"}
+            {isAuditing ? "Opening sample…" : "View sample findings"}
             <Play size={14} weight="bold" />
           </button>
         </div>
@@ -139,7 +139,7 @@ const { error } = await supabase.from("projects").delete().eq("id", projectId).e
                 </div>
                 <div className={styles.issueTitle}>Ready-to-Merge PR and Action Checklist Generated</div>
                 <div className={styles.issueDetails}>
-                  Nuuvixx Secure provides early-stage AI SaaS founders with the exact SQL scripts, middleware checks, and env-var isolation rules needed to close vulnerabilities before launch.
+                  A scoped review documents findings, supporting evidence and recommended corrections.
                 </div>
               </div>
             </div>

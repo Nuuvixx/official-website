@@ -12,25 +12,25 @@ export const metadata: Metadata = pageMetadata("/labs", {
 
 const projects = [
   {
-    name: "AgentVerse",
-    layer: "Execution",
-    description: "An agent runtime and console project for designing and running workflows.",
-    href: "https://agentverse.nuuvixx.com",
-    status: "Public site",
+    name: "AgentChaos",
+    layer: "Simulation",
+    description: "Run controlled fault experiments on sample agent workflows.",
+    href: "https://github.com/Nuuvixx/agentchaos",
+    status: "Research repository",
   },
   {
-    name: "AgentStore",
-    layer: "Discovery",
-    description: "A project for finding agent tools and manifests.",
-    href: "https://agentstore.nuuvixx.com",
-    status: "Public site",
+    name: "Reliability research",
+    layer: "Recovery",
+    description: "Study how interruptions affect state and what a workflow can recover.",
+    href: "/research",
+    status: "Research notes",
   },
   {
-    name: "BugPulse",
-    layer: "Observability",
-    description: "A telemetry project for tracing failures and making them easier to investigate.",
-    href: "https://bugpulse.nuuvixx.com",
-    status: "Public site",
+    name: "Open-source directory",
+    layer: "Tooling",
+    description: "Find public source and check the status of each experiment.",
+    href: "/open-source",
+    status: "Source directory",
   },
 ];
 
@@ -53,8 +53,8 @@ export default function LabsPage() {
 
       <section id="labs-projects" className={`${system.section} ${system.split}`} aria-labelledby="labs-projects-title">
         <div className={system.sideRail}>
-          <h2 id="labs-projects-title">What an agent stack needs.</h2>
-          <p>An agent must run somewhere, find the tools it needs, and leave enough evidence for an engineer to trace a failure. These projects explore those three parts.</p>
+          <h2 id="labs-projects-title">What we can inspect.</h2>
+          <p>Start with the simulation, review the methodology, and check which experiments have public source.</p>
         </div>
         <ol className={styles.layers}>
           {projects.map(project => (
@@ -79,15 +79,15 @@ export default function LabsPage() {
           <p>How can an engineer tell where a workflow diverged? We’re interested in tools that make distributed systems easier to inspect, test, and repair.</p>
           <ul className={styles.research}>
             <li>
-              <span className={styles.status}>Public source</span>
+              <span className={styles.status}>Experimental client</span>
               <h3>BugPulse CLI</h3>
-              <p>Public command-line tooling for investigating and triaging software issues.</p>
+              <p>A command-line experiment that requires a compatible BugPulse server. The current client and reviewed backend disagree on the report-submission contract.</p>
               <a href="https://github.com/Nuuvixx/BugPulse-CLI" className={system.link}>Inspect the CLI source <ArrowUpRight aria-hidden size={16} /></a>
             </li>
             <li>
               <span className={styles.status}>Research repository</span>
               <h3>AgentChaos</h3>
-              <p>Public repository for exploring failure injection and resilience testing in multi-agent workflows.</p>
+              <p>Simulated reliability experiments on sample agent workflows. Live-provider results depend on model and setup.</p>
               <a href="https://github.com/Nuuvixx/AgentChaos" className={system.link}>Inspect the repository <ArrowUpRight aria-hidden size={16} /></a>
             </li>
             <li>

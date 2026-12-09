@@ -14,7 +14,7 @@ const views = [
   { id: "diagnostics", name: "Diagnostics", Icon: Terminal, title: "Find the feed faults.", description: "Inspect product records for pricing, availability and catalog errors before you submit your feed.", href: "/studio/commerce", action: "Run the diagnostic" },
   { id: "release", name: "Release check", Icon: ListChecks, title: "Verify before release.", description: "Test a critical workflow, record the evidence and agree how to roll back if something breaks.", href: "/studio/launch-rescue", action: "Launch & Rescue" },
   { id: "security", name: "Security review", Icon: ShieldCheck, title: "Review who gets access.", description: "Trace how requests reach customer data. Check identity, permissions and tenant boundaries.", href: "/studio/secure", action: "Nuuvixx Secure" },
-  { id: "agents", name: "Agent tooling", Icon: Cube, title: "Trace an agent workflow.", description: "Explore the Nuuvixx Labs projects for finding tools, running workflows and investigating failures.", href: "/labs", action: "Nuuvixx Labs" },
+  { id: "agents", name: "Agent tooling", Icon: Cube, title: "Study agent reliability.", description: "Explore how Labs studies workflow behavior, failures and recovery.", href: "/labs", action: "Nuuvixx Labs" },
 ] as const;
 
 const productIcons = [TShirt, Sneaker, TShirt, Sock];
@@ -128,15 +128,15 @@ function SecurityFlow() {
 }
 
 const projects = [
-  { name: "AgentStore", role: "Discover", detail: "Find tools and manifests", Icon: MagnifyingGlass, href: "https://agentstore.nuuvixx.com" },
-  { name: "AgentVerse", role: "Execute", detail: "Run agent workflows", Icon: GitCommit, href: "https://agentverse.nuuvixx.com" },
-  { name: "BugPulse CLI", role: "Investigate", detail: "Triage failures in the terminal", Icon: Pulse, href: "https://github.com/Nuuvixx/BugPulse-CLI" },
+  { name: "Open source", role: "Discover", detail: "Browse the source directory", Icon: MagnifyingGlass, href: "/open-source" },
+  { name: "AgentChaos", role: "Simulate", detail: "Study controlled faults", Icon: GitCommit, href: "https://github.com/Nuuvixx/agentchaos" },
+  { name: "Reliability research", role: "Investigate", detail: "Compare traces and recovery", Icon: Pulse, href: "/research" },
 ];
 
 function AgentStack() {
   return (
     <figure className={styles.agentStack}>
-      <figcaption className={styles.diagramCaption}>Tools across the agent workflow</figcaption>
+      <figcaption className={styles.diagramCaption}>How Labs studies agent workflows</figcaption>
       <ol className={styles.projectList} role="list">
         {projects.map(({ name, role, detail, Icon, href }) => (
           <li key={name}>

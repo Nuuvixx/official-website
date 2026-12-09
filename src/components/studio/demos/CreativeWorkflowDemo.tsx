@@ -33,8 +33,8 @@ export default function CreativeWorkflowDemo({ headingLevel = 4 }: { headingLeve
     <div className={styles.demoContainer}>
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
-          <span className={styles.demoBadge}>Interactive Prototype</span>
-          <Heading className={styles.demoTitle}>Nuuvixx Creative: AI Commercial Ad & Storyboard Pipeline</Heading>
+          <span className={styles.demoBadge}>Guided synthetic walkthrough</span>
+          <Heading className={styles.demoTitle}>Creative: Example Commercial Storyboard</Heading>
         </div>
         <div className={styles.demoControls}>
           <button
@@ -42,7 +42,7 @@ export default function CreativeWorkflowDemo({ headingLevel = 4 }: { headingLeve
             disabled={isProcessing}
             className={styles.actionBtn}
           >
-            {isProcessing ? "Synthesizing Pipeline..." : "Generate Commercial Storyboard"}
+            {isProcessing ? "Opening sample…" : "View sample storyboard"}
             <Sparkle size={14} weight="fill" />
           </button>
         </div>

@@ -44,8 +44,8 @@ export default function TradeDiscrepancyDemo({ headingLevel = 4 }: { headingLeve
     <div className={styles.demoContainer}>
       <div className={styles.demoHeader}>
         <div className={styles.demoTitleRow}>
-          <span className={styles.demoBadge}>Interactive Prototype</span>
-          <Heading className={styles.demoTitle}>Trade Intelligence: Multi-Document Reconciliation Engine</Heading>
+          <span className={styles.demoBadge}>Guided synthetic walkthrough</span>
+          <Heading className={styles.demoTitle}>Trade Intelligence: Example Reconciliation</Heading>
         </div>
         <div className={styles.demoControls}>
           <button
@@ -53,7 +53,7 @@ export default function TradeDiscrepancyDemo({ headingLevel = 4 }: { headingLeve
             disabled={isChecking}
             className={styles.actionBtn}
           >
-            {isChecking ? "Reconciling Documents..." : "Reconcile Trade Records"}
+            {isChecking ? "Opening sample…" : "View sample findings"}
             <Play size={14} weight="bold" />
           </button>
         </div>

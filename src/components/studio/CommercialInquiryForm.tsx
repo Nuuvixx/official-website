@@ -14,7 +14,7 @@ interface CommercialInquiryFormProps {
 }
 
 export default function CommercialInquiryForm({
-  defaultService = "commerce-rescue",
+  defaultService = "",
   sourceContext = "Direct Studio Intake",
   headingLevel = 3,
 }: CommercialInquiryFormProps) {
@@ -26,7 +26,7 @@ export default function CommercialInquiryForm({
     service: defaultService,
     problem: "",
     budget: "",
-    timeline: "immediate",
+    timeline: "",
     consent: false,
     honeypot: "",
   });
@@ -51,16 +51,16 @@ export default function CommercialInquiryForm({
     e.preventDefault();
     setErrorMessage("");
 
-    if (!formData.name.trim()) {
-      setErrorMessage("Please enter your name.");
+    if (formData.name.trim().length < 2) {
+      setErrorMessage("Please enter a name of at least 2 characters.");
       return;
     }
     if (!formData.email.trim() || !formData.email.includes("@")) {
       setErrorMessage("Please enter a valid business email address.");
       return;
     }
-    if (!formData.companyOrWebsite.trim()) {
-      setErrorMessage("Please provide your company name or store/app URL.");
+    if (formData.companyOrWebsite.trim().length < 2) {
+      setErrorMessage("Please provide a company name or website of at least 2 characters.");
       return;
     }
     if (!formData.problem.trim() || formData.problem.trim().length < 10) {
@@ -85,12 +85,12 @@ export default function CommercialInquiryForm({
 
       const data = await res.json();
 
-      if (!res.ok || !data.success) {
+      if (!res.ok || !data.success || typeof data.inquiryId !== "string" || !data.inquiryId) {
         setStatus("error");
         setErrorMessage(data.error || "Unable to submit your inquiry. Please try again.");
       } else {
         setStatus("success");
-        setInquiryId(data.inquiryId || "");
+        setInquiryId(data.inquiryId);
       }
     } catch {
       setStatus("error");
@@ -106,7 +106,7 @@ export default function CommercialInquiryForm({
       service: defaultService,
       problem: "",
       budget: "",
-      timeline: "immediate",
+      timeline: "",
       consent: false,
       honeypot: "",
     });
@@ -122,8 +122,7 @@ export default function CommercialInquiryForm({
           <CheckCircle size={56} weight="fill" className={styles.successIcon} />
           <Heading className={styles.successTitle} tabIndex={-1} ref={(heading) => heading?.focus()}>Inquiry confirmed</Heading>
           <p className={styles.successDesc}>
-            Thank you for reaching out. We have registered your inquiry
-            {inquiryId ? ` (Ref: ${inquiryId})` : ""}. Nuuvixx will review your brief and reply by email.
+            Your inquiry was recorded. Save reference <strong>{inquiryId}</strong> for follow-up. We use the email you provided to reply.
           </p>
           <button onClick={handleReset} className={styles.resetBtn}>
             Submit Another Project Inquiry
@@ -208,7 +207,7 @@ export default function CommercialInquiryForm({
 
           <div className={styles.formGroup}>
             <label htmlFor="service" className={styles.label}>
-              Commercial Division <span className={styles.required}>*</span>
+              Service <span className={styles.required}>*</span>
             </label>
             <select
               id="service"
@@ -218,12 +217,13 @@ export default function CommercialInquiryForm({
               className={styles.select}
               required
             >
+              <option value="" disabled>Select a service</option>
               {STUDIO_SERVICES.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-              <option value="custom-enterprise">Custom Architecture / Enterprise Advisory</option>
+              <option value="custom-enterprise">Other scoped engineering work</option>
             </select>
           </div>
         </div>
@@ -272,6 +272,7 @@ export default function CommercialInquiryForm({
               onChange={handleChange}
               className={styles.select}
             >
+              <option value="">Flexible / not specified</option>
               <option value="immediate">Urgent</option>
               <option value="this-week">Within this week</option>
               <option value="this-month">Planning for this month</option>
@@ -292,7 +293,7 @@ export default function CommercialInquiryForm({
           />
           <label htmlFor="consent" className={styles.checkboxLabel}>
             I am authorized to share this brief and agree that Nuuvixx may use it to review and respond to my inquiry.
-            Details may be routed through a team notification provider. Please leave out credentials and private customer data.
+            A team notification may include a reference, service and timestamp. Please leave out credentials, private code and customer data.
           </label>
         </div>
 

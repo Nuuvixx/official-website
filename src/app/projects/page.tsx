@@ -9,9 +9,8 @@ export const metadata: Metadata = pageMetadata("/projects", {
 });
 
 const projects = [
-  { name: "AgentVerse", description: "An agent console project for designing and running workflows.", category: "Execution", href: "https://agentverse.nuuvixx.com" },
-  { name: "AgentStore", description: "A project for finding agent tools and manifests.", category: "Discovery", href: "https://agentstore.nuuvixx.com" },
-  { name: "BugPulse", description: "Tools for making failures easier to investigate and triage.", category: "Observability", href: "https://bugpulse.nuuvixx.com" },
+  { name: "AgentChaos", description: "Run simulated fault and recovery experiments on sample agent workflows.", category: "Research", href: "https://github.com/Nuuvixx/agentchaos" },
+  { name: "BugPulse", description: "Experimental CLI and MCP clients require a compatible backend. See the source directory for current limitations.", category: "Experimental", href: "/open-source" },
 ];
 
 export default function ProjectsPage() {
@@ -25,11 +24,10 @@ export default function ProjectsPage() {
     >
       <PublicSection title="Agent infrastructure">
         <PublicDirectory items={projects} />
-        <PublicAction href="https://github.com/Nuuvixx/BugPulse-CLI">Read the BugPulse CLI source</PublicAction>
       </PublicSection>
       <PublicSection title="Related work">
         <PublicDirectory items={[
-          { name: "CareerOS", description: "A public project for tracking job applications, assessing résumé fit, and preparing for interviews.", category: "Developer project", href: "https://github.com/ritinpaul/CareerOS" },
+          { name: "CareerOS", description: "Related job-application tooling. End-to-end setup, including the documented résumé worker, is unverified.", category: "Developer project", href: "https://github.com/ritinpaul/CareerOS" },
         ]} />
       </PublicSection>
     </PublicPage>

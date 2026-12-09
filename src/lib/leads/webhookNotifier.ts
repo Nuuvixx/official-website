@@ -8,100 +8,20 @@ export interface WebhookResult {
   error?: string;
 }
 
-function formatPayload(webhookUrl: URL, record: CommercialInquiryRecord): { body: string; headers: Record<string, string> } {
-  const isDiscord = webhookUrl.hostname === "discord.com" && webhookUrl.pathname.startsWith("/api/webhooks/");
-  const isSlack = webhookUrl.hostname === "hooks.slack.com";
+type InquiryNotice = Pick<CommercialInquiryRecord, "inquiryRef" | "service" | "createdAt">;
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "User-Agent": "Nuuvixx-Lead-Notifier/2.0",
-  };
+function formatPayload(destination: URL, notice: InquiryNotice) {
+  const { inquiryRef, service, createdAt } = notice;
+  const title = `New Nuuvixx inquiry: ${service}`;
+  const summary = `${title}\nReference: ${inquiryRef}\nReceived: ${createdAt}`;
 
-  if (isDiscord) {
-    const discordPayload = {
-      username: "Nuuvixx Commercial Desk",
-      allowed_mentions: { parse: [] },
-      embeds: [
-        {
-          title: `New Commercial Brief: ${record.service}`,
-          color: record.service === "nuuvixx-secure" ? 0xe5252a : 0xccff00,
-          fields: [
-            { name: "Client", value: `${record.name} (${record.companyOrWebsite})`, inline: true },
-            { name: "Email", value: record.email, inline: true },
-            { name: "Budget", value: record.budget, inline: true },
-            { name: "Timeline", value: record.timeline, inline: true },
-            { name: "Ref ID", value: `\`${record.inquiryRef}\``, inline: true },
-            { name: "Source", value: record.sourceContext, inline: true },
-            { name: "Scope Summary", value: record.problem.slice(0, 350) + (record.problem.length > 350 ? "..." : "") },
-          ],
-          footer: { text: "Nuuvixx Studio Commercial Ingestion" },
-          timestamp: record.createdAt,
-        },
-      ],
-    };
-    return { body: JSON.stringify(discordPayload), headers };
+  if (destination.hostname === "discord.com" && destination.pathname.startsWith("/api/webhooks/")) {
+    return { content: summary, allowed_mentions: { parse: [] } };
   }
-
-  if (isSlack) {
-    const slackPayload = {
-      text: `New Nuuvixx commercial brief: ${record.service}`,
-      unfurl_links: false,
-      unfurl_media: false,
-      blocks: [
-        {
-          type: "header",
-          text: {
-            type: "plain_text",
-            text: `🚨 New Commercial Brief: ${record.service}`,
-            emoji: true,
-          },
-        },
-        {
-          type: "section",
-          fields: [
-            { type: "plain_text", text: `Client:\n${record.name}` },
-            { type: "plain_text", text: `Company:\n${record.companyOrWebsite}` },
-            { type: "plain_text", text: `Email:\n${record.email}` },
-            { type: "plain_text", text: `Budget:\n${record.budget}` },
-            { type: "plain_text", text: `Ref ID:\n\`${record.inquiryRef}\`` },
-            { type: "plain_text", text: `Timeline:\n${record.timeline}` },
-          ],
-        },
-        {
-          type: "section",
-          text: {
-            type: "plain_text",
-            text: `Scope Description:\n${record.problem.slice(0, 400)}`,
-          },
-        },
-      ],
-    };
-    return { body: JSON.stringify(slackPayload), headers };
+  if (destination.hostname === "hooks.slack.com") {
+    return { text: summary, unfurl_links: false, unfurl_media: false };
   }
-
-  // Generic Webhook Payload
-  const genericPayload = {
-    event: "lead.created",
-    timestamp: record.createdAt,
-    inquiryRef: record.inquiryRef,
-    id: record.id,
-    service: record.service,
-    name: record.name,
-    email: record.email,
-    companyOrWebsite: record.companyOrWebsite,
-    client: {
-      name: record.name,
-      email: record.email,
-      companyOrWebsite: record.companyOrWebsite,
-    },
-    scope: {
-      problem: record.problem,
-      budget: record.budget,
-      timeline: record.timeline,
-      sourceContext: record.sourceContext,
-    },
-  };
-  return { body: JSON.stringify(genericPayload), headers };
+  return { event: "lead.created", timestamp: createdAt, inquiryRef, service };
 }
 
 /**
@@ -112,7 +32,7 @@ function formatPayload(webhookUrl: URL, record: CommercialInquiryRecord): { body
  * - Never throws; failures do not disrupt stored leads.
  */
 export async function dispatchLeadNotification(
-  record: CommercialInquiryRecord
+  record: InquiryNotice
 ): Promise<WebhookResult> {
   const webhookUrl = process.env.LEADS_WEBHOOK_URL;
   if (!webhookUrl) {
@@ -130,7 +50,11 @@ export async function dispatchLeadNotification(
     return { delivered: false, attempts: 0 };
   }
 
-  const { body, headers } = formatPayload(destination, record);
+  const body = JSON.stringify(formatPayload(destination, record));
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "User-Agent": "Nuuvixx-Lead-Notifier/2.0",
+  };
 
   const secret = process.env.LEADS_WEBHOOK_SECRET;
   if (secret) {
